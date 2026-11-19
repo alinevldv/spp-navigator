@@ -23,7 +23,14 @@ def test_portfolio_page_shows_summary(app):
 
 
 @pytest.mark.parametrize(
-    "page", ["screens/product.py", "screens/supply_map.py", "screens/export.py", "screens/data_quality.py"]
+    "page",
+    [
+        "screens/product.py",
+        "screens/supply_map.py",
+        "screens/export.py",
+        "screens/scenarios.py",
+        "screens/data_quality.py",
+    ],
 )
 def test_page_runs(app, page):
     app.switch_page(page).run()

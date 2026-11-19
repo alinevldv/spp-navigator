@@ -87,7 +87,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 6: Review triggers and what-if
+## ☑ Step 6: Review triggers and what-if
 
 **Goal:** keep plans current and test scenarios.
 

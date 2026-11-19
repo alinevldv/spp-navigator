@@ -36,3 +36,6 @@ signoffs:                           # company policy, not an EMA rule: who certi
   - {section: Market share, owner_role: Commercial Excellence}
   - {section: Supply chain map, owner_role: Supply Chain}
   - {section: Management measures, owner_role: Quality Assurance}
+
+review_triggers:                    # R-G-7: when an SPP needs updating (company policy, not an EMA number)
+  volume_shift_pct: 10              # a site's share of a step moved by at least this many percentage points
