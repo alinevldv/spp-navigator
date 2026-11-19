@@ -1,5 +1,7 @@
 # SPP Navigator
 
+[![CI](https://github.com/viperaaspis/spp-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/viperaaspis/spp-navigator/actions/workflows/ci.yml)
+
 **Prototype.** Helps pharmaceutical companies prepare the Shortage Prevention Plans that the new EU pharmaceutical legislation will require for every prescription medicine (Article 117, expected to apply from mid-2027).
 
 When a regulator asks for a plan, the company has two days to send it. The data it needs is spread across regulatory, manufacturing, quality, commercial and supply teams. SPP Navigator joins that data, applies EMA's scoring rules ([EMA/160238/2026](https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/guidance-industry-implementing-shortage-prevention-plans-spp_en.pdf)), shows why each product scored as it did, lists what is missing, and exports the plan in EMA's template structure in under a second.

@@ -167,7 +167,7 @@ Order: foundations first (11), then what fixes today's gaps (12–13), the portf
 
 ---
 
-## ☐ Step 11: Foundations
+## ☑ Step 11: Foundations
 
 **Goal:** a safety net and clean data before adding features.
 
@@ -176,6 +176,8 @@ Order: foundations first (11), then what fixes today's gaps (12–13), the portf
 - Run `docker compose up --build` once and fix what fails.
 
 **Done when:** CI is green on GitHub, the answer key is unchanged, both containers start and serve the portfolio.
+
+Progress: CI workflow written and every job's commands pass locally; it runs on GitHub at the next push (owner asked to hold pushes). Pack units fixed (capsules, ampoules, cartridges, bottles), answer key byte-identical. Both containers built and served the portfolio and a G01 PDF.
 
 ---
 

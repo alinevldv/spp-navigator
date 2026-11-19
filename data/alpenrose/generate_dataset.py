@@ -191,6 +191,14 @@ INDICATION = {
 }
 PACKS = {"oral": [(28, "tablets"), (98, "tablets")], "sterile": [(10, "vials")], "biologic": [(1, "vial")],
          "inhalation": [(1, "inhaler (200 doses)")]}
+# Pack unit follows the pharmaceutical form and primary container (pack counts stay as in PACKS).
+# Groups not listed keep the unit from PACKS.
+PACK_UNIT = {"G01": "capsules", "G05": "ampoules", "G06": "cartridges", "G14": "ampoules", "G15": "bottles"}
+
+
+def pack_unit(group, default_unit, size):
+    unit = PACK_UNIT.get(group, default_unit)
+    return unit[:-1] if size == 1 and unit.endswith("s") and group in PACK_UNIT else unit
 
 # ---------------------------------------------------------------- supply chain
 # (group, step, material, site, share %, approval, active, activation days)
@@ -573,7 +581,7 @@ def main():
     for p in PRODUCTS:
         for c, s in sorted(p[7].items()):
             for size, unit in PACKS[GROUPS[p[1]]["kind"]]:
-                packs.append(dict(product_id=p[0], country=c, pack_size=size, unit=unit))
+                packs.append(dict(product_id=p[0], country=c, pack_size=size, unit=pack_unit(p[1], unit, size)))
     tables.append(write("pack_sizes.csv", packs))
     tables.append(write("sites.csv", [dict(site_id=s[0], name=s[1], city=s[2], country=s[3], role=s[4], relationship=s[5], gmp_status=s[6]) for s in SITES]))
     tables.append(write("site_aliases.csv", [dict(site_id=s, alias=a_, used_in=u) for s, a_, u in SITE_ALIASES]))
