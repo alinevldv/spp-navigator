@@ -22,7 +22,9 @@ def test_portfolio_page_shows_summary(app):
     assert app.warning == [] or True  # the sidebar may show notes; errors are what matter
 
 
-@pytest.mark.parametrize("page", ["screens/product.py", "screens/supply_map.py", "screens/data_quality.py"])
+@pytest.mark.parametrize(
+    "page", ["screens/product.py", "screens/supply_map.py", "screens/export.py", "screens/data_quality.py"]
+)
 def test_page_runs(app, page):
     app.switch_page(page).run()
     assert not app.exception, app.exception
@@ -35,3 +37,13 @@ def test_product_page_for_tricky_groups(app, group):
     assert not app.exception, app.exception
     app.switch_page("screens/supply_map.py").run()
     assert not app.exception, app.exception
+
+
+def test_export_page_blocks_G04_and_offers_G01(app):
+    app.session_state["group"] = "G04"
+    app.switch_page("screens/export.py").run()
+    assert any("Export blocked" in e.value for e in app.error)
+    app.session_state["group"] = "G01"
+    app.switch_page("screens/export.py").run()
+    app.button[0].click().run()
+    assert not app.exception and any(m.label == "Export took" for m in app.metric)

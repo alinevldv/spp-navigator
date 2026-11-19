@@ -73,7 +73,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 5: SPP export
+## ☑ Step 5: SPP export
 
 **Goal:** produce the plan a regulator would receive.
 

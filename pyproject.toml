@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 app = ["streamlit>=1.40", "pandas>=2.2"]
-export = ["python-docx>=1.1"]
+export = ["python-docx>=1.1", "reportlab>=4.0", "pillow>=10.1"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
