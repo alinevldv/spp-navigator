@@ -17,6 +17,7 @@ pages = [
     st.Page("screens/export.py", title="Export SPP", icon="📄"),
     st.Page("screens/scenarios.py", title="What-if and review", icon="🧪"),
     st.Page("screens/data_quality.py", title="Data quality", icon="✅"),
+    st.Page("screens/edit_data.py", title="Edit data and sign off", icon="✍️"),
 ]
 nav = st.navigation(pages)
 

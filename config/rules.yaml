@@ -31,11 +31,20 @@ undefined_supply_case:              # Q2: diversified, no open vulnerabilities, 
   level: MEDIUM
   needs_review: true
 
-signoffs:                           # company policy, not an EMA rule: who certifies which SPP section
-  - {section: Product details, owner_role: Regulatory Affairs}
-  - {section: Market share, owner_role: Commercial Excellence}
-  - {section: Supply chain map, owner_role: Supply Chain}
-  - {section: Management measures, owner_role: Quality Assurance}
+signoffs:                           # company policy, not an EMA rule: who certifies which SPP section,
+                                    # and which data tables feed it (editing them clears the sign-off)
+  - section: Product details
+    owner_role: Regulatory Affairs
+    tables: [product_groups, products, pack_sizes, legal_entities]
+  - section: Market share
+    owner_role: Commercial Excellence
+    tables: [market_volumes]
+  - section: Supply chain map
+    owner_role: Supply Chain
+    tables: [supply_links, sites, site_aliases, key_inputs, vulnerabilities]
+  - section: Management measures
+    owner_role: Quality Assurance
+    tables: [management_measures, procedures, crisis_list_info]
 
 review_triggers:                    # R-G-7: when an SPP needs updating (company policy, not an EMA number)
   volume_shift_pct: 10              # a site's share of a step moved by at least this many percentage points

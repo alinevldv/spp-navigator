@@ -1,8 +1,11 @@
 """Smoke test: every page of the Streamlit app runs on the Alpenrose data without an error."""
 
+import os
 from pathlib import Path
 
 import pytest
+
+os.environ["SPP_DB_URL"] = "sqlite://"  # an in-memory database: the tests never write a file
 
 st_testing = pytest.importorskip("streamlit.testing.v1", reason="install with pip install -e '.[app]'")
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
@@ -54,3 +57,14 @@ def test_export_page_blocks_G04_and_offers_G01(app):
     app.switch_page("screens/export.py").run()
     app.button[0].click().run()
     assert not app.exception and any(m.label == "Export took" for m in app.metric)
+
+
+def test_edit_page_signs_off_and_logs(app):
+    app.sidebar.text_input[0].input("Test User").run()
+    app.session_state["group"] = "G02"
+    app.switch_page("screens/edit_data.py").run()
+    sign = next(b for b in app.button if b.label == "Sign off")
+    sign.click().run()
+    assert not app.exception, app.exception
+    assert app.session_state["data"].ds.signoffs  # reloaded from the database after the sign-off
+    assert any(s["product_group_id"] == "G02" for s in app.session_state["data"].ds.signoffs)

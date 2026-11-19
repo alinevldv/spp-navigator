@@ -1,0 +1,443 @@
+"""Saving datasets, sign-offs and change history in a database (PLAN.md step 7). Data layer.
+
+SQLite through SQLAlchemy; pass a PostgreSQL URL to connect() to switch databases.
+
+Design: every CSV row is stored as text in one generic 'records' table, keyed by its natural
+identifier (KEY_COLUMNS). Reading builds a Dataset with the same loader as CSV files, so types and
+data checks stay in one place and a new CSV column needs no database change. Sign-offs and the
+change history have their own tables.
+"""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+
+from sqlalchemy import (
+    JSON,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    delete,
+    func,
+    select,
+)
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy.pool import StaticPool
+
+from .loaders import NOT_DATA, Dataset, convert_value, dataset_from_raw, read_csv_text, type_name
+
+# The columns that identify a row in each table. Tables not listed use the row position.
+KEY_COLUMNS = {
+    "product_groups": ("product_group_id",),
+    "products": ("product_id",),
+    "pack_sizes": ("product_id", "country", "pack_size", "unit"),
+    "legal_entities": ("entity_id",),
+    "sites": ("site_id",),
+    "site_aliases": ("alias",),
+    "supply_links": ("product_group_id", "step_code", "material", "site_id"),
+    "key_inputs": ("product_group_id", "material", "supplier_site_id"),
+    "vulnerabilities": ("vulnerability_id",),
+    "shortage_events": ("event_id",),
+    "shortage_notifications": ("notification_id",),
+    "market_volumes": ("product_group_id", "country", "month"),
+    "management_measures": ("product_group_id", "measure_code"),
+    "procedures": ("procedure_id",),
+    "crisis_list_info": ("product_group_id",),
+    "data_gaps": ("product_group_id", "field_id"),
+    "customers": ("customer_id",),
+    "sales_channels": ("product_group_id", "country", "customer_id"),
+    "stock_positions": ("product_group_id", "location_site_id"),
+    "erp_material_map": ("erp_material",),
+    "national_critical_lists": ("list_name", "atc"),
+}
+SIGNOFF_TABLE = "signoffs"  # stored in its own table, not as records
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class DatasetRecord(Base):
+    __tablename__ = "datasets"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    imported_at: Mapped[datetime] = mapped_column(DateTime)
+    imported_by: Mapped[str] = mapped_column(String(200))
+
+
+class Record(Base):
+    __tablename__ = "records"
+    __table_args__ = (UniqueConstraint("dataset_id", "table_name", "row_key"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    table_name: Mapped[str] = mapped_column(String(100), index=True)
+    row_key: Mapped[str] = mapped_column(String(500))
+    position: Mapped[int] = mapped_column(Integer)
+    data: Mapped[dict] = mapped_column(JSON)  # {column: text value}, exactly as in the CSV
+
+
+class SignOffRecord(Base):
+    __tablename__ = "signoffs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    product_group_id: Mapped[str] = mapped_column(String(50))
+    section: Mapped[str] = mapped_column(String(100))
+    owner_role: Mapped[str] = mapped_column(String(100))
+    user: Mapped[str] = mapped_column(String(200))
+    signed_at: Mapped[date] = mapped_column(Date)
+
+
+class ChangeRecord(Base):
+    __tablename__ = "changes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime)
+    user: Mapped[str] = mapped_column(String(200))
+    action: Mapped[str] = mapped_column(String(50))  # import, edit, sign_off, signoff_cleared
+    table_name: Mapped[str] = mapped_column(String(100), default="")
+    row_key: Mapped[str] = mapped_column(String(500), default="")
+    field: Mapped[str] = mapped_column(String(100), default="")
+    old_value: Mapped[str] = mapped_column(Text, default="")
+    new_value: Mapped[str] = mapped_column(Text, default="")
+    detail: Mapped[str] = mapped_column(Text, default="")
+
+
+@dataclass
+class EditResult:
+    old_value: str
+    new_value: str
+    cleared_signoffs: list[dict]  # sign-offs removed because their section's data changed
+
+
+# ---- connecting and importing -----------------------------------------------------------------
+
+
+def connect(url: str = "sqlite:///spp_navigator.sqlite") -> Engine:
+    """Open (and create if needed) the database. Use 'sqlite://' for a throwaway in-memory one."""
+    if url in ("sqlite://", "sqlite:///:memory:"):
+        # One shared connection, so every thread (the web app uses several) sees the same in-memory data.
+        engine = create_engine(url, poolclass=StaticPool, connect_args={"check_same_thread": False})
+    else:
+        engine = create_engine(url)
+    Base.metadata.create_all(engine)
+    return engine
+
+
+def import_csv_folder(engine: Engine, name: str, folder: str | Path, user: str) -> int:
+    """Import every CSV of a dataset folder (except the answer key) as a new dataset. Returns its id."""
+    files = {p.name: p.read_text(encoding="utf-8-sig") for p in sorted(Path(folder).glob("*.csv"))}
+    return import_csv_texts(engine, name, files, user)
+
+
+def import_csv_texts(engine: Engine, name: str, files: dict[str, str], user: str) -> int:
+    """Import CSV files given as {file name: text} as a new dataset named name. Returns its id."""
+    now = datetime.now()
+    with Session(engine) as s, s.begin():
+        if s.scalar(select(DatasetRecord).where(DatasetRecord.name == name)):
+            raise ValueError(f"A dataset named '{name}' already exists")
+        dataset = DatasetRecord(name=name, imported_at=now, imported_by=user)
+        s.add(dataset)
+        s.flush()
+        counts = []
+        for file_name, text in sorted(files.items()):
+            table = Path(file_name).stem
+            if not file_name.lower().endswith(".csv") or table in NOT_DATA:
+                continue
+            rows = read_csv_text(text)
+            counts.append(f"{table}: {len(rows)}")
+            if table == SIGNOFF_TABLE:
+                for r in rows:
+                    s.add(
+                        SignOffRecord(
+                            dataset_id=dataset.id,
+                            product_group_id=r["product_group_id"],
+                            section=r["section"],
+                            owner_role=r["owner_role"],
+                            user=r["user"],
+                            signed_at=date.fromisoformat(r["signed_at"]),
+                        )
+                    )
+                continue
+            seen: dict[str, int] = {}
+            for position, r in enumerate(rows):
+                key = _row_key(table, r, position)
+                seen[key] = seen.get(key, 0) + 1
+                if seen[key] > 1:  # duplicate identifier: keep both rows, the loader reports nothing lost
+                    key = f"{key}#{seen[key]}"
+                s.add(Record(dataset_id=dataset.id, table_name=table, row_key=key, position=position, data=r))
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset.id, changed_at=now, user=user, action="import", detail="; ".join(counts)
+            )
+        )
+        return dataset.id
+
+
+def list_datasets(engine: Engine) -> list[dict]:
+    """Every stored dataset: id, name, when and by whom it was imported."""
+    with Session(engine) as s:
+        return [
+            {"id": d.id, "name": d.name, "imported_at": d.imported_at, "imported_by": d.imported_by}
+            for d in s.scalars(select(DatasetRecord).order_by(DatasetRecord.id))
+        ]
+
+
+def dataset_id_by_name(engine: Engine, name: str) -> int | None:
+    with Session(engine) as s:
+        return s.scalar(select(DatasetRecord.id).where(DatasetRecord.name == name))
+
+
+def dataset_version(engine: Engine, dataset_id: int) -> int:
+    """A number that grows with every change; use it to know when cached results are out of date."""
+    with Session(engine) as s:
+        return s.scalar(select(func.max(ChangeRecord.id)).where(ChangeRecord.dataset_id == dataset_id)) or 0
+
+
+# ---- reading ----------------------------------------------------------------------------------
+
+
+def load_from_db(engine: Engine, dataset_id: int) -> Dataset:
+    """The stored dataset as a Dataset, converted and checked exactly like a CSV folder."""
+    with Session(engine) as s:
+        raw: dict[str, list[dict]] = {}
+        records = s.scalars(
+            select(Record).where(Record.dataset_id == dataset_id).order_by(Record.table_name, Record.position)
+        )
+        for r in records:
+            raw.setdefault(r.table_name, []).append(dict(r.data))
+        raw[SIGNOFF_TABLE] = [
+            {
+                "product_group_id": so.product_group_id,
+                "section": so.section,
+                "owner_role": so.owner_role,
+                "user": so.user,
+                "signed_at": so.signed_at.isoformat(),
+            }
+            for so in s.scalars(select(SignOffRecord).where(SignOffRecord.dataset_id == dataset_id))
+        ]
+    return dataset_from_raw(raw)
+
+
+def rows_for_editing(engine: Engine, dataset_id: int, table: str, group_id: str | None = None) -> list[dict]:
+    """Rows of one table as {'row_key': ..., **text values}, optionally only one product group's."""
+    with Session(engine) as s:
+        records = s.scalars(
+            select(Record)
+            .where(Record.dataset_id == dataset_id, Record.table_name == table)
+            .order_by(Record.position)
+        )
+        rows = [{"row_key": r.row_key, **r.data} for r in records]
+    if group_id and rows and "product_group_id" in rows[0]:
+        rows = [r for r in rows if r["product_group_id"] == group_id]
+    return rows
+
+
+def stored_tables(engine: Engine, dataset_id: int) -> list[str]:
+    with Session(engine) as s:
+        return sorted(s.scalars(select(Record.table_name).where(Record.dataset_id == dataset_id).distinct()))
+
+
+def change_history(engine: Engine, dataset_id: int, limit: int = 200) -> list[dict]:
+    """The most recent changes first: who, what, when."""
+    with Session(engine) as s:
+        changes = s.scalars(
+            select(ChangeRecord)
+            .where(ChangeRecord.dataset_id == dataset_id)
+            .order_by(ChangeRecord.id.desc())
+            .limit(limit)
+        )
+        return [
+            {
+                "when": c.changed_at,
+                "user": c.user,
+                "action": c.action,
+                "table": c.table_name,
+                "row": c.row_key,
+                "field": c.field,
+                "old": c.old_value,
+                "new": c.new_value,
+                "detail": c.detail,
+            }
+            for c in changes
+        ]
+
+
+# ---- editing and signing off ------------------------------------------------------------------
+
+
+def update_value(
+    engine: Engine,
+    dataset_id: int,
+    table: str,
+    row_key: str,
+    field: str,
+    new_value: str,
+    user: str,
+    cfg: dict,
+    now: datetime | None = None,
+) -> EditResult:
+    """Change one value, log it, and clear the sign-offs of every section that uses this data.
+
+    The value must be valid for its column (a number, a YYYY-MM-DD date or Y/N where required).
+    Identifier columns cannot be edited: that would be a different row.
+    """
+    if not user.strip():
+        raise ValueError("Say who is making the change")
+    if field in KEY_COLUMNS.get(table, ()):
+        raise ValueError(f"{field} identifies the row and cannot be edited")
+    value = str(new_value).strip()
+    try:
+        convert_value(field, value)
+    except ValueError as e:
+        raise ValueError(f"'{value}' is not a valid {type_name(field)} for {field}") from e
+
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        record = s.scalar(
+            select(Record).where(
+                Record.dataset_id == dataset_id, Record.table_name == table, Record.row_key == row_key
+            )
+        )
+        if record is None:
+            raise KeyError(f"{table} row {row_key} not found")
+        if field not in record.data:
+            raise KeyError(f"{table} has no column {field}")
+        old = record.data[field]
+        if old == value:
+            return EditResult(old, value, [])
+        record.data = {**record.data, field: value}  # a new dict, so SQLAlchemy sees the change
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="edit",
+                table_name=table,
+                row_key=row_key,
+                field=field,
+                old_value=old,
+                new_value=value,
+            )
+        )
+        cleared = _clear_signoffs(s, dataset_id, table, record.data, cfg, user, now)
+    return EditResult(old, value, cleared)
+
+
+def sign_off(
+    engine: Engine, dataset_id: int, group_id: str, section: str, user: str, cfg: dict, on: date | None = None
+) -> None:
+    """Record that the section's owner role certified a section of one group's SPP (replaces an older one)."""
+    required = {r["section"]: r["owner_role"] for r in cfg.get("signoffs", [])}
+    if section not in required:
+        raise ValueError(f"Unknown section '{section}'")
+    if not user.strip():
+        raise ValueError("Say who is signing")
+    on = on or date.today()
+    with Session(engine) as s, s.begin():
+        s.execute(
+            delete(SignOffRecord).where(
+                SignOffRecord.dataset_id == dataset_id,
+                SignOffRecord.product_group_id == group_id,
+                SignOffRecord.section == section,
+            )
+        )
+        s.add(
+            SignOffRecord(
+                dataset_id=dataset_id,
+                product_group_id=group_id,
+                section=section,
+                owner_role=required[section],
+                user=user,
+                signed_at=on,
+            )
+        )
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=datetime.now(),
+                user=user,
+                action="sign_off",
+                detail=f"{group_id} {section} ({required[section]})",
+            )
+        )
+
+
+def _clear_signoffs(
+    s: Session, dataset_id: int, table: str, row: dict, cfg: dict, user: str, now: datetime
+) -> list[dict]:
+    """Remove sign-offs of the sections fed by this table, for the groups this row belongs to."""
+    sections = [r["section"] for r in cfg.get("signoffs", []) if table in r.get("tables", [])]
+    if not sections:
+        return []
+    groups = _groups_of_row(s, dataset_id, table, row)
+    cleared = []
+    for so in s.scalars(
+        select(SignOffRecord).where(
+            SignOffRecord.dataset_id == dataset_id,
+            SignOffRecord.section.in_(sections),
+            SignOffRecord.product_group_id.in_(groups),
+        )
+    ):
+        cleared.append({"product_group_id": so.product_group_id, "section": so.section, "user": so.user})
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="signoff_cleared",
+                detail=f"{so.product_group_id} {so.section} (signed by {so.user}) cleared: {table} edited",
+            )
+        )
+        s.delete(so)
+    return cleared
+
+
+def _groups_of_row(s: Session, dataset_id: int, table: str, row: dict) -> list[str]:
+    """Product groups whose SPP uses this row (directly, or through a shared site, product, MAH or SOP)."""
+    if row.get("product_group_id"):
+        return [row["product_group_id"]]
+
+    def rows_of(name: str) -> list[dict]:
+        return [
+            r.data
+            for r in s.scalars(
+                select(Record).where(Record.dataset_id == dataset_id, Record.table_name == name)
+            )
+        ]
+
+    if table == "pack_sizes":
+        return [
+            p["product_group_id"] for p in rows_of("products") if p["product_id"] == row.get("product_id")
+        ]
+    if table in ("sites", "site_aliases"):
+        site = row.get("site_id")
+        return sorted(
+            {lk["product_group_id"] for lk in rows_of("supply_links") if lk["site_id"] == site}
+            | {k["product_group_id"] for k in rows_of("key_inputs") if k["supplier_site_id"] == site}
+        )
+    if table == "legal_entities":
+        return sorted(
+            {p["product_group_id"] for p in rows_of("products") if p["mah_entity_id"] == row.get("entity_id")}
+        )
+    if table == "procedures":
+        return sorted(
+            {
+                m["product_group_id"]
+                for m in rows_of("management_measures")
+                if m["procedure_id"] == row.get("procedure_id")
+            }
+        )
+    return []
+
+
+def _row_key(table: str, row: dict, position: int) -> str:
+    columns = KEY_COLUMNS.get(table)
+    if not columns or any(c not in row for c in columns):
+        return f"row {position + 1}"
+    return " | ".join(str(row[c]) for c in columns)

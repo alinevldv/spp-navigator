@@ -98,7 +98,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 7: Saving data, sign-offs and change history
+## ☑ Step 7: Saving data, sign-offs and change history
 
 **Goal:** turn the demo into something a team could use.
 

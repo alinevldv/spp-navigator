@@ -91,12 +91,30 @@ def load_dataset_from_texts(files: dict[str, str]) -> Dataset:
 
     Used by the interface when someone uploads a dataset instead of pointing to a folder.
     """
+    raw = {
+        Path(name).stem: read_csv_text(files[name])
+        for name in sorted(files)
+        if name.lower().endswith(".csv") and Path(name).stem not in NOT_DATA
+    }
+    return dataset_from_raw(raw)
+
+
+def read_csv_text(text: str) -> list[dict[str, str]]:
+    """Parse CSV text into rows of plain text values (no type conversion)."""
+    return list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"), newline="")))
+
+
+def dataset_from_raw(raw: dict[str, list[dict[str, str]]]) -> Dataset:
+    """Build a Dataset from rows of text values, as read from CSV files or from the database.
+
+    Converts types, resolves vulnerability sites and records data problems, exactly as load_dataset.
+    """
     ds = Dataset()
-    for name in sorted(files):
-        table = Path(name).stem
-        if not name.lower().endswith(".csv") or table in NOT_DATA:
-            continue
-        ds.tables[table] = _read_table(name, files[name].lstrip("\ufeff"), ds.issues)
+    for table, rows in raw.items():
+        # Line 1 is the header, so the first data row is line 2.
+        ds.tables[table] = [
+            _convert_row(row, f"{table}.csv line {line}", ds.issues) for line, row in enumerate(rows, start=2)
+        ]
 
     _resolve_vulnerability_sites(ds)
     _check_erp_codes(ds)
@@ -108,27 +126,20 @@ def load_dataset_from_texts(files: dict[str, str]) -> Dataset:
 # --- reading and type conversion -------------------------------------------------------------
 
 
-def _read_table(file_name: str, text: str, issues: list[str]) -> list[dict]:
-    """Parse one CSV text into a list of dicts, converting each value by its column name."""
-    rows = list(csv.DictReader(io.StringIO(text, newline="")))
-    # Line 1 is the header, so the first data row is line 2.
-    return [_convert_row(row, f"{file_name} line {line}", issues) for line, row in enumerate(rows, start=2)]
-
-
 def _convert_row(row: dict, where: str, issues: list[str]) -> dict:
     """Convert every value in one row; record a problem for any value that cannot be converted."""
     converted = {}
     for column, raw in row.items():
         value = (raw or "").strip()
         try:
-            converted[column] = _convert_value(column, value)
+            converted[column] = convert_value(column, value)
         except ValueError:
-            issues.append(f"{where}: {column} '{value}' is not a valid {_type_name(column)}; left empty")
+            issues.append(f"{where}: {column} '{value}' is not a valid {type_name(column)}; left empty")
             converted[column] = None
     return converted
 
 
-def _convert_value(column: str, value: str) -> int | float | date | bool | str | None:
+def convert_value(column: str, value: str) -> int | float | date | bool | str | None:
     """Convert one text value by its column's type. Empty → None for typed columns."""
     if column in INT_COLUMNS:
         return int(value) if value else None
@@ -153,7 +164,7 @@ def _yes_no(value: str) -> bool | None:
     raise ValueError(value)
 
 
-def _type_name(column: str) -> str:
+def type_name(column: str) -> str:
     """Human-readable expected type for a column, used in issue messages."""
     if column in INT_COLUMNS:
         return "whole number"
