@@ -45,7 +45,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 3: Assess the whole portfolio
+## ☑ Step 3: Assess the whole portfolio
 
 **Goal:** one call scores every product group, matching the answer key exactly.
 

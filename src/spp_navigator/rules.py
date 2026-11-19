@@ -308,21 +308,41 @@ def _not_counted_reason(
 
 def classify_supply_chain(flags: StructuralFlags, notification_count: int, cfg: dict) -> tuple[Level, bool]:
     """R-SC-3. Returns (level, needs_review). See the pseudo-code in SPP_REQUIREMENTS.md."""
+    level, needs_review, _ = supply_chain_decision(flags, notification_count, cfg)
+    return level, needs_review
+
+
+def supply_chain_decision(
+    flags: StructuralFlags, notification_count: int, cfg: dict
+) -> tuple[Level, bool, str]:
+    """R-SC-3 with the reason: (level, needs_review, which branch of S1's definition applied)."""
     n = notification_count
     many = cfg["notifications"]["high_above"]  # S1: High needs MORE than 5; alternative (a) FEWER than 5
     if flags.structural and n > many:
-        return Level.HIGH, False
+        return Level.HIGH, False, f"structural criteria met and {n} notifications (more than {many})"
     if flags.structural:
-        return Level.MEDIUM, False  # alternative (c): structural with 0..5 notifications
+        return (
+            Level.MEDIUM,
+            False,
+            f"alternative (c): structural criteria met with {n} notifications (0-{many})",
+        )
     if n == 0 and not flags.limited:
-        return Level.LOW, False
+        return Level.LOW, False, "no supply chain risk identified and no counted notifications"
     if flags.limited:
-        return Level.MEDIUM, False  # alternative (b): limited, mitigated vulnerabilities
+        return Level.MEDIUM, False, "alternative (b): limited identified vulnerabilities, all mitigated"
     if n < many:
-        return Level.MEDIUM, False  # alternative (a): diversified, fewer than 5 notifications
+        return (
+            Level.MEDIUM,
+            False,
+            f"alternative (a): diversified chain with {n} notifications (fewer than {many})",
+        )
     # Q2: diversified, no open vulnerabilities, 5 or more notifications. S1 does not define this.
     undefined = cfg["undefined_supply_case"]
-    return Level(undefined["level"]), bool(undefined["needs_review"])
+    return (
+        Level(undefined["level"]),
+        bool(undefined["needs_review"]),
+        f"Q2: diversified chain with {n} notifications fits no class in S1; default applied, needs review",
+    )
 
 
 # ============================================================ R-MM-1 management measures
@@ -359,6 +379,45 @@ def measures_issues(final: Level, measures: list[dict], procedure_ids: set[str])
             state = {True: "in place", False: "not in place", None: "unanswered"}[m["in_place"]]
             issues.append(f"{code}: {state} but no description and no procedure (required for {final.value})")
     return issues
+
+
+# ============================================================ R-G-1 scope
+
+
+def scope_check(rx_status_by_country: dict[str, str], cfg: dict) -> tuple[bool, list[str]]:
+    """R-G-1. In scope when prescription-only ('Rx') in at least one cfg scope country (EU/EEA).
+
+    Returns (in_scope, the scope countries where it is prescription-only). A product that is
+    prescription-only in DE but OTC in IT is in scope (trap 12).
+    """
+    countries = set(cfg["scope"]["countries"])
+    rx = sorted(c for c, status in rx_status_by_country.items() if c in countries and status.upper() == "RX")
+    return bool(rx), rx
+
+
+# ============================================================ crisis-list block and R-G-8
+
+CRISIS_FIELDS = {  # field ID -> crisis_list_info column (SPP_REQUIREMENTS.md section 3)
+    "CL-01": ("production_capacity", "production capacity"),
+    "CL-02": ("supply_capacity", "supply capacity"),
+    "CL-03": ("alternative_fp_sites", "alternative finished-product sites"),
+    "CL-04": ("alternative_api_sites", "alternative active-substance sites"),
+    "CL-05": ("minimum_stock_level", "minimum stock level"),
+}
+
+
+def crisis_block_issues(crisis_row: dict | None, justified_fields: set[str]) -> list[str]:
+    """Crisis-list block (S1 §2.2.2) with R-G-8. Only for products on a crisis list (crisis_row given).
+
+    Each of CL-01..CL-05 must be filled, or named in a data gap with a justification (R-G-8).
+    """
+    if crisis_row is None:
+        return []  # not on a crisis list: the block stays blank
+    return [
+        f"Crisis list {field_id}: {label} missing and not justified"
+        for field_id, (column, label) in CRISIS_FIELDS.items()
+        if not str(crisis_row.get(column) or "").strip() and field_id not in justified_fields
+    ]
 
 
 # ============================================================ helpers

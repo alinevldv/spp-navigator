@@ -1,9 +1,10 @@
 # SPP Navigator rule settings.
 # Every number EMA may change, or that EMA leaves undefined, lives here.
 # Rule IDs refer to docs/SPP_REQUIREMENTS.md.
+# Keep "NO" (Norway) in quotes: unquoted, YAML reads NO as the value false.
 
 scope:                              # R-G-1: prescription-only in at least one of these countries
-  countries: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, IS, LI, NO]
+  countries: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, IS, LI, "NO"]
 
 market_share:                       # R-PI-2
   window_months: 12                 # previous 12 calendar months before the as-of month
@@ -23,7 +24,7 @@ notifications:                      # R-SC-2
   min_duration_days: 30             # a shortage counts if it lasted MORE than this
   lookback_months: 36               # rolling window before the as-of date (Q3)
   history_calendar_years: 3         # window for the shortage history list in the export (Q3)
-  counted_authorities: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, IS, LI, NO, EU]   # EU = EMA (Q12)
+  counted_authorities: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, IS, LI, "NO", EU]   # EU = EMA (Q12)
   high_above: 5                     # HIGH needs structural AND more than this many
 
 undefined_supply_case:              # Q2: diversified, no open vulnerabilities, 5 or more notifications
