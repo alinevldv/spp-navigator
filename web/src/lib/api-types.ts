@@ -480,6 +480,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/countries/{country}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Country
+         * @description One country: products, local shares, national lists, tenders, shortages (step 19).
+         */
+        get: operations["country_datasets__dataset_id__countries__country__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -571,6 +591,67 @@ export interface components {
             new: string;
             /** Detail */
             detail: string;
+        };
+        /** CountryProduct */
+        CountryProduct: {
+            /** Group Id */
+            group_id: string;
+            /** Inn */
+            inn: string;
+            /** Form */
+            form: string;
+            /** In Scope */
+            in_scope: boolean;
+            /** Final Class */
+            final_class: string;
+            /** Legal Status */
+            legal_status: string;
+            /** Local Share Pct */
+            local_share_pct: number | null;
+            /** Local Share Above Threshold */
+            local_share_above_threshold: boolean;
+            /** National Lists */
+            national_lists: string[];
+            /** Cover Months */
+            cover_months: number | null;
+        };
+        /** CountryShortage */
+        CountryShortage: {
+            /** Event Id */
+            event_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Start Date */
+            start_date: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** Status */
+            status: string;
+            /** Authority */
+            authority: string;
+            /** Notified On */
+            notified_on: string | null;
+            /** Open */
+            open: boolean;
+        };
+        /** CountryView */
+        CountryView: {
+            /** Country */
+            country: string;
+            /** In Eu */
+            in_eu: boolean;
+            /** In Scope Area */
+            in_scope_area: boolean;
+            /** Products */
+            products: components["schemas"]["CountryProduct"][];
+            /** National Lists */
+            national_lists: {
+                [key: string]: unknown;
+            }[];
+            /** Tenders */
+            tenders: components["schemas"]["TenderContract"][];
+            /** Shortages */
+            shortages: components["schemas"]["CountryShortage"][];
         };
         /** DataGapRequest */
         DataGapRequest: {
@@ -2153,6 +2234,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Recovery"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    country_datasets__dataset_id__countries__country__get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                country: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryView"];
                 };
             };
             /** @description Validation Error */

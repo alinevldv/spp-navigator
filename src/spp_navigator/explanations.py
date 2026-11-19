@@ -379,6 +379,20 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "past shortages. This is the information M-01 asks for on non-active sites and their activation time.",
             f"M-01, {S1} §3.1 (footnote 11)",
         ),
+        "country_view": e(
+            "Country view",
+            "Everything about one country in one place, because authorities make their requests per country: "
+            "products marketed there and their classes, the local market share, national critical lists, tenders, "
+            "shortages notified to its authority and stock cover.",
+            f"R-G-2, {S1} §1.2",
+        ),
+        "local_share": e(
+            "Local market share",
+            f"The company's share of this country's market over the R-PI-2 window. Above "
+            f"{cfg['market_share']['single_country_above_pct']}% in any EU country, the market share score is at "
+            "least MEDIUM. Not computed outside the EU-27 (open question Q11).",
+            f"R-PI-2, {S1} §2.2.1(b)",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

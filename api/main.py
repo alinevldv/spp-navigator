@@ -18,6 +18,7 @@ from fastapi.responses import Response
 
 from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
+from spp_navigator.country_view import country_view
 from spp_navigator.database import (
     change_history,
     connect,
@@ -433,6 +434,15 @@ def create_app(db_url: str | None = None) -> FastAPI:
         ds, results = e.assessed(dataset_id, as_of)
         group_or_404(results, gid)
         return asdict(recovery_options(ds, gid))
+
+    @app.get("/datasets/{dataset_id}/countries/{country}", response_model=schemas.CountryView)
+    def country(dataset_id: int, country: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """One country: products, local shares, national lists, tenders, shortages (step 19)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        view = country_view(ds, results, country.upper(), as_of, e.cfg)
+        if not view.products and not view.national_lists:
+            raise HTTPException(404, f"No product is marketed in {country.upper()}")
+        return asdict(view)
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

@@ -411,3 +411,37 @@ class Recovery(BaseModel):
     group_id: str
     options: list[RecoveryOption]
     past_mitigations: list[PastMitigation]
+
+
+class CountryProduct(BaseModel):
+    group_id: str
+    inn: str
+    form: str
+    in_scope: bool
+    final_class: str
+    legal_status: str
+    local_share_pct: float | None
+    local_share_above_threshold: bool
+    national_lists: list[str]
+    cover_months: float | None
+
+
+class CountryShortage(BaseModel):
+    event_id: str
+    group_id: str
+    start_date: date | None
+    end_date: date | None
+    status: str
+    authority: str
+    notified_on: date | None
+    open: bool
+
+
+class CountryView(BaseModel):
+    country: str
+    in_eu: bool
+    in_scope_area: bool
+    products: list[CountryProduct]
+    national_lists: list[dict[str, Any]]
+    tenders: list[TenderContract]
+    shortages: list[CountryShortage]

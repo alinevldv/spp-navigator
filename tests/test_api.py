@@ -245,3 +245,9 @@ def test_early_warning_endpoint(client, dataset_id):
 def test_recovery_endpoint(client, dataset_id):
     r = client.get(f"/datasets/{dataset_id}/groups/G14/recovery").json()
     assert r["options"][0]["activation_days"] == 270
+
+
+def test_country_endpoint(client, dataset_id):
+    mt = client.get(f"/datasets/{dataset_id}/countries/mt", params=AS_OF).json()
+    assert next(p for p in mt["products"] if p["group_id"] == "G10")["local_share_above_threshold"]
+    assert client.get(f"/datasets/{dataset_id}/countries/XX").status_code == 404

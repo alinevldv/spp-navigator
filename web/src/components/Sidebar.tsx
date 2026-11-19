@@ -10,6 +10,7 @@ const LINKS = [
   ["/supply-map", "Supply chain map"],
   ["/dependencies", "Single points of failure"],
   ["/early-warning", "Early warnings"],
+  ["/country", "Country view"],
   ["/plan", "Fill in the plan"],
   ["/export", "Export SPP"],
   ["/what-if", "What-if and review"],

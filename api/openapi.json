@@ -1508,6 +1508,68 @@
         }
       }
     },
+    "/datasets/{dataset_id}/countries/{country}": {
+      "get": {
+        "summary": "Country",
+        "description": "One country: products, local shares, national lists, tenders, shortages (step 19).",
+        "operationId": "country_datasets__dataset_id__countries__country__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Country"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountryView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -1755,6 +1817,209 @@
           "detail"
         ],
         "title": "Change"
+      },
+      "CountryProduct": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "form": {
+            "type": "string",
+            "title": "Form"
+          },
+          "in_scope": {
+            "type": "boolean",
+            "title": "In Scope"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "legal_status": {
+            "type": "string",
+            "title": "Legal Status"
+          },
+          "local_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Share Pct"
+          },
+          "local_share_above_threshold": {
+            "type": "boolean",
+            "title": "Local Share Above Threshold"
+          },
+          "national_lists": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "National Lists"
+          },
+          "cover_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "inn",
+          "form",
+          "in_scope",
+          "final_class",
+          "legal_status",
+          "local_share_pct",
+          "local_share_above_threshold",
+          "national_lists",
+          "cover_months"
+        ],
+        "title": "CountryProduct"
+      },
+      "CountryShortage": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "notified_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified On"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "group_id",
+          "start_date",
+          "end_date",
+          "status",
+          "authority",
+          "notified_on",
+          "open"
+        ],
+        "title": "CountryShortage"
+      },
+      "CountryView": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "in_eu": {
+            "type": "boolean",
+            "title": "In Eu"
+          },
+          "in_scope_area": {
+            "type": "boolean",
+            "title": "In Scope Area"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/CountryProduct"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "national_lists": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "National Lists"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/TenderContract"
+            },
+            "type": "array",
+            "title": "Tenders"
+          },
+          "shortages": {
+            "items": {
+              "$ref": "#/components/schemas/CountryShortage"
+            },
+            "type": "array",
+            "title": "Shortages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "country",
+          "in_eu",
+          "in_scope_area",
+          "products",
+          "national_lists",
+          "tenders",
+          "shortages"
+        ],
+        "title": "CountryView"
       },
       "DataGapRequest": {
         "properties": {

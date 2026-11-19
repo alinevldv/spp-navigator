@@ -274,7 +274,7 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 
 ---
 
-## ☐ Step 19: Country view
+## ☑ Step 19: Country view
 
 **Goal:** everything about one Member State in one place (authorities ask per country).
 
