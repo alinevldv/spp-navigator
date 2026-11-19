@@ -27,28 +27,61 @@ function WhatIf() {
     if (preset) setSite(preset);
   }, []);
   const [months, setMonths] = useState(6);
+  const [kind, setKind] = useState<"site" | "country" | "demand">("site");
+  const [country, setCountry] = useState("CN");
+  const [surge, setSurge] = useState(40);
   const sites = useApi(
     async () => unwrap(await api.GET("/datasets/{dataset_id}/tables/{table}", { params: { path: { dataset_id: datasetId, table: "sites" } } })),
     [datasetId],
   );
   const w = useApi(
     async () =>
-      unwrap(await api.POST("/datasets/{dataset_id}/what-if", { params: { path: { dataset_id: datasetId }, query: { as_of: asOf } }, body: { site_id: site, months } })),
-    [datasetId, asOf, site, months],
+      unwrap(await api.POST("/datasets/{dataset_id}/what-if", { params: { path: { dataset_id: datasetId }, query: { as_of: asOf } }, body: kind === "site" ? { site_id: site, months, demand_increase_pct: 0 } : kind === "country" ? { country, months, demand_increase_pct: 0 } : { demand_increase_pct: surge, months } })),
+    [datasetId, asOf, site, months, kind, country, surge],
   );
   return (
     <>
+      <div className="row" style={{ marginBottom: 10 }}>
+        {(
+          [
+            ["site", "One site stops", "what_if"],
+            ["country", "A whole country stops", "scenario_country"],
+            ["demand", "Demand rises", "scenario_demand"],
+          ] as const
+        ).map(([k, label, info]) => (
+          <span key={k}>
+            <button className={`chip ${kind === k ? "on" : ""}`} aria-pressed={kind === k} onClick={() => setKind(k)}>{label}</button>
+            <Info k={info} />
+          </span>
+        ))}
+      </div>
       <div className="row">
-        <label>Site<br />
-          <select value={site} onChange={(e) => setSite(e.target.value)} style={{ minWidth: 320 }}>
-            {(sites.data ?? []).map((s) => <option key={String(s.site_id)} value={String(s.site_id)}>{String(s.site_id)} {String(s.name)} ({String(s.country)})</option>)}
-          </select>
-        </label>
-        <label>Stops for (months)<br />
+        {kind === "site" && (
+          <label>Site<br />
+            <select value={site} onChange={(e) => setSite(e.target.value)} style={{ minWidth: 320 }}>
+              {(sites.data ?? []).map((s) => <option key={String(s.site_id)} value={String(s.site_id)}>{String(s.site_id)} {String(s.name)} ({String(s.country)})</option>)}
+            </select>
+          </label>
+        )}
+        {kind === "country" && (
+          <label>Country<br />
+            <select value={country} onChange={(e) => setCountry(e.target.value)}>
+              {[...new Set((sites.data ?? []).map((s) => String(s.country)))].sort().map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        )}
+        {kind === "demand" && (
+          <label>Demand increase (%)<br />
+            <input type="number" min={5} max={300} step={5} value={surge} onChange={(e) => setSurge(Math.max(5, Number(e.target.value) || 5))} style={{ width: 100 }} />
+          </label>
+        )}
+        <label>{kind === "demand" ? "For (months)" : "Stops for (months)"}<br />
           <input type="number" min={1} max={36} value={months} onChange={(e) => setMonths(Math.max(1, Number(e.target.value) || 1))} style={{ width: 90 }} />
         </label>
       </div>
-      <p className="small muted">Assumptions: the site stays registered; other sites keep their current capacity; stock lasts on-hand stock / (lost share × monthly demand).<Info k="what_if" /></p>
+      <p className="small muted">
+        Assumptions: stopped sites stay registered; other sites keep their current capacity; stock lasts on-hand stock / (normal demand × (lost share + demand increase)).<Info k="what_if" />
+      </p>
       <Loading error={w.error} loading={w.loading && !w.data} />
       {w.data && (
         w.data.affected.length === 0 ? <p className="muted">No product group loses supply: this site has no volume share anywhere.</p> : (

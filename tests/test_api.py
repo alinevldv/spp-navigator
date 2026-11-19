@@ -224,3 +224,13 @@ def test_dependencies_endpoint(client, dataset_id):
     ranked = client.get(f"/datasets/{dataset_id}/dependencies", params=AS_OF).json()
     s11 = next(s for s in ranked if s["site_id"] == "S11")
     assert s11["single_point_groups"] == ["G01"] and s11["groups"] == ["G01", "G02"]
+
+
+def test_what_if_country_and_demand(client, dataset_id):
+    url = f"/datasets/{dataset_id}/what-if"
+    cn = client.post(url, params=AS_OF, json={"country": "CN", "months": 3}).json()
+    assert [a["group_id"] for a in cn["affected"]] == ["G01", "G02", "G12", "G13", "G16"]
+    surge = client.post(url, params=AS_OF, json={"demand_increase_pct": 40, "months": 3}).json()
+    assert surge["demand_increase_pct"] == 40 and surge["affected"]
+    assert client.post(url, json={"months": 3}).status_code == 422
+    assert client.post(url, json={"country": "XX", "months": 3}).status_code == 404

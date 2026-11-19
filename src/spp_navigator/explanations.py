@@ -326,6 +326,19 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "(lost share x monthly demand).",
             "SPP Navigator scenario model",
         ),
+        "scenario_country": e(
+            "A whole country stops",
+            "Every site in the chosen country supplies nothing for the period, for example an export ban or a "
+            "regional disaster. This tests the 'all sites in one country' weakness (SC-C2) across the portfolio.",
+            "SPP Navigator scenario model; R-SC-1 SC-C2",
+        ),
+        "scenario_demand": e(
+            "Demand surge",
+            "Demand rises by the chosen percentage for the period, for example when a competitor withdraws or "
+            "in a bad winter. Classes and market shares stay as they are; stock simply runs down faster. "
+            "Stock lasts on-hand stock divided by (normal demand x (lost share + increase)).",
+            "SPP Navigator scenario model",
+        ),
         "gap_months": e(
             "Gap (months)",
             "Months of the stop that stock cannot cover. Above 0, a shortage is expected in every country the "

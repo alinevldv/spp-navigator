@@ -55,7 +55,7 @@ from spp_navigator.views import (
     summary_counts,
     supply_map,
 )
-from spp_navigator.whatif import site_stops
+from spp_navigator.whatif import run_scenario
 
 from . import schemas
 
@@ -241,9 +241,34 @@ def create_app(db_url: str | None = None) -> FastAPI:
         dataset_id: int, body: schemas.WhatIfRequest, as_of: date = AsOf, e: Engine = Depends(engine)
     ):
         ds, results = e.assessed(dataset_id, as_of)
-        if body.site_id not in {s["site_id"] for s in ds.tables.get("sites", [])}:
-            raise HTTPException(404, f"Site {body.site_id} not found")
-        w = site_stops(ds, results, e.union_list, e.cfg, as_of, body.site_id, body.months)
+        known = {x["site_id"]: x for x in ds.tables.get("sites", [])}
+        stopped = list(body.site_ids) + ([body.site_id] if body.site_id else [])
+        unknown = [x for x in stopped if x not in known]
+        if unknown:
+            raise HTTPException(404, f"Site(s) not found: {', '.join(unknown)}")
+        labels = [known[x]["name"] for x in stopped]
+        if body.country:
+            in_country = [x for x, site in known.items() if site["country"] == body.country]
+            if not in_country:
+                raise HTTPException(404, f"No site in {body.country}")
+            stopped += in_country
+            labels.append(f"all sites in {body.country}")
+        if not stopped and not body.demand_increase_pct:
+            raise HTTPException(422, "Choose a site, a country or a demand increase")
+        if body.demand_increase_pct:
+            labels.append(f"demand +{body.demand_increase_pct:g}%")
+        w = run_scenario(
+            ds,
+            results,
+            e.union_list,
+            e.cfg,
+            as_of,
+            stopped,
+            body.months,
+            body.demand_increase_pct,
+            body.demand_groups,
+            label=" + ".join(labels),
+        )
         out = jsonable(w)
         for a, src in zip(out["affected"], w.affected, strict=True):
             a["shortage_expected"] = src.shortage_expected

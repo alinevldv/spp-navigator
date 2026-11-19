@@ -491,6 +491,11 @@ export interface components {
             supply_before: string;
             /** Supply After */
             supply_after: string;
+            /**
+             * Demand Increase Pct
+             * @default 0
+             */
+            demand_increase_pct: number;
         };
         /** Blocker */
         Blocker: {
@@ -1066,10 +1071,24 @@ export interface components {
             /** Status */
             status: string;
         };
-        /** WhatIfRequest */
+        /**
+         * WhatIfRequest
+         * @description One scenario: one site, several sites, a whole country, a demand surge, or a mix (step 16).
+         */
         WhatIfRequest: {
             /** Site Id */
-            site_id: string;
+            site_id?: string | null;
+            /** Site Ids */
+            site_ids?: string[];
+            /** Country */
+            country?: string | null;
+            /**
+             * Demand Increase Pct
+             * @default 0
+             */
+            demand_increase_pct: number;
+            /** Demand Groups */
+            demand_groups?: string[] | null;
             /** Months */
             months: number;
         };
@@ -1091,6 +1110,13 @@ export interface components {
             tenders_at_risk: {
                 [key: string]: unknown;
             }[];
+            /** Stopped Sites */
+            stopped_sites?: string[];
+            /**
+             * Demand Increase Pct
+             * @default 0
+             */
+            demand_increase_pct: number;
         };
         /** WhyEntry */
         WhyEntry: {

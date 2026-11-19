@@ -234,7 +234,7 @@ Progress: CI workflow written and every job's commands pass locally; it runs on 
 
 ---
 
-## ☐ Step 16: More what-if scenarios
+## ☑ Step 16: More what-if scenarios
 
 **Goal:** test realistic disruptions beyond one site.
 
@@ -244,6 +244,8 @@ Progress: CI workflow written and every job's commands pass locally; it runs on 
 **Decisions:** a demand surge does not change market shares or classes (it changes cover only); a country stop uses each site's country from `sites.csv`.
 
 **Done when:** tests cover a CN stop (G01, G02, G12, G13, G16 affected through their API sites) and a 40% surge reducing cover as expected; the single-site S05 result is unchanged.
+
+Model note: shortfall per month = normal demand x (lost share + demand increase); shares of stopped sites at the same step and material add up.
 
 ---
 

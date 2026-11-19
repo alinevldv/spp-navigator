@@ -1533,6 +1533,11 @@
           "supply_after": {
             "type": "string",
             "title": "Supply After"
+          },
+          "demand_increase_pct": {
+            "type": "number",
+            "title": "Demand Increase Pct",
+            "default": 0
           }
         },
         "type": "object",
@@ -3234,8 +3239,54 @@
       "WhatIfRequest": {
         "properties": {
           "site_id": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Site Id"
+          },
+          "site_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Site Ids"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "demand_increase_pct": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Demand Increase Pct",
+            "default": 0
+          },
+          "demand_groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Groups"
           },
           "months": {
             "type": "number",
@@ -3246,10 +3297,10 @@
         },
         "type": "object",
         "required": [
-          "site_id",
           "months"
         ],
-        "title": "WhatIfRequest"
+        "title": "WhatIfRequest",
+        "description": "One scenario: one site, several sites, a whole country, a demand surge, or a mix (step 16)."
       },
       "WhatIfResponse": {
         "properties": {
@@ -3293,6 +3344,18 @@
             },
             "type": "array",
             "title": "Tenders At Risk"
+          },
+          "stopped_sites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stopped Sites"
+          },
+          "demand_increase_pct": {
+            "type": "number",
+            "title": "Demand Increase Pct",
+            "default": 0
           }
         },
         "type": "object",

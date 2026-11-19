@@ -193,7 +193,13 @@ class ExportRequest(BaseModel):
 
 
 class WhatIfRequest(BaseModel):
-    site_id: str
+    """One scenario: one site, several sites, a whole country, a demand surge, or a mix (step 16)."""
+
+    site_id: str | None = None
+    site_ids: list[str] = Field(default_factory=list)
+    country: str | None = None  # every site in this country stops
+    demand_increase_pct: float = Field(default=0, ge=0, le=500)
+    demand_groups: list[str] | None = None  # None = every in-scope group
     months: float = Field(gt=0, le=60)
 
 
@@ -212,6 +218,7 @@ class AffectedGroup(BaseModel):
     class_after: str
     supply_before: str
     supply_after: str
+    demand_increase_pct: float = 0
 
 
 class WhatIfResponse(BaseModel):
@@ -222,6 +229,8 @@ class WhatIfResponse(BaseModel):
     registered_only: list[str]
     countries_at_risk: list[str]
     tenders_at_risk: list[dict[str, Any]]
+    stopped_sites: list[str] = Field(default_factory=list)
+    demand_increase_pct: float = 0
 
 
 class Trigger(BaseModel):
