@@ -33,7 +33,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 2: Scoring rules
+## ☑ Step 2: Scoring rules
 
 **Goal:** every rule in `SPP_REQUIREMENTS.md` section 4, as pure, tested functions.
 

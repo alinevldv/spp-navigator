@@ -288,3 +288,112 @@ def test_unknown_procedure_is_reported():
 def test_missing_measure_row_is_reported():
     measures = [_m("M-01"), _m("M-02"), _m("M-03")]
     assert any("M-04" in i for i in measures_issues(L, measures, set()))
+
+
+# ---------------------------------------------------------------- added in step 2: the "why" details
+from spp_navigator.reference import load_union_list_details  # noqa: E402
+from spp_navigator.rules import (  # noqa: E402
+    critical_list_match,
+    lookback_start,
+    market_window,
+    notification_decisions,
+)
+
+
+def test_R_REF_1_union_list_keeps_version_and_inclusion_date(union_list):
+    from conftest import UNION_LIST
+
+    details = load_union_list_details(UNION_LIST)
+    assert details.reference == "EMA/229885/2026"
+    assert "version 2.1" in details.title
+    assert details.published_on == date(2026, 11, 4)
+    assert details.entries["J01CA04"].included_on is not None
+    dates = [e.included_on for e in details.entries.values()]
+    assert (
+        dates.count(date(2023, 12, 1)),
+        dates.count(date(2024, 12, 16)),
+        dates.count(date(2025, 12, 1)),
+    ) == (
+        262,
+        28,
+        9,
+    )
+
+
+def test_R_PI_1_TC06_national_list_reference_is_stored(union_list):
+    national = [{"atc": "L01FG01", "country": "FR", "list_name": "test list"}]
+    match = critical_list_match("L01FG01", ["intravenous use"], union_list, national)
+    assert not match.on_union_list and match.national_lists[0]["list_name"] == "test list"
+
+
+def test_R_PI_1_route_matching_ignores_case(union_list):
+    assert classify_therapeutic("J01CA04", ["Oral use"], union_list, []) == H
+
+
+def test_R_PI_2_window_is_12_months_before_as_of_month():
+    window = market_window(AS_OF, 12)
+    assert window[0] == "2025-11" and window[-1] == "2026-10" and len(window) == 12
+
+
+def test_R_PI_2_details_list_countries_and_excluded_months(cfg):
+    rows = _rows("DE", WINDOW, 30, 100) + _rows("FR", ["2026-03"], 5, 100, restricted=True)
+    ms = compute_market_share(rows, AS_OF, cfg)
+    assert ms.by_country == {"DE": pytest.approx(30.0)}
+    assert ms.excluded_restricted == [("FR", "2026-03")]
+    assert ms.window == ("2025-11", "2026-10")
+
+
+def test_R_PI_2_no_market_data_gives_zero_share(cfg):
+    ms = compute_market_share([], AS_OF, cfg)
+    assert ms.eu_share_pct == 0 and ms.max_country == ""
+    assert classify_market_share(ms.eu_share_pct, ms.max_country_share_pct, cfg) == L
+
+
+def test_R_SC_1_reasons_name_the_criterion(cfg):
+    links = DIVERSIFIED[:3] + [_link("FinProdMan", "F1", 100, "FP")]
+    reasons = structural_flags(links, COUNTRY, [], cfg).reasons
+    assert any(r.startswith("SC-C1") and "finished product" in r for r in reasons)
+    assert any(r.startswith("SC-C3") and "F1" in r for r in reasons)
+
+
+def test_R_SC_1_inactive_approved_site_still_counts_for_c1(cfg):
+    links = DIVERSIFIED[:5] + [dict(_link("FinProdMan", "F3", 0, "FP"), active=False)]
+    assert not structural_flags(links, COUNTRY, [], cfg).c1
+
+
+def test_R_SC_2_lookback_start_is_36_months_before():
+    assert lookback_start(AS_OF, 36) == date(2023, 11, 19)
+    assert lookback_start(date(2026, 3, 31), 1) == date(2026, 2, 28)
+
+
+def test_R_SC_2_TC18_decisions_explain_each_notification(cfg):
+    events = [
+        _ev("E2", date(2026, 5, 4), date(2026, 5, 22)),
+        _ev("E4", date(2025, 10, 1), date(2025, 11, 20)),
+        _ev("E5", date(2026, 9, 29), None, "Potential"),
+    ]
+    notes = _n("E2", "DE") + _n("E4", "PT", "CH") + _n("E5", "EU")
+    got = {
+        (d.event_id, d.country): (d.counted, d.reason)
+        for d in notification_decisions(events, notes, AS_OF, cfg)
+    }
+    assert got[("E4", "PT")] == (True, "counted")
+    assert not got[("E4", "CH")][0] and "CH" in got[("E4", "CH")][1]
+    assert not got[("E2", "DE")][0] and "18 days" in got[("E2", "DE")][1]
+    assert not got[("E5", "EU")][0] and "no end date" in got[("E5", "EU")][1]
+
+
+def test_R_MM_1_unanswered_in_place_is_reported():
+    measures = [_m("M-01", in_place=None), _m("M-02"), _m("M-03"), _m("M-04")]
+    assert any("M-01" in i and "not answered" in i for i in measures_issues(L, measures, set()))
+
+
+def test_R_MM_1_m01_cannot_use_a_procedure_instead_of_a_description():
+    measures = [
+        _m("M-01", procedure_id="PR01"),
+        _m("M-02", procedure_id="PR01"),
+        _m("M-03", procedure_id="PR02"),
+        _m("M-04", procedure_id="PR03"),
+    ]
+    issues = measures_issues(H, measures, {"PR01", "PR02", "PR03"})
+    assert len(issues) == 1 and issues[0].startswith("M-01")
