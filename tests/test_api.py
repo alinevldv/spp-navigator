@@ -150,3 +150,14 @@ def test_streamlit_api_client_reads_the_same_portfolio(client):
     # FastAPI's TestClient is an httpx client, so it stands in for the real server here.
     p = fetch_portfolio(client, "Alpenrose Pharma (fictional)", date(2026, 11, 19))
     assert p["summary"]["in_scope"] == 19 and len(p["rows"]) == 21
+
+
+def test_openapi_file_is_up_to_date():
+    """The web front end generates its types from api/openapi.json; it must match the API."""
+    import json
+    from pathlib import Path
+
+    saved = json.loads(
+        (Path(__file__).resolve().parents[1] / "api" / "openapi.json").read_text(encoding="utf-8")
+    )
+    assert saved == create_app("sqlite://").openapi(), "run: python -m api.export_openapi"

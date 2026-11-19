@@ -1,0 +1,86 @@
+"use client";
+// Portfolio: every product group with its classes, review flag and open issues.
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Badge, Loading, Tile } from "@/components/ui";
+import { api, unwrap } from "@/lib/api";
+import { useSettings } from "@/lib/settings";
+import { useApi } from "@/lib/useApi";
+
+const CLASSES = ["HIGH", "MEDIUM", "LOW", "OUT OF SCOPE"];
+
+export default function PortfolioPage() {
+  const { datasetId, asOf } = useSettings();
+  const router = useRouter();
+  const [classes, setClasses] = useState<string[]>(CLASSES);
+  const [country, setCountry] = useState("");
+  const { data, error, loading } = useApi(
+    async () =>
+      unwrap(await api.GET("/datasets/{dataset_id}/portfolio", { params: { path: { dataset_id: datasetId }, query: { as_of: asOf } } })),
+    [datasetId, asOf],
+  );
+  const toggle = (c: string) => setClasses((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
+
+  return (
+    <>
+      <h1>Portfolio</h1>
+      <Loading error={error} loading={loading && !data} />
+      {data && (
+        <>
+          <div className="muted">{data.dataset_name} · assessed as of {data.as_of}</div>
+          <div className="tiles">
+            <Tile label="In scope" value={data.summary.in_scope} help="Prescription-only in at least one EU/EEA country (R-G-1)" />
+            <Tile label="High" value={data.summary.HIGH} />
+            <Tile label="Medium" value={data.summary.MEDIUM} />
+            <Tile label="Low" value={data.summary.LOW} />
+            <Tile label="Out of scope" value={data.summary.out_of_scope} />
+            <Tile label="Needs review" value={data.summary.needs_review} help="A case EMA's text does not define; a default was applied" />
+            <Tile label="Export blocked" value={data.summary.export_blocked} help="Required fields empty and not justified" />
+          </div>
+          <div className="row" style={{ marginBottom: 12 }}>
+            {CLASSES.map((c) => (
+              <button key={c} className={`chip ${classes.includes(c) ? "on" : ""}`} onClick={() => toggle(c)} aria-pressed={classes.includes(c)}>
+                {c}
+              </button>
+            ))}
+            <select aria-label="Marketed in" value={country} onChange={(e) => setCountry(e.target.value)}>
+              <option value="">All countries</option>
+              {data.countries.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Group</th><th>Active substance</th><th>Form</th><th>Patient impact</th><th>Supply risk</th>
+                  <th>Final class</th><th>Review</th><th className="num">EU share %</th><th className="num">Notifications</th>
+                  <th className="num">Completeness issues</th><th className="num">Data gaps</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows
+                  .filter((r) => classes.includes(r.final_class) && (!country || r.markets.includes(country)))
+                  .map((r) => (
+                    <tr key={r.group} className="click" onClick={() => router.push(`/groups/${r.group}`)}>
+                      <td><b>{r.group}</b></td>
+                      <td>{r.inn}</td>
+                      <td>{r.form}</td>
+                      <td><Badge level={r.patient_impact} /></td>
+                      <td><Badge level={r.supply_risk} /></td>
+                      <td><Badge level={r.final_class} /></td>
+                      <td>{r.needs_review ? "⚠️ yes" : ""}</td>
+                      <td className="num">{r.eu_share_pct?.toFixed(1) ?? ""}</td>
+                      <td className="num">{r.notifications ?? ""}</td>
+                      <td className="num">{r.completeness_issues || ""}</td>
+                      <td className="num">{r.data_gaps || ""}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">Click a row to open the product.</p>
+        </>
+      )}
+    </>
+  );
+}

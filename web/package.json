@@ -1,0 +1,26 @@
+{
+  "name": "spp-navigator-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript front end for SPP Navigator (PLAN.md step 10). Fictional data. Not for regulatory use.",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "gen:api": "openapi-typescript ../api/openapi.json -o src/lib/api-types.ts"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "openapi-fetch": "0.17.0",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

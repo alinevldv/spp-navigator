@@ -1,0 +1,241 @@
+"use client";
+// Product page: the three scores with their "why" (rule | inputs | result), details, history, measures, map.
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { GroupPicker } from "@/components/GroupPicker";
+import { SupplyMapView } from "@/components/SupplyMapView";
+import { Badge, DataTable, Loading, Tabs, show } from "@/components/ui";
+import { api, unwrap, type GroupResult, type WhyEntry } from "@/lib/api";
+import { useSettings } from "@/lib/settings";
+import { useApi } from "@/lib/useApi";
+
+const TABS = ["Patient impact", "Supply chain risk", "Final class", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
+type Tab = (typeof TABS)[number];
+type Inputs = Record<string, unknown>;
+
+export default function GroupPage() {
+  const { gid } = useParams<{ gid: string }>();
+  const router = useRouter();
+  const { datasetId, asOf } = useSettings();
+  const [tab, setTab] = useState<Tab>("Patient impact");
+  const path = { dataset_id: datasetId, gid };
+  const result = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}", { params: { path, query: { as_of: asOf } } })),
+    [datasetId, asOf, gid],
+  );
+  const r = result.data;
+  return (
+    <>
+      <h1>Product</h1>
+      <GroupPicker value={gid} onChange={(g) => router.push(`/groups/${g}`)} />
+      <Loading error={result.error} loading={result.loading && !r} />
+      {r && (
+        <>
+          <h2>{r.inn} · {r.pharmaceutical_form}</h2>
+          <div className="small muted">ATC {r.atc} · {r.routes.join(", ")} · products: {r.product_ids.join(", ")}</div>
+          {!r.in_scope ? (
+            <div className="alert warn"><Badge level="OUT OF SCOPE" /> No SPP needed: {r.scope_reason} (R-G-1).</div>
+          ) : (
+            <InScope r={r} tab={tab} setTab={setTab} />
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function InScope({ r, tab, setTab }: { r: GroupResult; tab: Tab; setTab: (t: Tab) => void }) {
+  const why = r.why;
+  const issues = r.completeness_issues ?? [];
+  return (
+    <>
+      <div className="scores">
+        <div className="panel">Patient impact<br /><Badge level={r.pi3} /></div>
+        <div className="panel">Supply chain risk<br /><Badge level={r.sc_level} /></div>
+        <div className="panel">Final classification<br /><Badge level={r.final_class} /></div>
+      </div>
+      {r.needs_review && <div className="alert warn"><b>Needs review.</b> {why.sc_level.summary}</div>}
+      {issues.length > 0 && (
+        <div className="alert error">
+          <b>Export blocked</b> until these are filled in or justified:
+          <ul>{issues.map((i) => <li key={i}>{i}</li>)}</ul>
+        </div>
+      )}
+      <div className="small muted">In scope: {r.scope_reason} (R-G-1). <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
+      <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
+      {tab === "Patient impact" && <PatientImpact r={r} />}
+      {tab === "Supply chain risk" && <SupplyRisk r={r} />}
+      {tab === "Final class" && (
+        <>
+          <WhyRow entry={why.final} result={<Badge level={r.final_class} />} />
+          <p className="small muted">Template note (EMA/122659/2026 §3): effort and documentation are proportionate to the risk level (R-G-9).</p>
+        </>
+      )}
+      {tab === "Supply chain map" && <GroupMap gid={r.product_group_id} />}
+      {tab === "Product details" && <Details gid={r.product_group_id} />}
+      {tab === "Shortage history" && <History gid={r.product_group_id} />}
+      {tab === "Measures" && <Measures r={r} />}
+    </>
+  );
+}
+
+function WhyRow({ entry, result, children }: { entry: WhyEntry; result: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="why">
+      <div><div className="rule">{entry.rule}</div><div className="small muted">{entry.source}</div></div>
+      <div>{entry.summary}{children}</div>
+      <div>{result}</div>
+    </div>
+  );
+}
+
+function PatientImpact({ r }: { r: GroupResult }) {
+  const pi1 = r.why.pi1.inputs as Inputs;
+  const union = pi1.union_list as Inputs;
+  const pi2 = r.why.pi2.inputs as Inputs;
+  const window = pi2.window as string[];
+  const excluded = pi2.excluded_restricted as unknown[];
+  const shares = Object.entries(pi2.by_country as Record<string, number>).sort((a, b) => b[1] - a[1]);
+  return (
+    <>
+      <WhyRow entry={r.why.pi1} result={<Badge level={r.pi1} />}>
+        <div className="small muted">
+          Product routes: {(pi1.routes as string[]).join(", ")} · Union list routes for {r.atc}: {(union.entry_routes as string[]).join(", ") || "not listed"}
+        </div>
+        {(union.matched_routes as string[]).length > 0 && (
+          <div className="small muted">{show(union.title)} ({show(union.reference)}); entry included on {show(union.included_on)}</div>
+        )}
+        {(pi1.national_lists as Inputs[]).map((n, i) => (
+          <div key={i} className="small muted">National list: {show(n.list_name)}, {show(n.country)}, version {show(n.version)}</div>
+        ))}
+      </WhyRow>
+      <WhyRow entry={r.why.pi2} result={<Badge level={r.pi2} />}>
+        <div className="small muted">
+          Window {window[0]} to {window[1]}, EU-27 only{excluded.length ? `; ${excluded.length} restricted country-months left out` : ""}
+        </div>
+        <div className="table-wrap" style={{ maxWidth: 360, maxHeight: 220, overflowY: "auto", marginTop: 6 }}>
+          <table>
+            <thead><tr><th>Country</th><th className="num">Share %</th></tr></thead>
+            <tbody>{shares.map(([c, s]) => <tr key={c}><td>{c}</td><td className="num">{s.toFixed(1)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </WhyRow>
+      <WhyRow entry={r.why.pi3} result={<Badge level={r.pi3} />} />
+    </>
+  );
+}
+
+function SupplyRisk({ r }: { r: GroupResult }) {
+  const structural = r.why.structural.inputs as Inputs;
+  const decisions = (r.why.notifications.inputs as Inputs).decisions as Inputs[];
+  const vulns = structural.vulnerabilities as Inputs[];
+  return (
+    <>
+      <WhyRow entry={r.why.structural} result={<b>{r.structural ? "structural" : "not structural"}</b>}>
+        <ul>{(structural.reasons as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
+        <div className="small">
+          {[["SC-C1 few sites", r.sc_c1], ["SC-C2 one country", r.sc_c2], ["SC-C3 high volume at one site", r.sc_c3], ["SC-C4 open vulnerability", r.sc_c4], ["Limited (mitigated only)", r.limited_vulnerabilities]].map(
+            ([label, met]) => <div key={String(label)}>{met ? "✅" : "—"} {String(label)}</div>,
+          )}
+        </div>
+        {vulns.length > 0 && (
+          <div style={{ marginTop: 8 }}>
+            <DataTable rows={vulns} columns={["vulnerability_id", "site_id", "step_code", "type", "description", "mitigation", "status"]} />
+          </div>
+        )}
+      </WhyRow>
+      <WhyRow entry={r.why.notifications} result={<b>n = {r.notification_count}</b>}>
+        <div style={{ marginTop: 6 }}>
+          <DataTable rows={decisions.map((d) => ({ event: d.event_id, country: d.country, counted: d.counted ? "✅ counted" : "✗ not counted", reason: d.reason }))} />
+        </div>
+      </WhyRow>
+      <WhyRow entry={r.why.sc_level} result={<Badge level={r.sc_level} />} />
+    </>
+  );
+}
+
+function GroupMap({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const m = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}/supply-map", { params: { path: { dataset_id: datasetId, gid }, query: { as_of: asOf } } })),
+    [datasetId, asOf, gid],
+  );
+  return <>{m.data ? <SupplyMapView map={m.data} /> : <Loading error={m.error} loading={m.loading} />}</>;
+}
+
+function Details({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const d = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}/details", { params: { path: { dataset_id: datasetId, gid }, query: { as_of: asOf } } })),
+    [datasetId, asOf, gid],
+  );
+  if (!d.data) return <Loading error={d.error} loading={d.loading} />;
+  return (
+    <>
+      {d.data.products.map((p) => {
+        const mah = (p.mah ?? {}) as Inputs;
+        const packs = Object.entries((p.pack_sizes ?? {}) as Record<string, string[]>);
+        const fields: [string, unknown][] = [
+          ["Active substance(s)", p.inn], ["Strength", p.strength], ["Pharmaceutical form", p.pharmaceutical_form],
+          ["Route(s)", p.routes], ["ATC", p.atc], ["Therapeutic indication(s)", p.therapeutic_indication],
+          ["Procedure", p.ma_procedure], ["MA number(s)", p.ma_numbers], ["Member States involved", p.member_states_involved],
+          ["Markets", p.markets], ["Legal status", p.legal_status_by_country],
+          ["MAH", `${show(mah.name)}, ${show(mah.address)}`],
+          ["Contact (iSPOC)", [mah.ispoc_name, mah.ispoc_email, mah.ispoc_phone].filter(Boolean).join(" · ")],
+          ["Pack sizes", packs.map(([c, v]) => `${c}: ${v.join(", ")}`).join("; ")],
+        ];
+        return (
+          <div className="panel" key={String(p.product_id)} style={{ marginBottom: 12 }}>
+            <h3 style={{ marginTop: 0 }}>{show(p.trade_name)} <span className="small muted">({show(p.product_id)}, RIM {show(p.rim_product_code)})</span></h3>
+            <div className="kv">{fields.map(([k, v]) => [<div key={`k${k}`}>{k}</div>, <div key={`v${k}`}>{show(v)}</div>])}</div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function History({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const h = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}/shortage-history", { params: { path: { dataset_id: datasetId, gid }, query: { as_of: asOf } } })),
+    [datasetId, asOf, gid],
+  );
+  if (!h.data) return <Loading error={h.error} loading={h.loading} />;
+  return (
+    <DataTable
+      rows={h.data.map((e) => ({
+        Event: e.event_id, Start: e.start_date, End: e.end_date ?? "open", Days: e.duration_days, Status: e.status,
+        "Root cause": e.root_cause_code, "Point in chain": e.point_in_supply_chain_code, Mitigation: e.mitigation_codes,
+        "Notified to": e.notifications.map((n) => `${n.country} ${n.counted ? "✅" : "✗"}`).join(", "),
+        Counted: e.counted_notifications, "In SPP history": e.in_history_window ? "yes" : "no", Notes: e.notes,
+      }))}
+    />
+  );
+}
+
+function Measures({ r }: { r: GroupResult }) {
+  const inputs = r.why.completeness.inputs as Inputs;
+  const measures = inputs.measures as Inputs[];
+  const crisis = inputs.crisis_list as Inputs | null;
+  return (
+    <>
+      <DataTable
+        rows={measures.map((m) => ({
+          Measure: m.measure_code,
+          "In place": m.in_place === null ? "not answered" : m.in_place ? "yes" : "no",
+          Description: m.description,
+          Procedure: m.procedure_id,
+        }))}
+      />
+      <p className="small muted">
+        Final class {r.final_class}: {r.final_class === "LOW" ? "yes/no is enough (R-MM-1)." : "each measure needs a description or, for M-02 to M-04, a company procedure (R-MM-1)."}
+      </p>
+      {crisis && (<><h3>Crisis-list block</h3><DataTable rows={Object.entries(crisis).map(([Field, Value]) => ({ Field, Value }))} /></>)}
+      {(r.data_gaps ?? []).length > 0 && (
+        <><h3>Data gaps with justification (R-G-8)</h3><DataTable rows={r.data_gaps ?? []} /></>
+      )}
+    </>
+  );
+}

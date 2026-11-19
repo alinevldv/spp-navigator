@@ -1,0 +1,16 @@
+# SPP Navigator API (FastAPI). Build from the project root:
+#   docker build -f Dockerfile.api -t spp-navigator-api .
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir ".[api,export]"
+COPY api ./api
+COPY config ./config
+COPY data/alpenrose ./data/alpenrose
+COPY docs/sources/union-list-critical-medicines-en.xlsx ./docs/sources/
+ENV SPP_DB_URL=sqlite:////data/spp_navigator.sqlite
+VOLUME ["/data"]
+EXPOSE 8000
+CMD ["uvicorn", "api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

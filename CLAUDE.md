@@ -54,6 +54,8 @@ src/spp_navigator/         Python package
   export.py, render_*.py   Word and PDF rendering; supply_map_image.py draws the map
   review.py, whatif.py     review triggers (R-G-7) and site-stop scenarios
 app/                       Streamlit interface (later: replaced by a TypeScript front end)
+api/                       FastAPI service (PLAN step 9); api/openapi.json feeds the web types
+web/                       Next.js + TypeScript front end (PLAN step 10)
 tests/                     pytest suite
 ```
 

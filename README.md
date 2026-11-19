@@ -41,9 +41,9 @@ When a regulator asks for a plan, the company has two days to send it. The data 
   - **rules** (`levels.py`, `rules.py`): pure functions, no files, no database, no UI.
   - **data** (`loaders.py`, `reference.py`, `database.py`): CSV and database reading, type conversion, data-problem reports. SQLite through SQLAlchemy, so PostgreSQL is a URL change.
   - **application** (`pipeline.py`, `views.py`, `spp_document.py`, `export.py`, `review.py`, `whatif.py`): combines data and rules; every number the interface shows comes from here.
-  - **interface** (`app/`): Streamlit pages that only display.
+  - **interface**: Streamlit pages (`app/`), the HTTP API (`api/`) and the Next.js front end (`web/`), all display-only.
 - `data/alpenrose/`: a fictional company with 21 product families, 32 sites, 50 customers, 15 planted data traps, and an answer key generated independently of the app.
-- `tests/`: 217 tests. Every rule and worked test case from the specification, the end-to-end answer key for all 21 groups, export structure and gate, database sign-off reset, and smoke tests of every page.
+- `tests/`: 230 Python tests. Every rule and worked test case from the specification, the end-to-end answer key for all 21 groups, export structure and gate, database sign-off reset, and smoke tests of every page.
 
 ## Run it locally
 
@@ -67,6 +67,17 @@ python -m api.export_openapi                        # refresh api/openapi.json a
 ```
 
 Endpoints cover the portfolio, product detail with the "why", supply map, shortage history, data quality, export (file, or 422 with the blockers), what-if, review triggers, edits, sign-offs and the change history. Set `SPP_API_URL=http://localhost:8000` before starting Streamlit to make its portfolio page read through the API.
+
+## The TypeScript front end
+
+`web/` is a Next.js + TypeScript interface with the same pages as the Streamlit app and an interactive supply chain map (click a site for its details). It reads everything from the API; its types are generated from `api/openapi.json`, so the build fails if the two drift apart.
+
+```bash
+uvicorn api.main:create_app --factory --port 8000      # terminal 1, project root
+cd web && npm install && npm run dev                   # terminal 2, http://localhost:3000
+```
+
+Or run both in containers: `docker compose up --build`.
 
 ## Deploying (Streamlit Community Cloud)
 

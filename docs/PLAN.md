@@ -135,7 +135,7 @@ Progress: README, screenshots, sample export, banner and deployment files (`requ
 
 ---
 
-## ☐ Step 10: TypeScript front end (phase B)
+## ◐ Step 10: TypeScript front end (phase B)
 
 **Goal:** a polished interface on the same engine.
 
@@ -143,3 +143,5 @@ Progress: README, screenshots, sample export, banner and deployment files (`requ
 - Same pages as step 4, with an interactive supply chain map.
 
 **Done when:** feature parity with the Streamlit app, deployed with the API.
+
+Progress: `web/` has every Streamlit page plus an interactive map, typed from the OpenAPI schema; it builds and runs against the API locally. Container files (`Dockerfile.api`, `web/Dockerfile`, `docker-compose.yml`) are written but not yet run. Remaining: deployment (needs the owner's hosting accounts).
