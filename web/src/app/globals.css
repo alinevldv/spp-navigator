@@ -163,3 +163,8 @@ th .info-i { border-color: #fff; color: #fff; }
 .page .scores .panel br { display: none; }
 .page .tabs { margin: 0; }
 .page .alert { margin: 0; padding: 6px 12px; }
+
+/* constructor (step 27) */
+table.compact td, table.compact th { padding: 4px 6px; }
+table.compact th { white-space: normal; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

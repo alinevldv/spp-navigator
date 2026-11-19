@@ -27,6 +27,8 @@ export const SECTIONS: Section[] = [
     id: "supply",
     label: "Supply chain",
     tabs: [
+      // Not "/constructor": that folder name collides with a built-in JavaScript property in Next's dev tools.
+      { href: "/chain-constructor", label: "Constructor" },
       { href: "/supply-map", label: "Supply chain map" },
       { href: "/dependencies", label: "Single points of failure" },
       { href: "/what-if", label: "What-if" },

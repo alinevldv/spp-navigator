@@ -441,6 +441,28 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "constructor": e(
+            "Supply chain constructor",
+            "Model a product's supply chain in a draft: add or remove sites, switch them on or off, change volume "
+            "shares, key-input suppliers and vulnerabilities. Every change is scored at once with the same rules as "
+            "the real data. Nothing changes until you click Apply, which is logged and clears the 'Supply chain map' "
+            "sign-off.",
+            f"R-SC-1, R-SC-3, R-FC-1, {S1} §2.2.2; company tool",
+        ),
+        "chain_warnings": e(
+            "Draft checks",
+            "Errors stop Apply: no finished-product site, an unknown site, a site listed twice, a share outside "
+            f"0-100. Warnings do not: a step's shares not adding up to 100% (within "
+            f"{cfg.get('constructor', {}).get('share_tolerance_pct', 0.5)} points), or volume on a site that is "
+            "switched off or only submitted for approval.",
+            "Company policy (config constructor)",
+        ),
+        "active_vs_registered": e(
+            "Switched off is not removed",
+            "A registered site that is switched off still counts for SC-C1 (EMA counts sites approved or "
+            "submitted, not sites in use). Removing a site from the step is what reduces the site count.",
+            f"R-SC-1, {S1} §2.2.2",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

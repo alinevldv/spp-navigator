@@ -6,6 +6,7 @@ const PAGES: [string, string][] = [
   ["/", "Portfolio"],
   ["/requests", "Authority requests"],
   ["/groups/G01", "Product"],
+  ["/chain-constructor", "Supply chain constructor"],
   ["/supply-map", "Supply chain map"],
   ["/dependencies", "Single points of failure"],
   ["/early-warning", "Early warnings"],
@@ -68,7 +69,7 @@ test("plan form shows G04 at 95% with M-02 missing", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Cannot provide it? Justify instead" })).toBeVisible();
 });
 
-for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/what-if"]) {
+for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/what-if", "/chain-constructor"]) {
   test(`${path} passes the accessibility check in dark mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(path);
@@ -78,3 +79,27 @@ for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/w
     expect(serious.map((v) => `${v.id}: ${v.help} at ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
   });
 }
+
+
+test("constructor: remove S11 from G02, see SC-C1, spread the volume and apply", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/chain-constructor");
+  await expect(page.getByRole("combobox", { name: "Product group" })).toHaveValue("G02");
+  await page.getByRole("button", { name: "Remove S11 from ActSub" }).click();
+  const result = page.getByRole("region", { name: "Draft: Result" });
+  await expect(result.getByRole("row", { name: /SC-C1 few sites/ })).toContainText("met");
+  await expect(result).toContainText("shares add up to 60%");
+  await page.getByRole("button", { name: "Spread proportionally" }).first().click();
+  await expect(result).not.toContainText("shares add up to 60%");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Apply to data" }).click();
+  await expect(page.getByText(/Applied: \d+ change\(s\)/)).toBeVisible();
+  // After applying, the current data is the new chain: no difference left.
+  await expect(page.getByRole("button", { name: "Apply to data" })).toBeDisabled();
+  const overflow = await page.evaluate(() => {
+    const main = document.querySelector("main")!;
+    return main.scrollHeight - main.clientHeight;
+  });
+  expect(overflow).toBeLessThanOrEqual(1);
+});

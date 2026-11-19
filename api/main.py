@@ -18,17 +18,30 @@ from fastapi.responses import Response
 
 from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
+from spp_navigator.constructor import (
+    INPUT_TYPES,
+    VULNERABILITY_TYPES,
+    chain_from_dataset,
+    diff_chains,
+    evaluate_chain,
+    rebalance,
+    validate_chain,
+    whatif_on_chain,
+)
 from spp_navigator.country_view import country_view
 from spp_navigator.database import (
     activate_union_list,
     active_union_list_id,
+    apply_chain,
     change_history,
     connect,
     create_request,
     dataset_id_by_name,
     dataset_version,
+    delete_chain_draft,
     import_csv_folder,
     latest_review_decisions,
+    list_chain_drafts,
     list_datasets,
     list_plan_versions,
     list_requests,
@@ -38,6 +51,7 @@ from spp_navigator.database import (
     plan_version_file,
     record_review_decision,
     rows_for_editing,
+    save_chain_draft,
     save_data_gap,
     save_plan_version,
     save_union_list,
@@ -63,6 +77,7 @@ from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
 from spp_navigator.union_updates import batch_export, union_list_impact
 from spp_navigator.views import (
+    STEP_NAMES,
     filter_rows,
     portfolio_countries,
     portfolio_rows,
@@ -731,6 +746,99 @@ def create_app(db_url: str | None = None) -> FastAPI:
                 "Access-Control-Expose-Headers": "Content-Disposition, X-Exported, X-Skipped",
             },
         )
+
+    # ---- supply chain constructor (step 27) ----------------------------------------------------
+
+    def chain_dict(chain: schemas.Chain) -> dict:
+        return chain.model_dump()
+
+    @app.get("/datasets/{dataset_id}/constructor/{gid}", response_model=schemas.ConstructorStart)
+    def constructor_start(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """The group's current supply chain as a draft, what the editor can choose from, and its scores."""
+        ds, results = e.assessed(dataset_id, as_of)
+        if not group_or_404(results, gid)["in_scope"]:
+            raise HTTPException(422, f"{gid} is out of scope: no SPP needed")
+        chain = chain_from_dataset(ds, gid)
+        return {
+            "chain": chain,
+            "catalog": {
+                "sites": [
+                    {k: s[k] for k in ("site_id", "name", "city", "country")} for s in ds.tables["sites"]
+                ],
+                "steps": [{"code": c, "name": n} for c, n in STEP_NAMES.items()],
+                "vulnerability_types": list(VULNERABILITY_TYPES),
+                "input_types": list(INPUT_TYPES),
+            },
+            "evaluation": jsonable(evaluate_chain(ds, e.union_list, e.cfg, as_of, chain)),
+        }
+
+    @app.post("/datasets/{dataset_id}/constructor/evaluate", response_model=schemas.ChainEvaluation)
+    def constructor_evaluate(
+        dataset_id: int, body: schemas.EvaluateRequest, as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        """Score a draft with the same rules as the real data (nothing is saved)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, body.chain.group_id)
+        return jsonable(evaluate_chain(ds, e.union_list, e.cfg, as_of, chain_dict(body.chain)))
+
+    @app.post("/constructor/rebalance", response_model=schemas.Chain)
+    def constructor_rebalance(body: schemas.RebalanceRequest):
+        """Share a step's volume among its active, approved sites (proportional or even)."""
+        return rebalance(chain_dict(body.chain), body.step_code, body.material, body.mode)
+
+    @app.post("/datasets/{dataset_id}/constructor/whatif", response_model=schemas.WhatIfResponse)
+    def constructor_whatif(
+        dataset_id: int, body: schemas.ChainWhatIfRequest, as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        """Stop sites of the draft for N months: stock cover and shortage for this product."""
+        ds, _ = e.assessed(dataset_id, as_of)
+        w = whatif_on_chain(
+            ds, e.union_list, e.cfg, as_of, chain_dict(body.chain), body.site_ids, body.months
+        )
+        out = jsonable(w)
+        for a, src in zip(out["affected"], w.affected, strict=True):
+            a["shortage_expected"] = src.shortage_expected
+        return out
+
+    @app.get("/datasets/{dataset_id}/constructor/{gid}/drafts", response_model=list[schemas.ChainDraft])
+    def drafts(dataset_id: int, gid: str, e: Engine = Depends(engine)):
+        return list_chain_drafts(e.db, dataset_id, gid)
+
+    @app.post("/datasets/{dataset_id}/constructor/drafts", status_code=201)
+    def save_draft(
+        dataset_id: int, body: schemas.SaveDraftRequest, e: Engine = Depends(engine)
+    ) -> dict[str, int]:
+        """Keep a draft under a name (warnings never block saving)."""
+        try:
+            return {"id": save_chain_draft(e.db, dataset_id, body.name, chain_dict(body.chain), body.user)}
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+
+    @app.delete("/datasets/{dataset_id}/constructor/drafts/{draft_id}", status_code=204)
+    def remove_draft(dataset_id: int, draft_id: int, e: Engine = Depends(engine)) -> Response:
+        try:
+            delete_chain_draft(e.db, dataset_id, draft_id)
+        except KeyError as err:
+            raise HTTPException(404, str(err)) from err
+        return Response(status_code=204)
+
+    @app.post("/datasets/{dataset_id}/constructor/apply", response_model=schemas.ApplyChainResponse)
+    def apply(
+        dataset_id: int, body: schemas.ApplyChainRequest, as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        """Write a draft into the data (refused while it has errors): logged, sign-offs cleared."""
+        ds, results = e.assessed(dataset_id, as_of)
+        chain = chain_dict(body.chain)
+        group_or_404(results, chain["group_id"])
+        errors, _ = validate_chain(ds, chain, e.cfg)
+        if errors:
+            raise HTTPException(422, {"message": "Draft has errors", "problems": errors})
+        changes = diff_chains(chain_from_dataset(ds, chain["group_id"]), chain)
+        try:
+            cleared = apply_chain(e.db, dataset_id, chain, changes, body.user, e.cfg, body.draft_id)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        return {"changes": changes, "cleared_signoffs": cleared}
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

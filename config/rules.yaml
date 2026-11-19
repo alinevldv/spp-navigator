@@ -69,3 +69,6 @@ review_calendar:                    # plan review schedule (company policy, step
 
 requests:                           # authority requests (R-G-2, R-G-3)
   deadline_days: 2                  # R-G-3: two days to submit after a request (calendar days)
+
+constructor:                        # supply chain constructor (step 27, company policy)
+  share_tolerance_pct: 0.5          # a step's shares must add up to 100% within this many points

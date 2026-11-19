@@ -171,6 +171,20 @@ class UnionListRecord(Base):
     active: Mapped[bool] = mapped_column(default=False)
 
 
+class ChainDraftRecord(Base):
+    """A named draft of one product's supply chain (step 27). Kept until deleted; applied drafts stay."""
+
+    __tablename__ = "chain_drafts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    group_id: Mapped[str] = mapped_column(String(50))
+    name: Mapped[str] = mapped_column(String(200))
+    chain: Mapped[dict] = mapped_column(JSON)
+    saved_by: Mapped[str] = mapped_column(String(200))
+    saved_at: Mapped[datetime] = mapped_column(DateTime)
+    applied_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -867,3 +881,170 @@ def activate_union_list(engine: Engine, union_list_id: int | None, user: str) ->
                     detail=f"Union list version {union_list_id or 'built-in file'} now used for scoring",
                 )
             )
+
+
+# ---- supply chain drafts and applying them (step 27) -------------------------------------------
+
+
+def save_chain_draft(engine: Engine, dataset_id: int, name: str, chain: dict, user: str) -> int:
+    """Save a draft under a name for its product group (same name: replaced). Returns its id."""
+    if not name.strip() or not user.strip():
+        raise ValueError("Give the draft a name and say who is saving it")
+    with Session(engine) as s, s.begin():
+        r = s.scalar(
+            select(ChainDraftRecord).where(
+                ChainDraftRecord.dataset_id == dataset_id,
+                ChainDraftRecord.group_id == chain["group_id"],
+                ChainDraftRecord.name == name.strip(),
+            )
+        )
+        if r is None:
+            r = ChainDraftRecord(
+                dataset_id=dataset_id,
+                group_id=chain["group_id"],
+                name=name.strip(),
+                chain=chain,
+                saved_by=user.strip(),
+                saved_at=datetime.now(),
+            )
+            s.add(r)
+        else:
+            r.chain, r.saved_by, r.saved_at, r.applied_at = chain, user.strip(), datetime.now(), None
+        s.flush()
+        return r.id
+
+
+def list_chain_drafts(engine: Engine, dataset_id: int, group_id: str) -> list[dict]:
+    with Session(engine) as s:
+        return [
+            {
+                "id": r.id,
+                "group_id": r.group_id,
+                "name": r.name,
+                "chain": r.chain,
+                "saved_by": r.saved_by,
+                "saved_at": r.saved_at,
+                "applied_at": r.applied_at,
+            }
+            for r in s.scalars(
+                select(ChainDraftRecord)
+                .where(ChainDraftRecord.dataset_id == dataset_id, ChainDraftRecord.group_id == group_id)
+                .order_by(ChainDraftRecord.saved_at.desc())
+            )
+        ]
+
+
+def delete_chain_draft(engine: Engine, dataset_id: int, draft_id: int) -> None:
+    with Session(engine) as s, s.begin():
+        r = s.get(ChainDraftRecord, draft_id)
+        if r is None or r.dataset_id != dataset_id:
+            raise KeyError(f"Draft {draft_id} not found")
+        s.delete(r)
+
+
+def apply_chain(
+    engine: Engine,
+    dataset_id: int,
+    chain: dict,
+    changes: list[str],
+    user: str,
+    cfg: dict,
+    draft_id: int | None = None,
+) -> list[dict]:
+    """Write a draft into the data: the group's supply links, key inputs and vulnerabilities are
+    replaced and new sites added. Each change is logged, and the sign-offs of the sections fed by
+    these tables are cleared for the group. Validate first (constructor.validate_chain: no errors).
+    Returns the cleared sign-offs."""
+    if not user.strip():
+        raise ValueError("Say who is applying the draft")
+    gid, now = chain["group_id"], datetime.now()
+    rows = {
+        "supply_links": [{"product_group_id": gid, **_text_row(lk)} for lk in chain["links"]],
+        "key_inputs": [{"product_group_id": gid, **_text_row(k)} for k in chain["key_inputs"]],
+        "vulnerabilities": [
+            {
+                "vulnerability_id": v["vulnerability_id"],
+                "product_group_id": gid,
+                "site_ref": v["site_id"],
+                **_text_row(
+                    {
+                        k: v.get(k)
+                        for k in ("step_code", "type", "description", "identified_on", "mitigation", "status")
+                    }
+                ),
+            }
+            for v in chain["vulnerabilities"]
+        ],
+    }
+    with Session(engine) as s, s.begin():
+        for table, new_rows in rows.items():
+            old = list(
+                s.scalars(select(Record).where(Record.dataset_id == dataset_id, Record.table_name == table))
+            )
+            columns = next((list(r.data) for r in old), None)
+            position = max((r.position for r in old), default=-1) + 1
+            for r in old:
+                if r.data.get("product_group_id") == gid:
+                    s.delete(r)
+            s.flush()
+            for i, row in enumerate(new_rows):
+                data = {c: row.get(c, "") for c in columns} if columns else row
+                s.add(
+                    Record(
+                        dataset_id=dataset_id,
+                        table_name=table,
+                        row_key=_row_key(table, data, position + i),
+                        position=position + i,
+                        data=data,
+                    )
+                )
+        existing_sites = list(
+            s.scalars(select(Record).where(Record.dataset_id == dataset_id, Record.table_name == "sites"))
+        )
+        site_columns = next((list(r.data) for r in existing_sites), None)
+        site_ids = {r.data["site_id"] for r in existing_sites}
+        position = max((r.position for r in existing_sites), default=-1) + 1
+        for i, site in enumerate(x for x in chain.get("new_sites", []) if x["site_id"] not in site_ids):
+            data = {c: str(site.get(c) or "") for c in site_columns} if site_columns else _text_row(site)
+            s.add(
+                Record(
+                    dataset_id=dataset_id,
+                    table_name="sites",
+                    row_key=site["site_id"],
+                    position=position + i,
+                    data=data,
+                )
+            )
+        for change in changes or ["no change"]:
+            s.add(
+                ChangeRecord(
+                    dataset_id=dataset_id,
+                    changed_at=now,
+                    user=user.strip(),
+                    action="chain_applied",
+                    table_name="supply_links",
+                    row_key=gid,
+                    detail=change,
+                )
+            )
+        cleared = _clear_signoffs(s, dataset_id, "supply_links", {"product_group_id": gid}, cfg, user, now)
+        if draft_id is not None:
+            draft = s.get(ChainDraftRecord, draft_id)
+            if draft is not None:
+                draft.applied_at = now
+    return cleared
+
+
+def _text_row(row: dict) -> dict:
+    """Values as the CSV text the records store: Y/N, plain numbers, ISO dates, '' for empty."""
+    out = {}
+    for k, v in row.items():
+        if isinstance(v, bool):
+            out[k] = "Y" if v else "N"
+        elif v is None:
+            out[k] = ""
+        elif isinstance(v, float):
+            out[k] = f"{v:g}"
+        else:
+            out[k] = str(v)
+    return out

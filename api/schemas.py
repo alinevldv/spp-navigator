@@ -583,3 +583,146 @@ class BatchRequest(BaseModel):
     group_ids: list[str] = Field(default_factory=list)  # empty: use the filters below
     country: str | None = None
     final_class: Literal["HIGH", "MEDIUM", "LOW"] | None = None
+
+
+class ChainLink(BaseModel):
+    step_code: str
+    material: str
+    site_id: str
+    volume_share_pct: float = 0
+    approval_status: Literal["approved", "submitted"] = "approved"
+    active: bool = True
+    activation_time_days: int | None = None
+
+
+class ChainKeyInput(BaseModel):
+    material: str
+    input_type: str
+    supplier_site_id: str
+    single_source: bool = False
+
+
+class ChainVulnerability(BaseModel):
+    vulnerability_id: str
+    site_id: str
+    step_code: str
+    type: str
+    description: str = ""
+    identified_on: str | None = None
+    mitigation: str = ""
+    status: Literal["open", "mitigated"] = "open"
+
+
+class ChainSite(BaseModel):
+    site_id: str
+    name: str
+    city: str = ""
+    country: str = ""
+    role: str = ""
+    relationship: str = ""
+    gmp_status: str = ""
+
+
+class Chain(BaseModel):
+    group_id: str
+    links: list[ChainLink]
+    key_inputs: list[ChainKeyInput] = Field(default_factory=list)
+    vulnerabilities: list[ChainVulnerability] = Field(default_factory=list)
+    new_sites: list[ChainSite] = Field(default_factory=list)
+
+
+class ChainScores(BaseModel):
+    sc_c1: bool
+    sc_c2: bool
+    sc_c3: bool
+    sc_c4: bool
+    limited: bool
+    structural: bool
+    notification_count: int
+    needs_review: bool
+    sc_level: str
+    pi3: str
+    final_class: str
+    reasons: list[str]
+    sc_reason: str
+
+
+class ChainEvaluation(BaseModel):
+    group_id: str
+    before: ChainScores
+    after: ChainScores
+    errors: list[str]
+    warnings: list[str]
+    single_points: list[dict[str, str]]
+    map: SupplyMap
+    changes: list[str]
+    step_totals: list[dict[str, Any]]
+
+
+class CatalogSite(BaseModel):
+    site_id: str
+    name: str
+    city: str
+    country: str
+
+
+class CatalogStep(BaseModel):
+    code: str
+    name: str
+
+
+class Catalog(BaseModel):
+    sites: list[CatalogSite]
+    steps: list[CatalogStep]
+    vulnerability_types: list[str]
+    input_types: list[str]
+
+
+class ConstructorStart(BaseModel):
+    chain: Chain
+    catalog: Catalog
+    evaluation: ChainEvaluation
+
+
+class EvaluateRequest(BaseModel):
+    chain: Chain
+
+
+class RebalanceRequest(BaseModel):
+    chain: Chain
+    step_code: str
+    material: str
+    mode: Literal["proportional", "even"] = "proportional"
+
+
+class ChainWhatIfRequest(BaseModel):
+    chain: Chain
+    site_ids: list[str]
+    months: float = Field(gt=0, le=60)
+
+
+class SaveDraftRequest(BaseModel):
+    name: str
+    chain: Chain
+    user: str
+
+
+class ChainDraft(BaseModel):
+    id: int
+    group_id: str
+    name: str
+    chain: Chain
+    saved_by: str
+    saved_at: datetime
+    applied_at: datetime | None
+
+
+class ApplyChainRequest(BaseModel):
+    chain: Chain
+    user: str
+    draft_id: int | None = None
+
+
+class ApplyChainResponse(BaseModel):
+    changes: list[str]
+    cleared_signoffs: list[dict[str, Any]]

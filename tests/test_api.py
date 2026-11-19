@@ -346,3 +346,50 @@ def test_union_list_upload_impact_activate_and_batch():
     assert c.get(f"/datasets/{ds_id}/groups/G21", params=AS_OF).json()["pi1"] == "LOW"
     z = c.post(f"/datasets/{ds_id}/batch-export", params=AS_OF, json={"final_class": "HIGH"})
     assert z.status_code == 200 and "G15" in z.headers["x-skipped"] and "G01" in z.headers["x-exported"]
+
+
+def test_constructor_endpoints():
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    start = c.get(f"/datasets/{ds_id}/constructor/G02", params=AS_OF).json()
+    assert (
+        start["evaluation"]["changes"] == []
+        and "V-SINGLE-SUPPLIER" in start["catalog"]["vulnerability_types"]
+    )
+    chain = start["chain"]
+    chain["links"] = [lk for lk in chain["links"] if lk["site_id"] != "S11"]
+    ev = c.post(f"/datasets/{ds_id}/constructor/evaluate", params=AS_OF, json={"chain": chain}).json()
+    assert ev["after"]["sc_c1"] and not ev["before"]["sc_c1"]
+    balanced = c.post(
+        "/constructor/rebalance",
+        json={"chain": chain, "step_code": "ActSub", "material": "Amoxicillin trihydrate"},
+    ).json()
+    assert (
+        sum(lk["volume_share_pct"] for lk in balanced["links"] if lk["material"] == "Amoxicillin trihydrate")
+        > 99.9
+    )
+    broken = {**balanced, "links": [lk for lk in balanced["links"] if lk["step_code"] != "FinProdMan"]}
+    assert (
+        c.post(
+            f"/datasets/{ds_id}/constructor/apply", params=AS_OF, json={"chain": broken, "user": "SC"}
+        ).status_code
+        == 422
+    )
+    wi = c.post(
+        f"/datasets/{ds_id}/constructor/whatif",
+        params=AS_OF,
+        json={"chain": balanced, "site_ids": ["S13"], "months": 3},
+    ).json()
+    assert wi["affected"][0]["group_id"] == "G02"
+    saved = c.post(
+        f"/datasets/{ds_id}/constructor/drafts", json={"name": "Drop S11", "chain": balanced, "user": "SC"}
+    )
+    assert saved.status_code == 201
+    assert c.get(f"/datasets/{ds_id}/constructor/G02/drafts").json()[0]["name"] == "Drop S11"
+    done = c.post(
+        f"/datasets/{ds_id}/constructor/apply",
+        params=AS_OF,
+        json={"chain": balanced, "user": "SC", "draft_id": saved.json()["id"]},
+    )
+    assert done.status_code == 200 and any("remove S11" in x for x in done.json()["changes"])
+    assert c.get(f"/datasets/{ds_id}/groups/G02", params=AS_OF).json()["sc_c1"] is True

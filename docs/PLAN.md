@@ -388,6 +388,25 @@ Decision taken after testing on the real GDACS feed: country-wide hazards (droug
 
 ---
 
+## ☑ Step 27: Supply chain constructor
+
+**Goal:** model a product's supply chain, try changes safely, and see at once what they do to the scores.
+
+Asked by the owner (2026-11-19): model the supply chain of a product, activate or deactivate suppliers, plus useful extras.
+
+- **Drafts, not live edits:** the constructor starts from the product's current supply chain. Changes go into a draft and are re-scored immediately; the data changes only when someone clicks Apply.
+- **Model:** sites per step and material (add, remove, switch active or inactive, approved or submitted, volume share, activation time); new steps; new sites; key-input suppliers (single source or not); vulnerabilities per site (add, mitigate).
+- **Live result:** structural criteria with reasons (R-SC-1), supply chain risk (R-SC-3) and final class (R-FC-1), before and after; single points of failure; warnings (shares of a step not adding up to 100%, volume on an inactive or only submitted site, no finished-product site); the map of the draft; a what-if on the draft (a site stops for N months).
+- **Helpers:** spread a step's volume evenly or in proportion when a site is switched off.
+- **Drafts are kept** by name per product, compared with the current data, and applied later.
+- **Apply** writes the changes through the validated path: logged with who and when, and the "Supply chain map" sign-off of every affected product is cleared.
+
+**Decisions:** shares of a step and material must add up to 100% within 0.5 points (config, company policy); warnings never block saving a draft; Apply is refused while a draft has errors (no finished-product site, unknown site).
+
+**Done when:** tests show that removing S11 from G02 makes SC-C1 apply (two amoxicillin API sites left) while only switching it off does not (inactive registered sites still count, R-SC-1); adding a third G01 API source in another country removing SC-C1 and SC-C2 for the API; a draft saved, compared and applied with history and sign-off reset; the web sub-tab fits one screen.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

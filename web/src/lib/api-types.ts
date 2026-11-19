@@ -746,6 +746,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/constructor/{gid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Constructor Start
+         * @description The group's current supply chain as a draft, what the editor can choose from, and its scores.
+         */
+        get: operations["constructor_start_datasets__dataset_id__constructor__gid__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/constructor/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Constructor Evaluate
+         * @description Score a draft with the same rules as the real data (nothing is saved).
+         */
+        post: operations["constructor_evaluate_datasets__dataset_id__constructor_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/constructor/rebalance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Constructor Rebalance
+         * @description Share a step's volume among its active, approved sites (proportional or even).
+         */
+        post: operations["constructor_rebalance_constructor_rebalance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/constructor/whatif": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Constructor Whatif
+         * @description Stop sites of the draft for N months: stock cover and shortage for this product.
+         */
+        post: operations["constructor_whatif_datasets__dataset_id__constructor_whatif_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/constructor/{gid}/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Drafts */
+        get: operations["drafts_datasets__dataset_id__constructor__gid__drafts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/constructor/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Draft
+         * @description Keep a draft under a name (warnings never block saving).
+         */
+        post: operations["save_draft_datasets__dataset_id__constructor_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/constructor/drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Draft */
+        delete: operations["remove_draft_datasets__dataset_id__constructor_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/constructor/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply
+         * @description Write a draft into the data (refused while it has errors): logged, sign-offs cleared.
+         */
+        post: operations["apply_datasets__dataset_id__constructor_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -803,6 +957,23 @@ export interface components {
              */
             demand_increase_pct: number;
         };
+        /** ApplyChainRequest */
+        ApplyChainRequest: {
+            chain: components["schemas"]["Chain"];
+            /** User */
+            user: string;
+            /** Draft Id */
+            draft_id?: number | null;
+        };
+        /** ApplyChainResponse */
+        ApplyChainResponse: {
+            /** Changes */
+            changes: string[];
+            /** Cleared Signoffs */
+            cleared_signoffs: {
+                [key: string]: unknown;
+            }[];
+        };
         /** BatchRequest */
         BatchRequest: {
             /** Group Ids */
@@ -841,6 +1012,228 @@ export interface components {
             status: string;
             /** Changes */
             changes: number;
+        };
+        /** Catalog */
+        Catalog: {
+            /** Sites */
+            sites: components["schemas"]["CatalogSite"][];
+            /** Steps */
+            steps: components["schemas"]["CatalogStep"][];
+            /** Vulnerability Types */
+            vulnerability_types: string[];
+            /** Input Types */
+            input_types: string[];
+        };
+        /** CatalogSite */
+        CatalogSite: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** City */
+            city: string;
+            /** Country */
+            country: string;
+        };
+        /** CatalogStep */
+        CatalogStep: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+        };
+        /** Chain */
+        Chain: {
+            /** Group Id */
+            group_id: string;
+            /** Links */
+            links: components["schemas"]["ChainLink"][];
+            /** Key Inputs */
+            key_inputs?: components["schemas"]["ChainKeyInput"][];
+            /** Vulnerabilities */
+            vulnerabilities?: components["schemas"]["ChainVulnerability"][];
+            /** New Sites */
+            new_sites?: components["schemas"]["ChainSite"][];
+        };
+        /** ChainDraft */
+        ChainDraft: {
+            /** Id */
+            id: number;
+            /** Group Id */
+            group_id: string;
+            /** Name */
+            name: string;
+            chain: components["schemas"]["Chain"];
+            /** Saved By */
+            saved_by: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Applied At */
+            applied_at: string | null;
+        };
+        /** ChainEvaluation */
+        ChainEvaluation: {
+            /** Group Id */
+            group_id: string;
+            before: components["schemas"]["ChainScores"];
+            after: components["schemas"]["ChainScores"];
+            /** Errors */
+            errors: string[];
+            /** Warnings */
+            warnings: string[];
+            /** Single Points */
+            single_points: {
+                [key: string]: string;
+            }[];
+            map: components["schemas"]["SupplyMap"];
+            /** Changes */
+            changes: string[];
+            /** Step Totals */
+            step_totals: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** ChainKeyInput */
+        ChainKeyInput: {
+            /** Material */
+            material: string;
+            /** Input Type */
+            input_type: string;
+            /** Supplier Site Id */
+            supplier_site_id: string;
+            /**
+             * Single Source
+             * @default false
+             */
+            single_source: boolean;
+        };
+        /** ChainLink */
+        ChainLink: {
+            /** Step Code */
+            step_code: string;
+            /** Material */
+            material: string;
+            /** Site Id */
+            site_id: string;
+            /**
+             * Volume Share Pct
+             * @default 0
+             */
+            volume_share_pct: number;
+            /**
+             * Approval Status
+             * @default approved
+             * @enum {string}
+             */
+            approval_status: "approved" | "submitted";
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+            /** Activation Time Days */
+            activation_time_days?: number | null;
+        };
+        /** ChainScores */
+        ChainScores: {
+            /** Sc C1 */
+            sc_c1: boolean;
+            /** Sc C2 */
+            sc_c2: boolean;
+            /** Sc C3 */
+            sc_c3: boolean;
+            /** Sc C4 */
+            sc_c4: boolean;
+            /** Limited */
+            limited: boolean;
+            /** Structural */
+            structural: boolean;
+            /** Notification Count */
+            notification_count: number;
+            /** Needs Review */
+            needs_review: boolean;
+            /** Sc Level */
+            sc_level: string;
+            /** Pi3 */
+            pi3: string;
+            /** Final Class */
+            final_class: string;
+            /** Reasons */
+            reasons: string[];
+            /** Sc Reason */
+            sc_reason: string;
+        };
+        /** ChainSite */
+        ChainSite: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /**
+             * City
+             * @default
+             */
+            city: string;
+            /**
+             * Country
+             * @default
+             */
+            country: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /**
+             * Relationship
+             * @default
+             */
+            relationship: string;
+            /**
+             * Gmp Status
+             * @default
+             */
+            gmp_status: string;
+        };
+        /** ChainVulnerability */
+        ChainVulnerability: {
+            /** Vulnerability Id */
+            vulnerability_id: string;
+            /** Site Id */
+            site_id: string;
+            /** Step Code */
+            step_code: string;
+            /** Type */
+            type: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Identified On */
+            identified_on?: string | null;
+            /**
+             * Mitigation
+             * @default
+             */
+            mitigation: string;
+            /**
+             * Status
+             * @default open
+             * @enum {string}
+             */
+            status: "open" | "mitigated";
+        };
+        /** ChainWhatIfRequest */
+        ChainWhatIfRequest: {
+            chain: components["schemas"]["Chain"];
+            /** Site Ids */
+            site_ids: string[];
+            /** Months */
+            months: number;
         };
         /** Change */
         Change: {
@@ -881,6 +1274,12 @@ export interface components {
             owner_role: string;
             /** Blocking */
             blocking: boolean;
+        };
+        /** ConstructorStart */
+        ConstructorStart: {
+            chain: components["schemas"]["Chain"];
+            catalog: components["schemas"]["Catalog"];
+            evaluation: components["schemas"]["ChainEvaluation"];
         };
         /** CountryProduct */
         CountryProduct: {
@@ -1013,6 +1412,10 @@ export interface components {
             cleared_signoffs: {
                 [key: string]: unknown;
             }[];
+        };
+        /** EvaluateRequest */
+        EvaluateRequest: {
+            chain: components["schemas"]["Chain"];
         };
         /** Explanation */
         Explanation: {
@@ -1445,6 +1848,20 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** RebalanceRequest */
+        RebalanceRequest: {
+            chain: components["schemas"]["Chain"];
+            /** Step Code */
+            step_code: string;
+            /** Material */
+            material: string;
+            /**
+             * Mode
+             * @default proportional
+             * @enum {string}
+             */
+            mode: "proportional" | "even";
+        };
         /** Recovery */
         Recovery: {
             /** Group Id */
@@ -1533,6 +1950,14 @@ export interface components {
             compared_with: string;
             /** Triggers */
             triggers: components["schemas"]["Trigger"][];
+        };
+        /** SaveDraftRequest */
+        SaveDraftRequest: {
+            /** Name */
+            name: string;
+            chain: components["schemas"]["Chain"];
+            /** User */
+            user: string;
         };
         /** SavePlanRequest */
         SavePlanRequest: {
@@ -3288,6 +3713,287 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    constructor_start_datasets__dataset_id__constructor__gid__get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstructorStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    constructor_evaluate_datasets__dataset_id__constructor_evaluate_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainEvaluation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    constructor_rebalance_constructor_rebalance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RebalanceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chain"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    constructor_whatif_datasets__dataset_id__constructor_whatif_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChainWhatIfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatIfResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    drafts_datasets__dataset_id__constructor__gid__drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainDraft"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_draft_datasets__dataset_id__constructor_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_draft_datasets__dataset_id__constructor_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                draft_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_datasets__dataset_id__constructor_apply_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyChainRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyChainResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

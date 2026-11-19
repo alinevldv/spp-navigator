@@ -2447,6 +2447,443 @@
         }
       }
     },
+    "/datasets/{dataset_id}/constructor/{gid}": {
+      "get": {
+        "summary": "Constructor Start",
+        "description": "The group's current supply chain as a draft, what the editor can choose from, and its scores.",
+        "operationId": "constructor_start_datasets__dataset_id__constructor__gid__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstructorStart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/constructor/evaluate": {
+      "post": {
+        "summary": "Constructor Evaluate",
+        "description": "Score a draft with the same rules as the real data (nothing is saved).",
+        "operationId": "constructor_evaluate_datasets__dataset_id__constructor_evaluate_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainEvaluation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/constructor/rebalance": {
+      "post": {
+        "summary": "Constructor Rebalance",
+        "description": "Share a step's volume among its active, approved sites (proportional or even).",
+        "operationId": "constructor_rebalance_constructor_rebalance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RebalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chain"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/constructor/whatif": {
+      "post": {
+        "summary": "Constructor Whatif",
+        "description": "Stop sites of the draft for N months: stock cover and shortage for this product.",
+        "operationId": "constructor_whatif_datasets__dataset_id__constructor_whatif_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChainWhatIfRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/constructor/{gid}/drafts": {
+      "get": {
+        "summary": "Drafts",
+        "operationId": "drafts_datasets__dataset_id__constructor__gid__drafts_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChainDraft"
+                  },
+                  "title": "Response Drafts Datasets  Dataset Id  Constructor  Gid  Drafts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/constructor/drafts": {
+      "post": {
+        "summary": "Save Draft",
+        "description": "Keep a draft under a name (warnings never block saving).",
+        "operationId": "save_draft_datasets__dataset_id__constructor_drafts_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Save Draft Datasets  Dataset Id  Constructor Drafts Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/constructor/drafts/{draft_id}": {
+      "delete": {
+        "summary": "Remove Draft",
+        "operationId": "remove_draft_datasets__dataset_id__constructor_drafts__draft_id__delete",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/constructor/apply": {
+      "post": {
+        "summary": "Apply",
+        "description": "Write a draft into the data (refused while it has errors): logged, sign-offs cleared.",
+        "operationId": "apply_datasets__dataset_id__constructor_apply_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyChainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyChainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -2613,6 +3050,59 @@
         ],
         "title": "AffectedGroup"
       },
+      "ApplyChainRequest": {
+        "properties": {
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain",
+          "user"
+        ],
+        "title": "ApplyChainRequest"
+      },
+      "ApplyChainResponse": {
+        "properties": {
+          "changes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changes",
+          "cleared_signoffs"
+        ],
+        "title": "ApplyChainResponse"
+      },
       "BatchRequest": {
         "properties": {
           "group_ids": {
@@ -2752,6 +3242,539 @@
         ],
         "title": "CalendarEntry"
       },
+      "Catalog": {
+        "properties": {
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogSite"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "vulnerability_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vulnerability Types"
+          },
+          "input_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Input Types"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sites",
+          "steps",
+          "vulnerability_types",
+          "input_types"
+        ],
+        "title": "Catalog"
+      },
+      "CatalogSite": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "city",
+          "country"
+        ],
+        "title": "CatalogSite"
+      },
+      "CatalogStep": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "CatalogStep"
+      },
+      "Chain": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ChainLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "key_inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ChainKeyInput"
+            },
+            "type": "array",
+            "title": "Key Inputs"
+          },
+          "vulnerabilities": {
+            "items": {
+              "$ref": "#/components/schemas/ChainVulnerability"
+            },
+            "type": "array",
+            "title": "Vulnerabilities"
+          },
+          "new_sites": {
+            "items": {
+              "$ref": "#/components/schemas/ChainSite"
+            },
+            "type": "array",
+            "title": "New Sites"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "links"
+        ],
+        "title": "Chain"
+      },
+      "ChainDraft": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          },
+          "saved_by": {
+            "type": "string",
+            "title": "Saved By"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "applied_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group_id",
+          "name",
+          "chain",
+          "saved_by",
+          "saved_at",
+          "applied_at"
+        ],
+        "title": "ChainDraft"
+      },
+      "ChainEvaluation": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ChainScores"
+          },
+          "after": {
+            "$ref": "#/components/schemas/ChainScores"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "single_points": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Single Points"
+          },
+          "map": {
+            "$ref": "#/components/schemas/SupplyMap"
+          },
+          "changes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "step_totals": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Step Totals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "before",
+          "after",
+          "errors",
+          "warnings",
+          "single_points",
+          "map",
+          "changes",
+          "step_totals"
+        ],
+        "title": "ChainEvaluation"
+      },
+      "ChainKeyInput": {
+        "properties": {
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "input_type": {
+            "type": "string",
+            "title": "Input Type"
+          },
+          "supplier_site_id": {
+            "type": "string",
+            "title": "Supplier Site Id"
+          },
+          "single_source": {
+            "type": "boolean",
+            "title": "Single Source",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "material",
+          "input_type",
+          "supplier_site_id"
+        ],
+        "title": "ChainKeyInput"
+      },
+      "ChainLink": {
+        "properties": {
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "volume_share_pct": {
+            "type": "number",
+            "title": "Volume Share Pct",
+            "default": 0
+          },
+          "approval_status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "submitted"
+            ],
+            "title": "Approval Status",
+            "default": "approved"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "default": true
+          },
+          "activation_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Time Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_code",
+          "material",
+          "site_id"
+        ],
+        "title": "ChainLink"
+      },
+      "ChainScores": {
+        "properties": {
+          "sc_c1": {
+            "type": "boolean",
+            "title": "Sc C1"
+          },
+          "sc_c2": {
+            "type": "boolean",
+            "title": "Sc C2"
+          },
+          "sc_c3": {
+            "type": "boolean",
+            "title": "Sc C3"
+          },
+          "sc_c4": {
+            "type": "boolean",
+            "title": "Sc C4"
+          },
+          "limited": {
+            "type": "boolean",
+            "title": "Limited"
+          },
+          "structural": {
+            "type": "boolean",
+            "title": "Structural"
+          },
+          "notification_count": {
+            "type": "integer",
+            "title": "Notification Count"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review"
+          },
+          "sc_level": {
+            "type": "string",
+            "title": "Sc Level"
+          },
+          "pi3": {
+            "type": "string",
+            "title": "Pi3"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "sc_reason": {
+            "type": "string",
+            "title": "Sc Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sc_c1",
+          "sc_c2",
+          "sc_c3",
+          "sc_c4",
+          "limited",
+          "structural",
+          "notification_count",
+          "needs_review",
+          "sc_level",
+          "pi3",
+          "final_class",
+          "reasons",
+          "sc_reason"
+        ],
+        "title": "ChainScores"
+      },
+      "ChainSite": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City",
+            "default": ""
+          },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "default": ""
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": ""
+          },
+          "relationship": {
+            "type": "string",
+            "title": "Relationship",
+            "default": ""
+          },
+          "gmp_status": {
+            "type": "string",
+            "title": "Gmp Status",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name"
+        ],
+        "title": "ChainSite"
+      },
+      "ChainVulnerability": {
+        "properties": {
+          "vulnerability_id": {
+            "type": "string",
+            "title": "Vulnerability Id"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "identified_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identified On"
+          },
+          "mitigation": {
+            "type": "string",
+            "title": "Mitigation",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "mitigated"
+            ],
+            "title": "Status",
+            "default": "open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vulnerability_id",
+          "site_id",
+          "step_code",
+          "type"
+        ],
+        "title": "ChainVulnerability"
+      },
+      "ChainWhatIfRequest": {
+        "properties": {
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          },
+          "site_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Site Ids"
+          },
+          "months": {
+            "type": "number",
+            "maximum": 60.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain",
+          "site_ids",
+          "months"
+        ],
+        "title": "ChainWhatIfRequest"
+      },
       "Change": {
         "properties": {
           "when": {
@@ -2843,6 +3866,26 @@
           "blocking"
         ],
         "title": "ChecklistItem"
+      },
+      "ConstructorStart": {
+        "properties": {
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          },
+          "catalog": {
+            "$ref": "#/components/schemas/Catalog"
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/ChainEvaluation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain",
+          "catalog",
+          "evaluation"
+        ],
+        "title": "ConstructorStart"
       },
       "CountryProduct": {
         "properties": {
@@ -3229,6 +4272,18 @@
           "cleared_signoffs"
         ],
         "title": "EditResponse"
+      },
+      "EvaluateRequest": {
+        "properties": {
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain"
+        ],
+        "title": "EvaluateRequest"
       },
       "Explanation": {
         "properties": {
@@ -4549,6 +5604,37 @@
         ],
         "title": "ProductDetails"
       },
+      "RebalanceRequest": {
+        "properties": {
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "proportional",
+              "even"
+            ],
+            "title": "Mode",
+            "default": "proportional"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain",
+          "step_code",
+          "material"
+        ],
+        "title": "RebalanceRequest"
+      },
       "Recovery": {
         "properties": {
           "group_id": {
@@ -4800,6 +5886,28 @@
           "triggers"
         ],
         "title": "ReviewResponse"
+      },
+      "SaveDraftRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "chain": {
+            "$ref": "#/components/schemas/Chain"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "chain",
+          "user"
+        ],
+        "title": "SaveDraftRequest"
       },
       "SavePlanRequest": {
         "properties": {
