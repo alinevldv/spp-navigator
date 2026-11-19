@@ -41,6 +41,7 @@ from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
 from spp_navigator.reference import UnionList, load_union_list_details
 from spp_navigator.review import demo_new_version, review_triggers
+from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
 from spp_navigator.views import (
     filter_rows,
@@ -357,6 +358,23 @@ def create_app(db_url: str | None = None) -> FastAPI:
             e.db, dataset_id, gid, body.field_id, body.justification, body.qualitative_risk, body.user
         )
         return {"status": action}
+
+    @app.get("/datasets/{dataset_id}/risk-matrix", response_model=dict[str, dict[str, list[str]]])
+    def matrix(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """{patient impact: {supply chain risk: [group ids]}} for in-scope groups (step 14)."""
+        _, results = e.assessed(dataset_id, as_of)
+        return risk_matrix(results)
+
+    @app.get(
+        "/datasets/{dataset_id}/groups/{gid}/sensitivity", response_model=list[schemas.SensitivityChange]
+    )
+    def group_sensitivity(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Small changes that would move one of this group's scores (step 14; no new rule)."""
+        _, results = e.assessed(dataset_id, as_of)
+        return [
+            {**asdict(c), "changes_final": c.changes_final}
+            for c in sensitivity(group_or_404(results, gid), e.cfg)
+        ]
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

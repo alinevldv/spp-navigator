@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Info } from "@/components/Info";
+import { RiskMatrix } from "@/components/RiskMatrix";
 import { Badge, Loading, Tile } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
@@ -15,6 +16,11 @@ export default function PortfolioPage() {
   const router = useRouter();
   const [classes, setClasses] = useState<string[]>(CLASSES);
   const [country, setCountry] = useState("");
+  const [cell, setCell] = useState<{ key: string; groups: string[] } | null>(null);
+  const matrix = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/risk-matrix", { params: { path: { dataset_id: datasetId }, query: { as_of: asOf } } })),
+    [datasetId, asOf],
+  );
   const { data, error, loading } = useApi(
     async () =>
       unwrap(await api.GET("/datasets/{dataset_id}/portfolio", { params: { path: { dataset_id: datasetId }, query: { as_of: asOf } } })),
@@ -38,6 +44,10 @@ export default function PortfolioPage() {
             <Tile label="Needs review" value={data.summary.needs_review} info="needs_review" />
             <Tile label="Export blocked" value={data.summary.export_blocked} info="export_blocked" />
           </div>
+          {matrix.data && (
+            <RiskMatrix grid={matrix.data} selected={cell?.key ?? null} onSelect={(key, groups) => setCell(key ? { key, groups } : null)} />
+          )}
+          {cell && <p className="small">Showing the {cell.groups.length} group(s) in cell {cell.key.replace("-", " impact × ")} supply risk. <button className="secondary" onClick={() => setCell(null)}>Show all</button></p>}
           <p className="small muted" style={{ margin: "0 0 10px" }}>
             What HIGH, MEDIUM and LOW mean<Info k="levels" /> · how the classes combine<Info k="matrix" />
           </p>
@@ -61,6 +71,7 @@ export default function PortfolioPage() {
                   <th>Supply risk<Info k="supply_risk" /></th>
                   <th>Final class<Info k="final_class" /></th>
                   <th>Review<Info k="needs_review" /></th>
+                  <th>Near<Info k="near_threshold" /></th>
                   <th className="num">EU share %<Info k="eu_share" /></th>
                   <th className="num">Notifications<Info k="notifications" /></th>
                   <th className="num">Complete<Info k="completeness_meter" /></th>
@@ -70,7 +81,7 @@ export default function PortfolioPage() {
               </thead>
               <tbody>
                 {data.rows
-                  .filter((r) => classes.includes(r.final_class) && (!country || r.markets.includes(country)))
+                  .filter((r) => classes.includes(r.final_class) && (!country || r.markets.includes(country)) && (!cell || cell.groups.includes(r.group)))
                   .map((r) => (
                     <tr key={r.group} className="click" onClick={() => router.push(`/groups/${r.group}`)}>
                       <td><b>{r.group}</b></td>
@@ -80,6 +91,7 @@ export default function PortfolioPage() {
                       <td><Badge level={r.supply_risk} /></td>
                       <td><Badge level={r.final_class} /></td>
                       <td>{r.review_status === "decided" ? "✅ decided" : r.needs_review ? `⚠️ ${r.review_status ?? "open"}` : ""}</td>
+                      <td>{r.near_threshold ? "⚠️ near" : ""}</td>
                       <td className="num">{r.eu_share_pct?.toFixed(1) ?? ""}</td>
                       <td className="num">{r.notifications ?? ""}</td>
                       <td className="num">{r.completeness_pct === null || r.completeness_pct === undefined ? "" : `${r.completeness_pct}%`}</td>

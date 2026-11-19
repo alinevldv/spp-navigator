@@ -380,6 +380,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/risk-matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Matrix
+         * @description {patient impact: {supply chain risk: [group ids]}} for in-scope groups (step 14).
+         */
+        get: operations["matrix_datasets__dataset_id__risk_matrix_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/groups/{gid}/sensitivity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Group Sensitivity
+         * @description Small changes that would move one of this group's scores (step 14; no new rule).
+         */
+        get: operations["group_sensitivity_datasets__dataset_id__groups__gid__sensitivity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -824,6 +864,11 @@ export interface components {
             completeness_issues: number;
             /** Completeness Pct */
             completeness_pct?: number | null;
+            /**
+             * Near Threshold
+             * @default false
+             */
+            near_threshold: boolean;
             /** Data Gaps */
             data_gaps: number;
             /** Scope Reason */
@@ -858,6 +903,27 @@ export interface components {
             compared_with: string;
             /** Triggers */
             triggers: components["schemas"]["Trigger"][];
+        };
+        /** SensitivityChange */
+        SensitivityChange: {
+            /** Driver */
+            driver: string;
+            /** Description */
+            description: string;
+            /** Score */
+            score: string;
+            /** Score Before */
+            score_before: string;
+            /** Score After */
+            score_after: string;
+            /** Final Before */
+            final_before: string;
+            /** Final After */
+            final_after: string;
+            /** Near */
+            near: boolean;
+            /** Changes Final */
+            changes_final: boolean;
         };
         /** SignoffRequest */
         SignoffRequest: {
@@ -1692,6 +1758,79 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matrix_datasets__dataset_id__risk_matrix_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    group_sensitivity_datasets__dataset_id__groups__gid__sensitivity_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensitivityChange"][];
                 };
             };
             /** @description Validation Error */

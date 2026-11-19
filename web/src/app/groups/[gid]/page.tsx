@@ -11,7 +11,7 @@ import { api, unwrap, type GroupResult, type WhyEntry } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
-const TABS = ["Patient impact", "Supply chain risk", "Final class", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
+const TABS = ["Patient impact", "Supply chain risk", "Final class", "Sensitivity", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
 type Tab = (typeof TABS)[number];
 type Inputs = Record<string, unknown>;
 
@@ -73,6 +73,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
           <p className="small muted">Template note (EMA/122659/2026 §3): effort and documentation are proportionate to the risk level (R-G-9).</p>
         </>
       )}
+      {tab === "Sensitivity" && <Sensitivity gid={r.product_group_id} />}
       {tab === "Supply chain map" && <GroupMap gid={r.product_group_id} />}
       {tab === "Product details" && <Details gid={r.product_group_id} />}
       {tab === "Shortage history" && <History gid={r.product_group_id} />}
@@ -225,6 +226,34 @@ function SupplyRisk({ r }: { r: GroupResult }) {
         </div>
       </WhyRow>
       <WhyRow entry={r.why.sc_level} result={<Badge level={r.sc_level} />} />
+    </>
+  );
+}
+
+// Which small change would move a score (step 14): EMA's rules rerun on changed inputs.
+function Sensitivity({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const s = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}/sensitivity", { params: { path: { dataset_id: datasetId, gid }, query: { as_of: asOf } } })),
+    [datasetId, asOf, gid],
+  );
+  if (!s.data) return <Loading error={s.error} loading={s.loading} />;
+  return (
+    <>
+      <p className="small muted">What small change would move one of this product&apos;s scores?<Info k="near_threshold" /></p>
+      {s.data.length === 0 ? (
+        <div className="alert ok">No small change would move a score: this product is far from every threshold.</div>
+      ) : (
+        <DataTable
+          info={{ "Final class": "final_class" }}
+          rows={s.data.map((c) => ({
+            "If": c.description,
+            Score: `${c.score} ${c.score_before} → ${c.score_after}`,
+            "Final class": c.changes_final ? `⚠️ ${c.final_before} → ${c.final_after}` : `${c.final_before} (unchanged)`,
+            Near: c.near ? "yes" : "no (larger change)",
+          }))}
+        />
+      )}
     </>
   );
 }

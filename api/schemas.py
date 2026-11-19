@@ -40,6 +40,7 @@ class PortfolioRow(BaseModel):
     notifications: int | None
     completeness_issues: int
     completeness_pct: int | None = None  # share of required plan fields filled or justified (step 13)
+    near_threshold: bool = False  # a small change would move one of its scores (step 14)
     data_gaps: int
     scope_reason: str
 
@@ -313,3 +314,15 @@ class DataGapRequest(BaseModel):
     justification: str
     qualitative_risk: str
     user: str
+
+
+class SensitivityChange(BaseModel):
+    driver: str
+    description: str
+    score: str
+    score_before: str
+    score_after: str
+    final_before: str
+    final_after: str
+    near: bool
+    changes_final: bool

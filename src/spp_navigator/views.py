@@ -11,6 +11,7 @@ from .decisions import review_open
 from .levels import Level
 from .loaders import Dataset
 from .rules import notification_decisions
+from .sensitivity import is_near
 
 # ESMP point-in-supply-chain codes in process order (SPP_REQUIREMENTS.md section 6).
 STEP_NAMES = {
@@ -63,6 +64,7 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = Non
                 "eu_share_pct": round(r["eu_share_pct"], 1) if in_scope else None,
                 "notifications": r["notification_count"] if in_scope else None,
                 "completeness_issues": len(r.get("completeness_issues", [])),
+                "near_threshold": is_near(r, cfg) if in_scope and cfg is not None else False,
                 "completeness_pct": (
                     completeness_percent(plan_sections(ds, r, cfg)) if in_scope and cfg is not None else None
                 ),

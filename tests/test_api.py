@@ -207,3 +207,14 @@ def test_plan_sections_and_data_gap_endpoints():
     )
     assert row["completeness_pct"] == 100 and row["completeness_issues"] == 0
     assert c.get(f"/datasets/{ds_id}/groups/G17/plan-sections").status_code == 422
+
+
+def test_risk_matrix_and_sensitivity_endpoints(client, dataset_id):
+    grid = client.get(f"/datasets/{dataset_id}/risk-matrix", params=AS_OF).json()
+    assert grid["HIGH"]["HIGH"] == ["G01"]
+    changes = client.get(f"/datasets/{dataset_id}/groups/G05/sensitivity", params=AS_OF).json()
+    assert changes[0]["driver"] == "notifications" and changes[0]["near"] is True
+    rows = {
+        r["group"]: r for r in client.get(f"/datasets/{dataset_id}/portfolio", params=AS_OF).json()["rows"]
+    }
+    assert rows["G05"]["near_threshold"] and not rows["G01"]["near_threshold"]

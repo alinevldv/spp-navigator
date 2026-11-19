@@ -208,7 +208,7 @@ Progress: CI workflow written and every job's commands pass locally; it runs on 
 
 ---
 
-## ☐ Step 14: Risk matrix and "near the threshold"
+## ☑ Step 14: Risk matrix and "near the threshold"
 
 **Goal:** see the portfolio at a glance and spot products about to change class.
 

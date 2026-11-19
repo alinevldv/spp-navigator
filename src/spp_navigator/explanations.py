@@ -96,6 +96,20 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "patient impact with supply chain risk.",
             f"Matrix M, {S1} §2.2.1 and §3",
         ),
+        "risk_matrix": e(
+            "Risk matrix",
+            "Every in-scope product placed by patient impact (rows) and supply chain risk (columns). The colour "
+            "of a cell is the final class EMA's combination matrix gives for that pair.",
+            f"Matrix M, {S1} §3",
+        ),
+        "near_threshold": e(
+            "Near the threshold",
+            f"A small change would move one of this product's scores: a market share within "
+            f"{cfg.get('sensitivity', {}).get('market_share_points', 3)} points of a boundary, one notification "
+            "more or fewer, or its only structural criterion being resolved. The tool reruns EMA's rules on the "
+            "changed numbers; it adds no rule of its own.",
+            "R-PI-2, R-SC-3 rerun on changed inputs; company policy",
+        ),
         "out_of_scope": e(
             "Out of scope",
             "An SPP is needed only for medicines that are prescription-only in at least one EU/EEA country. "

@@ -1207,6 +1207,135 @@
         }
       }
     },
+    "/datasets/{dataset_id}/risk-matrix": {
+      "get": {
+        "summary": "Matrix",
+        "description": "{patient impact: {supply chain risk: [group ids]}} for in-scope groups (step 14).",
+        "operationId": "matrix_datasets__dataset_id__risk_matrix_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "title": "Response Matrix Datasets  Dataset Id  Risk Matrix Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}/sensitivity": {
+      "get": {
+        "summary": "Group Sensitivity",
+        "description": "Small changes that would move one of this group's scores (step 14; no new rule).",
+        "operationId": "group_sensitivity_datasets__dataset_id__groups__gid__sensitivity_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SensitivityChange"
+                  },
+                  "title": "Response Group Sensitivity Datasets  Dataset Id  Groups  Gid  Sensitivity Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -2540,6 +2669,11 @@
             ],
             "title": "Completeness Pct"
           },
+          "near_threshold": {
+            "type": "boolean",
+            "title": "Near Threshold",
+            "default": false
+          },
           "data_gaps": {
             "type": "integer",
             "title": "Data Gaps"
@@ -2640,6 +2774,59 @@
           "triggers"
         ],
         "title": "ReviewResponse"
+      },
+      "SensitivityChange": {
+        "properties": {
+          "driver": {
+            "type": "string",
+            "title": "Driver"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "score": {
+            "type": "string",
+            "title": "Score"
+          },
+          "score_before": {
+            "type": "string",
+            "title": "Score Before"
+          },
+          "score_after": {
+            "type": "string",
+            "title": "Score After"
+          },
+          "final_before": {
+            "type": "string",
+            "title": "Final Before"
+          },
+          "final_after": {
+            "type": "string",
+            "title": "Final After"
+          },
+          "near": {
+            "type": "boolean",
+            "title": "Near"
+          },
+          "changes_final": {
+            "type": "boolean",
+            "title": "Changes Final"
+          }
+        },
+        "type": "object",
+        "required": [
+          "driver",
+          "description",
+          "score",
+          "score_before",
+          "score_after",
+          "final_before",
+          "final_after",
+          "near",
+          "changes_final"
+        ],
+        "title": "SensitivityChange"
       },
       "SignoffRequest": {
         "properties": {
