@@ -110,7 +110,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 8: Publish the demo
+## ◐ Step 8: Publish the demo
 
 **Goal:** a link recruiters can open.
 
@@ -119,6 +119,8 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 - Banner in the app: "Fictional data. Not for regulatory use."
 
 **Done when:** the public link works and the README is complete.
+
+Progress: README, screenshots, sample export, banner and deployment files (`requirements.txt`, `packages.txt`, `.streamlit/config.toml`) are done. Remaining: push to GitHub and create the app on Streamlit Community Cloud (needs the owner's accounts), then add the link to the README.
 
 ---
 

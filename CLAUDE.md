@@ -47,7 +47,12 @@ src/spp_navigator/         Python package
   rules.py                 scoring rules: pure functions
   reference.py             Union list import
   loaders.py               CSV loading, type conversion, data-problem report
+  database.py              SQLite/SQLAlchemy storage, sign-offs, change history
   pipeline.py              assess a whole portfolio
+  views.py                 display-ready tables, maps, history for the interface
+  spp_document.py          SPP content in EMA template order, export gate, R-G-4 grouping
+  export.py, render_*.py   Word and PDF rendering; supply_map_image.py draws the map
+  review.py, whatif.py     review triggers (R-G-7) and site-stop scenarios
 app/                       Streamlit interface (later: replaced by a TypeScript front end)
 tests/                     pytest suite
 ```

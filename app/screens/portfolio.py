@@ -50,8 +50,8 @@ table = pd.DataFrame(
             "Review": "⚠️ yes" if r["needs_review"] else "",
             "EU share %": r["eu_share_pct"],
             "Notifications": r["notifications"],
-            "Completeness issues": r["completeness_issues"] or None,
-            "Data gaps": r["data_gaps"] or None,
+            "Completeness issues": str(r["completeness_issues"] or ""),
+            "Data gaps": str(r["data_gaps"] or ""),
         }
         for r in shown
     ]
@@ -65,8 +65,6 @@ event = st.dataframe(
         {
             "EU share %": "{:.1f}",
             "Notifications": "{:.0f}",
-            "Completeness issues": "{:.0f}",
-            "Data gaps": "{:.0f}",
         },
         na_rep="",
     ),

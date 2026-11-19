@@ -85,6 +85,9 @@ with tab_pi:
 with tab_sc:
 
     def sc1_inputs():
+        reasons = why["structural"]["inputs"]["reasons"]
+        if reasons:
+            st.markdown("\n".join(f"- {x}" for x in reasons))
         crit = pd.DataFrame(
             [
                 {"Criterion": "SC-C1 few sites", "Met": r["sc_c1"]},

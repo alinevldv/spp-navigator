@@ -36,10 +36,12 @@ for step in smap["steps"]:
                 "Site": f"{s['site_id']} {s['name']}",
                 "Location": f"{s['city']}, {s['country']}",
                 "Material": s["material"],
-                "Volume %": s["volume_share_pct"],
+                "Volume %": "" if s["volume_share_pct"] is None else f"{s['volume_share_pct']:g}",
                 "Approval": s["approval_status"],
                 "Active": "yes" if s["active"] else "no",
-                "Activation days": s["activation_time_days"],
+                "Activation days": ""
+                if s["activation_time_days"] is None
+                else str(s["activation_time_days"]),
                 "Vulnerabilities": "; ".join(
                     f"{v['vulnerability_id']} {v['type']} ({v['status']})" for v in s["vulnerabilities"]
                 ),
@@ -47,7 +49,7 @@ for step in smap["steps"]:
             }
         )
 st.dataframe(
-    pd.DataFrame(rows).style.format({"Volume %": "{:g}", "Activation days": "{:.0f}"}, na_rep=""),
+    pd.DataFrame(rows),
     hide_index=True,
     use_container_width=True,
 )

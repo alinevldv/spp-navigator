@@ -132,7 +132,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     flags = structural_flags(links, site_country, vulns, cfg)
     why["structural"] = _why(
         "R-SC-1",
-        "; ".join(flags.reasons) or "no structural criterion met",
+        _structural_summary(flags.c1, flags.c2, flags.c3, flags.c4, flags.limited),
         c1=flags.c1,
         c2=flags.c2,
         c3=flags.c3,
@@ -241,6 +241,15 @@ def _scope_reason(in_scope: bool, rx_countries: list[str], rx_status: dict[str, 
     if not set(rx_status) & set(cfg["scope"]["countries"]):
         return "no EU/EEA market"
     return "not prescription-only anywhere in EU/EEA"
+
+
+def _structural_summary(c1: bool, c2: bool, c3: bool, c4: bool, limited: bool) -> str:
+    met = [name for name, flag in (("SC-C1", c1), ("SC-C2", c2), ("SC-C3", c3), ("SC-C4", c4)) if flag]
+    if met:
+        return f"{', '.join(met)} met: structural supply chain risk"
+    if limited:
+        return "no structural criterion met; mitigated vulnerabilities only (limited)"
+    return "no structural criterion met"
 
 
 def _pi1_reason(pi1: Level, matched_routes: list[str], national: list[dict], atc: str) -> str:
