@@ -352,6 +352,40 @@ Progress: hardening done and passing locally: 7 property-based boundary tests (H
 
 ---
 
+## ☑ Step 25: Sections, sub-tabs and one-screen pages
+
+**Goal:** fewer, clearer menu entries, and every sub-tab readable without scrolling the page.
+
+Decided with the owner (2026-11-19): four sections, each with sub-tabs.
+
+- **Overview:** Portfolio and risk matrix · Country view · Early warnings (the product page opens from here).
+- **Plans:** Authority requests · Fill in the plan · Export (single and batch) · Plans and reviews.
+- **Supply chain:** Supply chain map · Single points of failure · What-if · Geo signals (step 26).
+- **Data and governance:** Data quality · Edit and sign-off · Review triggers · Procedures · Union list.
+- Every sub-tab fits one screen on a desktop (1440 x 900): long lists sit in small boxes that scroll on their own, with column titles kept visible. On a phone the page scrolls normally.
+
+**Done when:** a browser test opens every sub-tab at 1440 x 900 and finds no page scrolling; all earlier tests pass.
+
+---
+
+## ☑ Step 26: Geo signals from public alert feeds
+
+**Goal:** spot likely supply disruptions from events near our sites, before they become shortages.
+
+Decided with the owner (2026-11-19): use public structured feeds, not free-text news.
+
+- Sources: GDACS (UN global disaster alerts: earthquakes, cyclones, floods, volcanoes, droughts, wildfires, with coordinates and affected countries) and openFDA drug enforcement (drug recalls with the manufacturer's city and country). Only public, generic requests are sent; no company or site data leaves the tool. Matching to sites happens locally.
+- Sites get coordinates (city-level, public geography) through `generate_dataset.py`; the answer key must not change.
+- Each event is matched to sites by distance (natural hazards) or by country and city (recalls), given an expected disruption length by type and alert level (config, company assumptions), and turned into a what-if: affected products, months of cover, shortage expected.
+- Feeds are fetched on request and stored with the time fetched, so results can be reproduced and the tool works offline. Tests use fictional sample feeds in the real formats.
+- These are signals for a person to judge, not predictions: fictional data cannot show how accurate they are.
+
+**Done when:** tests show a fictional red earthquake near Zibo flagging S11 (and through it G01 and G02) with G01 shortage expected, a recall in India flagging the Indian API sites, an event far from every site ignored, and the web sub-tab working.
+
+Decision taken after testing on the real GDACS feed: country-wide hazards (droughts) raise a regional watch, not a site stop, since a continent-wide drought alert would otherwise "stop" 20 European sites. Recalls are a quality watch on active-substance sites in the same country.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

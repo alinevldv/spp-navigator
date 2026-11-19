@@ -2447,6 +2447,145 @@
         }
       }
     },
+    "/geo-signals/refresh": {
+      "post": {
+        "summary": "Refresh Feeds",
+        "description": "Fetch the public feeds now (generic requests; no company data is sent) and keep them.",
+        "operationId": "refresh_feeds_geo_signals_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedRefreshResult"
+                  },
+                  "type": "array",
+                  "title": "Response Refresh Feeds Geo Signals Refresh Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/geo-signals/load-sample": {
+      "post": {
+        "summary": "Load Sample Feeds",
+        "description": "Load the fictional sample feeds (data/sample_feeds) for a demo without internet.",
+        "operationId": "load_sample_feeds_geo_signals_load_sample_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedRefreshResult"
+                  },
+                  "type": "array",
+                  "title": "Response Load Sample Feeds Geo Signals Load Sample Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/geo-signals": {
+      "get": {
+        "summary": "Signals",
+        "description": "Events from the latest feed snapshots that touch our sites, with what they could mean.",
+        "operationId": "signals_datasets__dataset_id__geo_signals_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSignalsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -3309,6 +3448,250 @@
           "group_ids"
         ],
         "title": "ExportRequest"
+      },
+      "FeedRefreshResult": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "events": {
+            "type": "integer",
+            "title": "Events"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "ok",
+          "events"
+        ],
+        "title": "FeedRefreshResult"
+      },
+      "FeedSource": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
+          "fetched_by": {
+            "type": "string",
+            "title": "Fetched By"
+          },
+          "events": {
+            "type": "integer",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "origin",
+          "fetched_at",
+          "fetched_by",
+          "events"
+        ],
+        "title": "FeedSource"
+      },
+      "GeoEventOut": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "event_id",
+          "kind",
+          "title",
+          "level",
+          "latitude",
+          "longitude",
+          "countries",
+          "city",
+          "start",
+          "end",
+          "detail",
+          "url"
+        ],
+        "title": "GeoEventOut"
+      },
+      "GeoSignalOut": {
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/GeoEventOut"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hazard",
+              "regional watch",
+              "quality watch"
+            ],
+            "title": "Kind"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteHit"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "months": {
+            "type": "number",
+            "title": "Months"
+          },
+          "products": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "shortage_expected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Shortage Expected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "kind",
+          "sites",
+          "months",
+          "products",
+          "shortage_expected"
+        ],
+        "title": "GeoSignalOut"
+      },
+      "GeoSignalsOut": {
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/FeedSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/GeoSignalOut"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sources",
+          "signals"
+        ],
+        "title": "GeoSignalsOut"
       },
       "GroupImpact": {
         "properties": {
@@ -5062,6 +5445,51 @@
           "single_point"
         ],
         "title": "SiteDependency"
+      },
+      "SiteHit": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "city",
+          "country",
+          "distance_km",
+          "reason"
+        ],
+        "title": "SiteHit"
       },
       "StockWarning": {
         "properties": {

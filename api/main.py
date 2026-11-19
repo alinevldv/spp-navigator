@@ -28,6 +28,7 @@ from spp_navigator.database import (
     dataset_id_by_name,
     dataset_version,
     import_csv_folder,
+    latest_feed_snapshots,
     latest_review_decisions,
     list_datasets,
     list_plan_versions,
@@ -39,6 +40,7 @@ from spp_navigator.database import (
     record_review_decision,
     rows_for_editing,
     save_data_gap,
+    save_feed_snapshot,
     save_plan_version,
     save_union_list,
     sign_off,
@@ -51,6 +53,8 @@ from spp_navigator.dependencies import site_dependencies
 from spp_navigator.early_warning import stock_warnings, tender_contracts
 from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
+from spp_navigator.feeds import fetch_json, parse_gdacs, parse_openfda
+from spp_navigator.geo_signals import geo_signals
 from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
 from spp_navigator.plan_versions import compare_snapshots, plan_snapshot, review_calendar
@@ -731,6 +735,55 @@ def create_app(db_url: str | None = None) -> FastAPI:
                 "Access-Control-Expose-Headers": "Content-Disposition, X-Exported, X-Skipped",
             },
         )
+
+    parsers = {"gdacs": parse_gdacs, "openfda": parse_openfda}
+
+    @app.post("/geo-signals/refresh", response_model=list[schemas.FeedRefreshResult])
+    def refresh_feeds(body: schemas.SubmitRequest, e: Engine = Depends(engine)):
+        """Fetch the public feeds now (generic requests; no company data is sent) and keep them."""
+        out = []
+        for source, url in e.cfg["geo_signals"]["sources"].items():
+            try:
+                content = fetch_json(url)
+                count = len(parsers[source](content))
+                save_feed_snapshot(e.db, source, "live", url, content, body.user)
+                out.append({"source": source, "ok": True, "events": count})
+            except Exception as err:  # network, HTTP or format problems are reported, not raised
+                out.append({"source": source, "ok": False, "events": 0, "error": str(err)[:200]})
+        return out
+
+    @app.post("/geo-signals/load-sample", response_model=list[schemas.FeedRefreshResult])
+    def load_sample_feeds(body: schemas.SubmitRequest, e: Engine = Depends(engine)):
+        """Load the fictional sample feeds (data/sample_feeds) for a demo without internet."""
+        import json
+
+        out = []
+        for source in parsers:
+            path = ROOT / "data" / "sample_feeds" / f"{source}_sample.json"
+            content = json.loads(path.read_text(encoding="utf-8"))
+            save_feed_snapshot(e.db, source, "sample", str(path.name), content, body.user)
+            out.append({"source": source, "ok": True, "events": len(parsers[source](content))})
+        return out
+
+    @app.get("/datasets/{dataset_id}/geo-signals", response_model=schemas.GeoSignalsOut)
+    def signals(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Events from the latest feed snapshots that touch our sites, with what they could mean."""
+        ds, results = e.assessed(dataset_id, as_of)
+        snapshots = latest_feed_snapshots(e.db)
+        events = [
+            ev for src, snap in snapshots.items() if src in parsers for ev in parsers[src](snap["content"])
+        ]
+        return {
+            "sources": [
+                {
+                    **{k: snap[k] for k in ("source", "origin", "fetched_at", "fetched_by")},
+                    "events": len(parsers[src](snap["content"])),
+                }
+                for src, snap in snapshots.items()
+                if src in parsers
+            ],
+            "signals": jsonable(geo_signals(events, ds, results, e.union_list, e.cfg, as_of)),
+        }
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

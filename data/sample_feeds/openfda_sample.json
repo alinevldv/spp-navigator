@@ -1,0 +1,12 @@
+{"meta": {"disclaimer": "Fictional sample in the openFDA drug enforcement format.", "results": {"skip": 0, "limit": 3, "total": 3}},
+ "results": [
+  {"recall_number": "D-0001-2027", "recalling_firm": "Sample Pharma Pvt Ltd (fictional)", "city": "Hyderabad", "country": "India",
+   "classification": "Class II", "reason_for_recall": "CGMP Deviations: active ingredient manufactured with inadequate impurity controls",
+   "product_description": "Amoxicillin capsules (fictional)", "report_date": "20261105", "recall_initiation_date": "20261020", "status": "Ongoing"},
+  {"recall_number": "D-0002-2027", "recalling_firm": "Example Generics Inc (fictional)", "city": "Austin", "country": "United States",
+   "classification": "Class III", "reason_for_recall": "Labeling: incorrect expiry date on carton",
+   "product_description": "Ibuprofen tablets (fictional)", "report_date": "20261108", "recall_initiation_date": "20261101", "status": "Ongoing"},
+  {"recall_number": "D-0003-2027", "recalling_firm": "Old Recall Ltd (fictional)", "city": "Ahmedabad", "country": "India",
+   "classification": "Class II", "reason_for_recall": "Presence of particulate matter",
+   "product_description": "Injection (fictional)", "report_date": "20250301", "recall_initiation_date": "20250215", "status": "Terminated"}
+ ]}

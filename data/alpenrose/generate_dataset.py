@@ -82,6 +82,20 @@ SITES = [
     ("S31", "Sichuan Minjiang Antibiotics Co., Ltd.", "Chengdu", "CN", "API supplier: glycopeptides", "supplier", "EU GMP inspected 2022"),
     ("S32", "Heidelberg Inhalation Components GmbH", "Heidelberg", "DE", "key input supplier: metering valves and canisters", "supplier", "ISO 15378"),
 ]
+# City-level coordinates of each site's town (public geography; the sites themselves are fictional).
+# Used by the geo signals (PLAN.md step 26) to match natural-hazard alerts to sites by distance.
+CITY_COORDS = {
+    "Brno": (49.195, 16.608), "Cork": (51.898, -8.475), "Visp": (46.294, 7.882), "Venlo": (51.370, 6.172),
+    "Bergamo": (45.698, 9.677), "Zaragoza": (41.649, -0.889), "Lübeck": (53.866, 10.686), "Dresden": (51.050, 13.738),
+    "Coimbra": (40.203, -8.410), "Žilina": (49.223, 18.739), "Zibo": (36.813, 118.055), "Hangzhou": (30.274, 120.155),
+    "Hyderabad": (17.385, 78.487), "Visakhapatnam": (17.687, 83.218), "Tarragona": (41.119, 1.245), "Lyon": (45.764, 4.836),
+    "Raleigh, NC": (35.780, -78.639), "Nantong": (31.980, 120.894), "Shijiazhuang": (38.042, 114.515),
+    "Villach": (46.614, 13.850), "Ahmedabad": (23.023, 72.571), "Budapest": (47.498, 19.040), "Brescia": (45.541, 10.212),
+    "Hamburg": (53.551, 9.994), "Gothenburg": (57.709, 11.975), "Innsbruck": (47.269, 11.404), "Kaunas": (54.899, 23.904),
+    "Valencia": (39.470, -0.376), "Mannheim": (49.487, 8.466), "Vienna": (48.208, 16.373), "Chengdu": (30.573, 104.066),
+    "Heidelberg": (49.398, 8.672),
+}
+
 # Planted trap: other systems use different names for the same sites
 SITE_ALIASES = [
     ("S05", "LSB Bergamo", "quality system (QMS)"),
@@ -583,7 +597,8 @@ def main():
             for size, unit in PACKS[GROUPS[p[1]]["kind"]]:
                 packs.append(dict(product_id=p[0], country=c, pack_size=size, unit=pack_unit(p[1], unit, size)))
     tables.append(write("pack_sizes.csv", packs))
-    tables.append(write("sites.csv", [dict(site_id=s[0], name=s[1], city=s[2], country=s[3], role=s[4], relationship=s[5], gmp_status=s[6]) for s in SITES]))
+    tables.append(write("sites.csv", [dict(site_id=s[0], name=s[1], city=s[2], country=s[3], role=s[4], relationship=s[5], gmp_status=s[6],
+        latitude=CITY_COORDS[s[2]][0], longitude=CITY_COORDS[s[2]][1]) for s in SITES]))
     tables.append(write("site_aliases.csv", [dict(site_id=s, alias=a_, used_in=u) for s, a_, u in SITE_ALIASES]))
     tables.append(write("supply_links.csv", [dict(product_group_id=l[0], step_code=l[1], material=l[2], site_id=l[3], volume_share_pct=l[4],
         approval_status=l[5], active="Y" if l[6] else "N", activation_time_days=l[7]) for l in SUPPLY]))

@@ -27,6 +27,8 @@ FLOAT_COLUMNS = {
     "months_of_cover",
     "safety_stock_target_months",
     "stock_obligation_months",
+    "latitude",
+    "longitude",
 }
 DATE_COLUMNS = {
     "start_date",

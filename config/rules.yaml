@@ -69,3 +69,23 @@ review_calendar:                    # plan review schedule (company policy, step
 
 requests:                           # authority requests (R-G-2, R-G-3)
   deadline_days: 2                  # R-G-3: two days to submit after a request (calendar days)
+
+geo_signals:                        # public alert feeds (step 26). Company assumptions, not EMA rules.
+  sources:
+    gdacs: "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Orange;Red"
+    openfda: "https://api.fda.gov/drug/enforcement.json?sort=report_date:desc&limit=100"
+  min_alert_level: Orange           # GDACS levels: Green < Orange < Red; lower alerts are ignored
+  radius_km:                        # a site this close to the event centre is affected
+    EQ: 150                         # earthquake
+    TC: 300                         # tropical cyclone
+    FL: 100                         # flood
+    VO: 100                         # volcano
+    WF: 50                          # wildfire
+  whole_country: [DR]               # droughts: a regional watch on every site in an affected country (no site stop)
+  disruption_months:                # assumed stop of an affected site, by alert level
+    Orange: 1
+    Red: 3
+  recalls:                          # openFDA drug recalls: a regional quality watch, not a site stop
+    classes: ["Class I", "Class II"]
+    keywords: [cgmp, gmp, contamina, steril, impurit, nitrosamine, ndma, processing control, particulate]
+    window_days: 90
