@@ -284,7 +284,7 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 
 ---
 
-## ☐ Step 20: Procedure library
+## ☑ Step 20: Procedure library
 
 **Goal:** manage the company procedures (SOPs) that measures M-02 to M-04 point to.
 

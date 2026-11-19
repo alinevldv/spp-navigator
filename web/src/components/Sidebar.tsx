@@ -14,6 +14,7 @@ const LINKS = [
   ["/plan", "Fill in the plan"],
   ["/export", "Export SPP"],
   ["/what-if", "What-if and review"],
+  ["/procedures", "Procedure library"],
   ["/data-quality", "Data quality"],
   ["/edit", "Edit data and sign off"],
 ] as const;

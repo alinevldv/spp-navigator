@@ -1570,6 +1570,135 @@
         }
       }
     },
+    "/datasets/{dataset_id}/procedures": {
+      "get": {
+        "summary": "Procedures",
+        "description": "Company procedures (SOPs), their version and the plans citing them (step 20).",
+        "operationId": "procedures_datasets__dataset_id__procedures_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcedureOut"
+                  },
+                  "title": "Response Procedures Datasets  Dataset Id  Procedures Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/procedures/{pid}/new-version": {
+      "post": {
+        "summary": "New Version",
+        "description": "Record a new version of a procedure: logged, and the citing plans' measure sign-offs cleared.",
+        "operationId": "new_version_datasets__dataset_id__procedures__pid__new_version_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewVersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewVersionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -2861,6 +2990,65 @@
         ],
         "title": "MapStep"
       },
+      "NewVersionRequest": {
+        "properties": {
+          "user": {
+            "type": "string",
+            "title": "User"
+          },
+          "doc_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "title": "NewVersionRequest"
+      },
+      "NewVersionResponse": {
+        "properties": {
+          "old_doc_ref": {
+            "type": "string",
+            "title": "Old Doc Ref"
+          },
+          "new_doc_ref": {
+            "type": "string",
+            "title": "New Doc Ref"
+          },
+          "groups_to_review": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups To Review"
+          },
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_doc_ref",
+          "new_doc_ref",
+          "groups_to_review",
+          "cleared_signoffs"
+        ],
+        "title": "NewVersionResponse"
+      },
       "PastMitigation": {
         "properties": {
           "code": {
@@ -3201,6 +3389,88 @@
           "scope_reason"
         ],
         "title": "PortfolioRow"
+      },
+      "ProcedureCitation": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "measure_code": {
+            "type": "string",
+            "title": "Measure Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "measure_code"
+        ],
+        "title": "ProcedureCitation"
+      },
+      "ProcedureOut": {
+        "properties": {
+          "procedure_id": {
+            "type": "string",
+            "title": "Procedure Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "doc_ref": {
+            "type": "string",
+            "title": "Doc Ref"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "cited_by": {
+            "items": {
+              "$ref": "#/components/schemas/ProcedureCitation"
+            },
+            "type": "array",
+            "title": "Cited By"
+          },
+          "last_changed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Changed"
+          },
+          "last_changed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Changed By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "procedure_id",
+          "title",
+          "doc_ref",
+          "version",
+          "scope",
+          "cited_by"
+        ],
+        "title": "ProcedureOut"
       },
       "ProductDetails": {
         "properties": {

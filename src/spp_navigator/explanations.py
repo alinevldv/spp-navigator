@@ -393,6 +393,13 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "least MEDIUM. Not computed outside the EU-27 (open question Q11).",
             f"R-PI-2, {S1} §2.2.1(b)",
         ),
+        "procedure_library": e(
+            "Procedure library",
+            "Company procedures (SOPs) that measures M-02 to M-04 may point to instead of a product-specific text. "
+            "Each is stored once and linked to the plans that cite it. A new version clears the 'Management "
+            "measures' sign-off of every citing plan and flags those plans for review.",
+            f"R-MM-1 ('Store procedures once and link them to products'), R-G-7, {S1} §3.1",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

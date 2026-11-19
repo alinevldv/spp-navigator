@@ -445,3 +445,31 @@ class CountryView(BaseModel):
     national_lists: list[dict[str, Any]]
     tenders: list[TenderContract]
     shortages: list[CountryShortage]
+
+
+class ProcedureCitation(BaseModel):
+    group_id: str
+    measure_code: str
+
+
+class ProcedureOut(BaseModel):
+    procedure_id: str
+    title: str
+    doc_ref: str
+    version: str
+    scope: str
+    cited_by: list[ProcedureCitation]
+    last_changed: datetime | None = None
+    last_changed_by: str | None = None
+
+
+class NewVersionRequest(BaseModel):
+    user: str
+    doc_ref: str | None = None  # default: the current reference with the version number raised by one
+
+
+class NewVersionResponse(BaseModel):
+    old_doc_ref: str
+    new_doc_ref: str
+    groups_to_review: list[str]
+    cleared_signoffs: list[dict[str, Any]]

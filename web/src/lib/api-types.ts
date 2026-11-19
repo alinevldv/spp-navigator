@@ -500,6 +500,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procedures
+         * @description Company procedures (SOPs), their version and the plans citing them (step 20).
+         */
+        get: operations["procedures_datasets__dataset_id__procedures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/procedures/{pid}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Version
+         * @description Record a new version of a procedure: logged, and the citing plans' measure sign-offs cleared.
+         */
+        post: operations["new_version_datasets__dataset_id__procedures__pid__new_version_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -917,6 +957,26 @@ export interface components {
             /** Sites */
             sites: components["schemas"]["MapSite"][];
         };
+        /** NewVersionRequest */
+        NewVersionRequest: {
+            /** User */
+            user: string;
+            /** Doc Ref */
+            doc_ref?: string | null;
+        };
+        /** NewVersionResponse */
+        NewVersionResponse: {
+            /** Old Doc Ref */
+            old_doc_ref: string;
+            /** New Doc Ref */
+            new_doc_ref: string;
+            /** Groups To Review */
+            groups_to_review: string[];
+            /** Cleared Signoffs */
+            cleared_signoffs: {
+                [key: string]: unknown;
+            }[];
+        };
         /** PastMitigation */
         PastMitigation: {
             /** Code */
@@ -1035,6 +1095,32 @@ export interface components {
             data_gaps: number;
             /** Scope Reason */
             scope_reason: string;
+        };
+        /** ProcedureCitation */
+        ProcedureCitation: {
+            /** Group Id */
+            group_id: string;
+            /** Measure Code */
+            measure_code: string;
+        };
+        /** ProcedureOut */
+        ProcedureOut: {
+            /** Procedure Id */
+            procedure_id: string;
+            /** Title */
+            title: string;
+            /** Doc Ref */
+            doc_ref: string;
+            /** Version */
+            version: string;
+            /** Scope */
+            scope: string;
+            /** Cited By */
+            cited_by: components["schemas"]["ProcedureCitation"][];
+            /** Last Changed */
+            last_changed?: string | null;
+            /** Last Changed By */
+            last_changed_by?: string | null;
         };
         /** ProductDetails */
         ProductDetails: {
@@ -2269,6 +2355,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CountryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    procedures_datasets__dataset_id__procedures_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_version_datasets__dataset_id__procedures__pid__new_version_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                pid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewVersionResponse"];
                 };
             };
             /** @description Validation Error */

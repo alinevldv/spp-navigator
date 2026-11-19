@@ -12,7 +12,8 @@ from .loaders import Dataset
 
 @dataclass
 class Trigger:
-    code: str  # SITE_ADDED, SITE_REMOVED, VOLUME_SHIFT, NEW_SHORTAGE, CRITICAL_LIST, MARKET_SHARE, NEW_GROUP
+    code: str  # SITE_ADDED, SITE_REMOVED, VOLUME_SHIFT, NEW_SHORTAGE, CRITICAL_LIST, MARKET_SHARE, NEW_GROUP,
+    # PROCEDURE_CHANGED
     message: str
 
 
@@ -36,6 +37,7 @@ def review_triggers(
                 + _shortage_triggers(old_ds, new_ds, gid)
                 + _critical_list_triggers(old, new)
                 + _market_share_triggers(old, new, cfg)
+                + _procedure_triggers(old_ds, new_ds, gid)
             )
         if found:
             out[gid] = found
@@ -112,6 +114,25 @@ def _national(result: dict) -> set[str]:
         f"{n.get('list_name', '')} ({n.get('country', '')})"
         for n in result["why"]["pi1"]["inputs"]["national_lists"]
     }
+
+
+def _procedure_triggers(old_ds: Dataset, new_ds: Dataset, gid: str) -> list[Trigger]:
+    """A company procedure cited by this group's measures got a new version (step 20)."""
+
+    def refs(ds: Dataset) -> dict[str, str]:
+        return {p["procedure_id"]: p["doc_ref"] for p in ds.tables.get("procedures", [])}
+
+    cited = {
+        m["procedure_id"]
+        for m in new_ds.tables.get("management_measures", [])
+        if m["product_group_id"] == gid
+    }
+    old, new = refs(old_ds), refs(new_ds)
+    return [
+        Trigger("PROCEDURE_CHANGED", f"{pid} changed from {old[pid]} to {new[pid]}")
+        for pid in sorted(cited)
+        if pid in old and pid in new and old[pid] != new[pid]
+    ]
 
 
 def _market_share_triggers(old: dict, new: dict, cfg: dict) -> list[Trigger]:

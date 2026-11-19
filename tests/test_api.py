@@ -251,3 +251,17 @@ def test_country_endpoint(client, dataset_id):
     mt = client.get(f"/datasets/{dataset_id}/countries/mt", params=AS_OF).json()
     assert next(p for p in mt["products"] if p["group_id"] == "G10")["local_share_above_threshold"]
     assert client.get(f"/datasets/{dataset_id}/countries/XX").status_code == 404
+
+
+def test_procedure_endpoints():
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    lib = {p["procedure_id"]: p for p in c.get(f"/datasets/{ds_id}/procedures").json()}
+    assert lib["PR01"]["version"] == "v5" and lib["PR01"]["last_changed"] is None
+    r = c.post(f"/datasets/{ds_id}/procedures/PR01/new-version", json={"user": "QA lead"}).json()
+    assert (r["old_doc_ref"], r["new_doc_ref"]) == ("SOP-SC-014 v5", "SOP-SC-014 v6") and "G01" in r[
+        "groups_to_review"
+    ]
+    lib = {p["procedure_id"]: p for p in c.get(f"/datasets/{ds_id}/procedures").json()}
+    assert lib["PR01"]["version"] == "v6" and lib["PR01"]["last_changed_by"] == "QA lead"
+    assert c.post(f"/datasets/{ds_id}/procedures/PR99/new-version", json={"user": "x"}).status_code == 404

@@ -42,6 +42,7 @@ from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
+from spp_navigator.procedures import groups_citing, next_doc_ref, procedure_library
 from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
 from spp_navigator.review import demo_new_version, review_triggers
@@ -443,6 +444,46 @@ def create_app(db_url: str | None = None) -> FastAPI:
         if not view.products and not view.national_lists:
             raise HTTPException(404, f"No product is marketed in {country.upper()}")
         return asdict(view)
+
+    @app.get("/datasets/{dataset_id}/procedures", response_model=list[schemas.ProcedureOut])
+    def procedures(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Company procedures (SOPs), their version and the plans citing them (step 20)."""
+        ds, _ = e.assessed(dataset_id, as_of)
+        history = [c for c in change_history(e.db, dataset_id, 1000) if c["table"] == "procedures"]
+        out = []
+        for p in procedure_library(ds):
+            last = next((c for c in history if c["row"] == p.procedure_id), None)
+            out.append(
+                {**asdict(p), "last_changed": last and last["when"], "last_changed_by": last and last["user"]}
+            )
+        return out
+
+    @app.post(
+        "/datasets/{dataset_id}/procedures/{pid}/new-version", response_model=schemas.NewVersionResponse
+    )
+    def new_version(
+        dataset_id: int,
+        pid: str,
+        body: schemas.NewVersionRequest,
+        as_of: date = AsOf,
+        e: Engine = Depends(engine),
+    ):
+        """Record a new version of a procedure: logged, and the citing plans' measure sign-offs cleared."""
+        ds, _ = e.assessed(dataset_id, as_of)
+        current = next((p for p in ds.tables.get("procedures", []) if p["procedure_id"] == pid), None)
+        if current is None:
+            raise HTTPException(404, f"Procedure {pid} not found")
+        new_ref = (body.doc_ref or next_doc_ref(current["doc_ref"])).strip()
+        try:
+            result = update_value(e.db, dataset_id, "procedures", pid, "doc_ref", new_ref, body.user, e.cfg)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        return {
+            "old_doc_ref": result.old_value,
+            "new_doc_ref": result.new_value,
+            "groups_to_review": groups_citing(ds, pid),
+            "cleared_signoffs": result.cleared_signoffs,
+        }
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):
