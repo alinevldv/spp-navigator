@@ -30,3 +30,9 @@ notifications:                      # R-SC-2
 undefined_supply_case:              # Q2: diversified, no open vulnerabilities, 5 or more notifications
   level: MEDIUM
   needs_review: true
+
+signoffs:                           # company policy, not an EMA rule: who certifies which SPP section
+  - {section: Product details, owner_role: Regulatory Affairs}
+  - {section: Market share, owner_role: Commercial Excellence}
+  - {section: Supply chain map, owner_role: Supply Chain}
+  - {section: Management measures, owner_role: Quality Assurance}

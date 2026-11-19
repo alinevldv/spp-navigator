@@ -1,6 +1,7 @@
 """Load a company dataset (a folder of CSVs) and report data problems."""
 
 import csv
+import io
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -59,6 +60,10 @@ class Dataset:
     issues: list[str] = field(default_factory=list)
 
     def __getattr__(self, name: str) -> list[dict]:
+        # Python looks up special names (and 'tables' itself while copying an object) before the
+        # object is filled in; those must fail normally instead of looping back here.
+        if name.startswith("__") or name == "tables":
+            raise AttributeError(name)
         try:
             return self.tables[name]
         except KeyError as e:
@@ -76,11 +81,22 @@ def load_dataset(data_dir: str | Path) -> Dataset:
     if not folder.is_dir():
         raise FileNotFoundError(f"Dataset folder not found: {folder}")
 
+    # utf-8-sig also accepts files saved by Excel, which start with an invisible marker (BOM).
+    files = {path.name: path.read_text(encoding="utf-8-sig") for path in sorted(folder.glob("*.csv"))}
+    return load_dataset_from_texts(files)
+
+
+def load_dataset_from_texts(files: dict[str, str]) -> Dataset:
+    """Same as load_dataset, for CSV files already read into memory: {file name: CSV text}.
+
+    Used by the interface when someone uploads a dataset instead of pointing to a folder.
+    """
     ds = Dataset()
-    for path in sorted(folder.glob("*.csv")):
-        if path.stem in NOT_DATA:
+    for name in sorted(files):
+        table = Path(name).stem
+        if not name.lower().endswith(".csv") or table in NOT_DATA:
             continue
-        ds.tables[path.stem] = _read_table(path, ds.issues)
+        ds.tables[table] = _read_table(name, files[name].lstrip("\ufeff"), ds.issues)
 
     _resolve_vulnerability_sites(ds)
     _check_erp_codes(ds)
@@ -92,13 +108,11 @@ def load_dataset(data_dir: str | Path) -> Dataset:
 # --- reading and type conversion -------------------------------------------------------------
 
 
-def _read_table(path: Path, issues: list[str]) -> list[dict]:
-    """Read one CSV into a list of dicts, converting each value by its column name."""
-    # utf-8-sig also accepts files saved by Excel, which start with an invisible marker (BOM).
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.DictReader(f))
+def _read_table(file_name: str, text: str, issues: list[str]) -> list[dict]:
+    """Parse one CSV text into a list of dicts, converting each value by its column name."""
+    rows = list(csv.DictReader(io.StringIO(text, newline="")))
     # Line 1 is the header, so the first data row is line 2.
-    return [_convert_row(row, f"{path.name} line {line}", issues) for line, row in enumerate(rows, start=2)]
+    return [_convert_row(row, f"{file_name} line {line}", issues) for line, row in enumerate(rows, start=2)]
 
 
 def _convert_row(row: dict, where: str, issues: list[str]) -> dict:

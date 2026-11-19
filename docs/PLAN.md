@@ -59,7 +59,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 4: Streamlit interface v1
+## ☑ Step 4: Streamlit interface v1
 
 **Goal:** a clear, clickable view of the portfolio.
 

@@ -197,6 +197,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
         sc_c2=flags.c2,
         sc_c3=flags.c3,
         sc_c4=flags.c4,
+        structural=flags.structural,
         limited_vulnerabilities=flags.limited,
         notification_count=n,
         sc_level=sc_level,

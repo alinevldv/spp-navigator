@@ -120,3 +120,21 @@ def test_empty_yes_no_means_not_answered(broken):
 def test_missing_folder_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_dataset(tmp_path / "does-not-exist")
+
+
+def test_dataset_can_be_copied_and_pickled(ds):
+    import copy
+    import pickle
+
+    again = pickle.loads(pickle.dumps(ds))
+    assert len(again.products) == 22 and again.issues == ds.issues
+    assert copy.deepcopy(ds).sites == ds.sites
+
+
+def test_load_from_texts_matches_folder(ds):
+    from spp_navigator.loaders import load_dataset_from_texts
+
+    files = {p.name: p.read_text(encoding="utf-8") for p in ALPENROSE.glob("*.csv")}
+    files["notes.txt"] = "ignored"
+    again = load_dataset_from_texts(files)
+    assert again.tables.keys() == ds.tables.keys() and again.issues == ds.issues
