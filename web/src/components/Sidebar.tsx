@@ -2,25 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api, unwrap } from "@/lib/api";
+import { SECTIONS, sectionFor } from "@/lib/sections";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
-const LINKS = [
-  ["/", "Portfolio"],
-  ["/requests", "Authority requests"],
-  ["/supply-map", "Supply chain map"],
-  ["/dependencies", "Single points of failure"],
-  ["/early-warning", "Early warnings"],
-  ["/country", "Country view"],
-  ["/plan", "Fill in the plan"],
-  ["/export", "Export SPP"],
-  ["/plans", "Plans and reviews"],
-  ["/what-if", "What-if and review"],
-  ["/procedures", "Procedure library"],
-  ["/union-list", "Union list versions"],
-  ["/data-quality", "Data quality"],
-  ["/edit", "Edit data and sign off"],
-] as const;
+
 
 export function Sidebar() {
   const path = usePathname();
@@ -30,10 +16,10 @@ export function Sidebar() {
     <aside className="side">
       <div className="brand">SPP Navigator</div>
       <div className="small muted">EU Shortage Prevention Plans, scored with EMA&apos;s rules (EMA/160238/2026).</div>
-      <nav aria-label="Pages">
-        {LINKS.map(([href, label]) => (
-          <Link key={href} href={href} className={path === href || (href !== "/" && path.startsWith(href)) ? "active" : ""}>
-            {label}
+      <nav aria-label="Sections">
+        {SECTIONS.map((sec) => (
+          <Link key={sec.id} href={sec.tabs[0].href} className={sectionFor(path).id === sec.id ? "active" : ""}>
+            {sec.label}
           </Link>
         ))}
       </nav>

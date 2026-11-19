@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Sidebar } from "@/components/Sidebar";
+import { SubTabs } from "@/components/SubTabs";
 import { ExplanationsProvider } from "@/lib/explanations";
 import { SettingsProvider } from "@/lib/settings";
 import "./globals.css";
@@ -22,7 +23,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <div className="banner">
                 <b>Fictional data. Not for regulatory use.</b> All companies, sites and figures are invented.
               </div>
-              {children}
+              <SubTabs />
+              <div className="page">{children}</div>
             </main>
           </div>
           </ExplanationsProvider>

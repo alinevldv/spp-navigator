@@ -1,0 +1,60 @@
+// The four sections of the app and their sub-tabs (PLAN.md step 25). Each sub-tab keeps its own
+// address, so links and bookmarks work; the sidebar shows the sections, the bar on top the sub-tabs.
+export type SubTab = { href: string; label: string };
+export type Section = { id: string; label: string; tabs: SubTab[] };
+
+export const SECTIONS: Section[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    tabs: [
+      { href: "/", label: "Portfolio and risk matrix" },
+      { href: "/country", label: "Country view" },
+      { href: "/early-warning", label: "Early warnings" },
+    ],
+  },
+  {
+    id: "plans",
+    label: "Plans",
+    tabs: [
+      { href: "/requests", label: "Authority requests" },
+      { href: "/plan", label: "Fill in the plan" },
+      { href: "/export", label: "Export" },
+      { href: "/plans", label: "Plans and reviews" },
+    ],
+  },
+  {
+    id: "supply",
+    label: "Supply chain",
+    tabs: [
+      { href: "/supply-map", label: "Supply chain map" },
+      { href: "/dependencies", label: "Single points of failure" },
+      { href: "/what-if", label: "What-if" },
+      { href: "/geo-signals", label: "Geo signals" },
+    ],
+  },
+  {
+    id: "data",
+    label: "Data and governance",
+    tabs: [
+      { href: "/data-quality", label: "Data quality" },
+      { href: "/edit", label: "Edit and sign-off" },
+      { href: "/review-triggers", label: "Review triggers" },
+      { href: "/procedures", label: "Procedures" },
+      { href: "/union-list", label: "Union list" },
+    ],
+  },
+];
+
+/** The section a page belongs to; product pages belong to Overview. */
+export function sectionFor(pathname: string): Section {
+  return (
+    SECTIONS.find((s) => s.tabs.some((t) => (t.href === "/" ? pathname === "/" : pathname.startsWith(t.href)))) ??
+    SECTIONS[0]
+  );
+}
+
+export function isActive(tab: SubTab, pathname: string): boolean {
+  if (tab.href === "/") return pathname === "/" || pathname.startsWith("/groups/");
+  return pathname === tab.href || pathname.startsWith(`${tab.href}/`) || pathname.startsWith(`${tab.href}?`);
+}

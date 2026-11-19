@@ -19,8 +19,7 @@ export default function EarlyWarningPage() {
   );
   return (
     <>
-      <h1>Early warnings</h1>
-      <p className="muted">Stock cover and tender commitments: early detection of supply problems (measure M-02).</p>
+      <h1>Early warnings <span className="small muted" style={{ fontWeight: 400 }}>stock cover and tender commitments: early detection of supply problems (measure M-02)</span></h1>
       <Loading error={w.error} loading={w.loading && !w.data} />
       {w.data && (
         <>
@@ -30,8 +29,10 @@ export default function EarlyWarningPage() {
             <Tile label="Tenders short of stock obligation" value={w.data.tenders.filter((t) => t.meets_stock_obligation === false).length} info="stock_obligation" />
             <Tile label="Tenders renewing within 12 months" value={w.data.tenders.filter((t) => t.renews_within_12_months).length} />
           </div>
+          <div className="cols">
+          <div className="box">
           <h2>Stock<Info k="stock_warning" /></h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+          <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Stock">
             <table>
               <thead>
                 <tr>
@@ -54,9 +55,11 @@ export default function EarlyWarningPage() {
               </tbody>
             </table>
           </div>
+          </div>
+          <div className="box">
           <h2>Tender contracts<Info k="stock_obligation" /></h2>
           <label className="small"><input type="checkbox" checked={shortOnly} onChange={(e) => setShortOnly(e.target.checked)} /> Only contracts short of their stock obligation</label>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table" style={{ marginTop: 6 }}>
+          <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Tender contracts">
             <table>
               <thead>
                 <tr>
@@ -79,6 +82,8 @@ export default function EarlyWarningPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+          </div>
           </div>
         </>
       )}

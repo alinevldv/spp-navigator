@@ -115,9 +115,51 @@ tr.click:hover td { background: var(--brand-soft); }
 .info-tip em { display: block; margin-top: 6px; color: #b8c2d6; font-size: 11.5px; }
 th .info-i { border-color: #fff; color: #fff; }
 /* risk matrix (step 14) */
-.matrix { display: grid; grid-template-columns: 110px repeat(3, minmax(90px, 1fr)); gap: 6px; max-width: 640px; margin: 8px 0 16px; }
+.matrix { display: grid; grid-template-columns: 90px repeat(3, minmax(70px, 1fr)); gap: 6px; max-width: 640px; margin: 4px 0; }
 .matrix-head { font-weight: 650; font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: center; }
 .matrix-corner { display: flex; align-items: center; }
-.matrix-cell { border: 2px solid transparent; border-radius: 10px; padding: 8px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.matrix-cell { border: 2px solid transparent; border-radius: 10px; padding: 6px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
 .matrix-cell.selected { border-color: var(--brand); }
 .matrix-count { font-size: 22px; font-weight: 700; }
+
+/* ---- step 25: sections, sub-tabs, one screen per sub-tab ------------------------------------- */
+.subtabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 10px; }
+.subtabs-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: 10px; }
+.subtabs a { text-decoration: none; color: var(--muted); padding: 7px 12px; border-bottom: 2px solid transparent; font-weight: 500; }
+.subtabs a.on { color: var(--brand); border-bottom-color: var(--brand); }
+.subtabs a:hover { color: var(--brand); }
+.page { display: flex; flex-direction: column; gap: 10px; }
+.page > h1 { font-size: 20px; margin: 0; }
+.page h2 { font-size: 15px; margin: 4px 0; }
+.page .tiles { margin: 0; }
+.page .tile { padding: 6px 10px; }
+.page .tile .value { font-size: 22px; }
+.page .banner { margin: 0; }
+.fill { flex: 1 1 0; min-height: 120px; overflow: auto; }
+.box { display: flex; flex-direction: column; min-height: 0; gap: 6px; }
+.box > .fill, .box > .table-wrap { flex: 1 1 0; min-height: 80px; overflow: auto; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; flex: 1 1 0; min-height: 0; }
+.cols.wide-left { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.cols > * { min-height: 0; }
+.stack { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.stack > .box { flex: 1 1 0; }
+.fill thead th, .box thead th, .table-wrap.fill thead th { position: sticky; top: 0; z-index: 1; }
+@media (min-width: 900px) {
+  .shell { height: 100vh; overflow: hidden; }
+  main { display: flex; flex-direction: column; height: 100vh; overflow: auto; padding: 12px 22px; max-width: none; }
+  main > .banner { margin-bottom: 8px; padding: 4px 12px; }
+  .page { flex: 1 1 0; min-height: 0; }
+  .page > * { flex-shrink: 0; }
+  .page > .fill, .page > .cols { flex: 1 1 0; min-height: 0; }
+  .side { padding: 14px; }
+}
+@media (max-width: 899px) {
+  .cols { grid-template-columns: 1fr; }
+  .fill, .box > .fill, .box > .table-wrap { max-height: 60vh; flex: none; }
+}
+
+.page .scores { margin: 0; gap: 8px; }
+.page .scores .panel { padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+.page .scores .panel br { display: none; }
+.page .tabs { margin: 0; }
+.page .alert { margin: 0; padding: 6px 12px; }

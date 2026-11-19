@@ -40,15 +40,17 @@ export function DataTable({
   rows,
   columns,
   info = {},
+  fill = false,
 }: {
   rows: Record<string, unknown>[];
   columns?: string[];
   info?: Record<string, string>; // column title -> explanation key
+  fill?: boolean; // take the remaining height and scroll inside (one-screen pages, step 25)
 }) {
   if (!rows.length) return <p className="muted">Nothing to show.</p>;
   const cols = columns ?? Object.keys(rows[0]);
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+    <div className={`table-wrap${fill ? " fill" : ""}`} tabIndex={0} role="region" aria-label="Table">
       <table>
         <thead>
           <tr>{cols.map((c) => <th key={c}>{c}{info[c] && <Info k={info[c]} />}</th>)}</tr>

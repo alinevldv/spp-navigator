@@ -28,13 +28,14 @@ export default function GroupPage() {
   const r = result.data;
   return (
     <>
-      <h1>Product</h1>
-      <GroupPicker value={gid} onChange={(g) => router.push(`/groups/${g}`)} />
+      <div className="row" style={{ alignItems: "center" }}>
+        <h1 style={{ margin: 0 }}>Product</h1>
+        <GroupPicker value={gid} onChange={(g) => router.push(`/groups/${g}`)} />
+      </div>
       <Loading error={result.error} loading={result.loading && !r} />
       {r && (
         <>
-          <h2>{r.inn} · {r.pharmaceutical_form}</h2>
-          <div className="small muted">ATC {r.atc} · {r.routes.join(", ")} · products: {r.product_ids.join(", ")}</div>
+          <div><b>{r.inn} · {r.pharmaceutical_form}</b> <span className="small muted">ATC {r.atc} · {r.routes.join(", ")} · products: {r.product_ids.join(", ")}</span></div>
           {!r.in_scope ? (
             <div className="alert warn"><Badge level="OUT OF SCOPE" /><Info k="out_of_scope" /> No SPP needed: {r.scope_reason} (R-G-1).</div>
           ) : (
@@ -65,6 +66,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
       )}
       <div className="small muted">In scope: {r.scope_reason} (R-G-1)<Info k="in_scope" /> · <Link href={`/plan?group=${r.product_group_id}`}>Fill in the plan</Link> · <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
       <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
+      <div className="fill" tabIndex={0} role="region" aria-label={tab}>
       {tab === "Patient impact" && <PatientImpact r={r} />}
       {tab === "Supply chain risk" && <SupplyRisk r={r} />}
       {tab === "Final class" && (
@@ -79,6 +81,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
       {tab === "Product details" && <Details gid={r.product_group_id} />}
       {tab === "Shortage history" && <History gid={r.product_group_id} />}
       {tab === "Measures" && <Measures r={r} />}
+      </div>
     </>
   );
 }

@@ -25,10 +25,12 @@ export default function PlansPage() {
   return (
     <>
       <h1>Plans and reviews</h1>
+      <div className="cols">
+      <div className="box">
       <h2>Review calendar<Info k="review_calendar" /></h2>
       <Loading error={cal.error} loading={cal.loading && !cal.data} />
       {cal.data && (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+        <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Review calendar">
           <table>
             <thead>
               <tr><th>Product</th><th>Final class</th><th>Status</th><th>Last plan</th><th>Next review</th><th className="num">Changes since</th></tr>
@@ -48,17 +50,20 @@ export default function PlansPage() {
           </table>
         </div>
       )}
+      </div>
+      <div className="box">
       <h2>Saved plans<Info k="plan_versions" /></h2>
       {versions.data && versions.data.length === 0 && <p className="muted">No plan saved yet. Save one from the Export page.</p>}
       {versions.data && versions.data.length > 0 && (
         <>
           <DataTable
+            fill
             rows={versions.data.map((v) => ({
               Version: `v${v.id}`, Products: v.group_ids.join(", "), Saved: v.created_at.replace("T", " ").slice(0, 16),
               By: v.user, Reason: v.reason, "As of": v.as_of,
             }))}
           />
-          <p className="small">
+          <p className="small" style={{ margin: 0 }}>
             Download:{" "}
             {versions.data.map((v) => (
               <span key={v.id} style={{ marginRight: 10 }}>
@@ -69,6 +74,8 @@ export default function PlansPage() {
           <Compare versions={versions.data.map((v) => v.id)} />
         </>
       )}
+      </div>
+      </div>
     </>
   );
 }
@@ -85,8 +92,8 @@ function Compare({ versions }: { versions: number[] }) {
     [datasetId, asOf, a, b],
   );
   return (
-    <div className="panel" style={{ marginTop: 12 }}>
-      <h3 style={{ marginTop: 0 }}>Compare</h3>
+    <div className="panel box" style={{ flex: "1 1 0" }}>
+      <h3 style={{ margin: 0 }}>Compare</h3>
       <div className="row">
         <label>From<br /><select value={a} onChange={(e) => setA(Number(e.target.value))}>{versions.map((v) => <option key={v} value={v}>v{v}</option>)}</select></label>
         <label>To<br />
@@ -98,7 +105,7 @@ function Compare({ versions }: { versions: number[] }) {
       </div>
       {diff.data && (diff.data.length === 0
         ? <div className="alert ok">No difference.</div>
-        : <DataTable rows={diff.data.map((d) => ({ Product: d.group_id, Area: d.area, Item: d.item, Before: d.before, After: d.after }))} />)}
+        : <DataTable fill rows={diff.data.map((d) => ({ Product: d.group_id, Area: d.area, Item: d.item, Before: d.before, After: d.after }))} />)}
     </div>
   );
 }

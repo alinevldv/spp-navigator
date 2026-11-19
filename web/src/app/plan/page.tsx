@@ -35,36 +35,56 @@ function Plan() {
   );
   return (
     <>
-      <h1>Fill in the plan</h1>
-      <div className="row">
+      <div className="row" style={{ alignItems: "center" }}>
+        <h1 style={{ margin: 0 }}>Fill in the plan</h1>
         <GroupPicker value={gid} onChange={(g) => router.push(`/plan?group=${g}`)} inScopeOnly />
         <Link href={`/groups/${gid}`}>Open the product</Link>
         <Link href={`/export?group=${gid}`}>Export</Link>
       </div>
       {!user && <div className="alert warn">Enter your name in the sidebar to save changes.</div>}
       <Loading error={plan.error} loading={plan.loading && !plan.data} />
-      {plan.data && (
-        <>
-          <Meter label="Whole plan" done={plan.data.percent} />
-          {plan.data.sections.map((s) => (
-            <section key={s.section} className="panel" style={{ marginTop: 14 }}>
-              <h2 style={{ margin: 0 }}>{s.section}</h2>
-              <div className="small muted">Owner: {s.owner_role || "not set"}</div>
-              <Meter label={`${s.done} of ${s.required} required fields done`} done={s.required ? Math.round((100 * s.done) / s.required) : 100} />
-              {s.fields.map((f) => (
-                <FieldRow key={f.field_id} f={f} gid={gid} onSaved={plan.reload} />
-              ))}
-            </section>
-          ))}
-        </>
-      )}
+      {plan.data && <Sections data={plan.data} gid={gid} onSaved={plan.reload} />}
+    </>
+  );
+}
+
+// One section at a time: pick it on the left (with its own meter), fill it in on the right (step 25).
+function Sections({ data, gid, onSaved }: { data: Schemas["PlanSections"]; gid: string; onSaved: () => void }) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const firstOpen = data.sections.find((s) => s.done < s.required) ?? data.sections[0];
+  const current = data.sections.find((s) => s.section === chosen) ?? firstOpen;
+  return (
+    <>
+      <Meter label="Whole plan" done={data.percent} />
+      <div className="cols" style={{ gridTemplateColumns: "minmax(220px, 1fr) minmax(0, 3fr)" }}>
+        <div className="box">
+          {data.sections.map((s) => {
+            const pct = s.required ? Math.round((100 * s.done) / s.required) : 100;
+            return (
+              <button key={s.section} className={`chip ${current.section === s.section ? "on" : ""}`} aria-pressed={current.section === s.section}
+                onClick={() => setChosen(s.section)} style={{ textAlign: "left", borderRadius: 10, padding: "8px 12px" }}>
+                {s.section}<br /><span className="small">{s.done} of {s.required} done · {pct}%</span>
+              </button>
+            );
+          })}
+        </div>
+        <section className="panel box" aria-label={current.section}>
+          <h2 style={{ margin: 0 }}>{current.section}</h2>
+          <div className="small muted">Owner: {current.owner_role || "not set"}</div>
+          <div className="fill">
+            {current.fields.map((f) => (
+              <FieldRow key={`${current.section}-${f.field_id}`} f={f} gid={gid} onSaved={onSaved} />
+            ))}
+          </div>
+        </section>
+      </div>
     </>
   );
 }
 
 function Meter({ label, done }: { label: string; done: number }) {
   return (
-    <div style={{ margin: "10px 0" }}>
+    <div>
       <div className="small">{label}: <b>{done}%</b><Info k="completeness_meter" /></div>
       <div className="bar" style={{ height: 8 }}><span style={{ width: `${done}%`, background: done === 100 ? "var(--low)" : "var(--brand)" }} /></div>
     </div>

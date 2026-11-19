@@ -20,13 +20,14 @@ export default function DependenciesPage() {
   );
   return (
     <>
-      <h1>Single points of failure<Info k="single_point" /></h1>
-      <p className="muted">Which sites and suppliers the portfolio depends on most.<Info k="dependency_rank" /></p>
+      <h1>Single points of failure<Info k="single_point" /> <span className="small muted" style={{ fontWeight: 400 }}>which sites and suppliers the portfolio depends on most<Info k="dependency_rank" /></span></h1>
       <Loading error={d.error} loading={d.loading && !d.data} />
       {d.data && (
         <>
-          <Network sites={d.data} selected={selected} onSelect={setSelected} />
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table" style={{ marginTop: 14 }}>
+          <div className="cols">
+          <div className="box"><Network sites={d.data} selected={selected} onSelect={setSelected} /></div>
+          <div className="stack">
+          <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Sites ranked">
             <table>
               <thead>
                 <tr>
@@ -51,7 +52,9 @@ export default function DependenciesPage() {
               </tbody>
             </table>
           </div>
-          {selected && <SiteDetail site={d.data.find((s) => s.site_id === selected)!} />}
+          {selected ? <SiteDetail site={d.data.find((s) => s.site_id === selected)!} /> : <p className="small muted" style={{ margin: 0 }}>Click a site (in the map or the table) to see what depends on it.</p>}
+          </div>
+          </div>
         </>
       )}
     </>
@@ -60,9 +63,9 @@ export default function DependenciesPage() {
 
 function SiteDetail({ site }: { site: Site }) {
   return (
-    <div className="panel" style={{ marginTop: 14 }}>
-      <h3 style={{ marginTop: 0 }}>{site.site_id} {site.name} · {site.city}, {site.country}</h3>
-      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+    <div className="panel box" style={{ flex: "1 1 0" }}>
+      <h3 style={{ margin: 0 }}>{site.site_id} {site.name} · {site.city}, {site.country}</h3>
+      <div className="table-wrap fill" tabIndex={0} role="region" aria-label="What depends on this site">
         <table>
           <thead><tr><th>Product</th><th>Final class</th><th>Step</th><th>Material</th><th className="num">Share</th><th>Alternatives</th></tr></thead>
           <tbody>
@@ -92,7 +95,7 @@ function Network({ sites, selected, onSelect }: { sites: Site[]; selected: strin
   const sy = (i: number) => top + i * rowH * (Math.max(shown.length, groups.length) / Math.max(shown.length, 1));
   const gy = (i: number) => top + i * rowH * (Math.max(shown.length, groups.length) / Math.max(groups.length, 1));
   return (
-    <div className="panel" style={{ overflowX: "auto" }}>
+    <div className="panel fill" style={{ overflow: "auto" }} tabIndex={0} role="region" aria-label="Network map of sites and products">
       <div className="small muted">Sites with at least one single point of failure (left) and the products they serve (right). Red: no alternative. Click a site.</div>
       <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{ minWidth: 520, maxWidth: width }} role="img" aria-label="Network of sites and products">
         {shown.map((s, i) =>

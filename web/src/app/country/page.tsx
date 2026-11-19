@@ -25,16 +25,20 @@ export default function CountryPage() {
   );
   return (
     <>
-      <h1>Country view<Info k="country_view" /></h1>
-      <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)}>
-        {(portfolio.data?.countries ?? [country]).map((c) => <option key={c}>{c}</option>)}
-      </select>
+      <div className="row" style={{ alignItems: "center" }}>
+        <h1 style={{ margin: 0 }}>Country view<Info k="country_view" /></h1>
+        <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)}>
+          {(portfolio.data?.countries ?? [country]).map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </div>
       <Loading error={v.error} loading={v.loading && !v.data} />
       {v.data && (
         <>
-          <p className="small muted">
-            {v.data.in_eu ? "EU Member State" : v.data.in_scope_area ? "EEA country (in scope, not counted for EU market share)" : "Outside the EU/EEA: no SPP obligation here"}
-          </p>
+          <div className="row" style={{ alignItems: "center" }}>
+            <span className="small muted">
+              {v.data.in_eu ? "EU Member State" : v.data.in_scope_area ? "EEA country (in scope, not counted for EU market share)" : "Outside the EU/EEA: no SPP obligation here"}
+            </span>
+          </div>
           <div className="tiles">
             <Tile label="Products marketed" value={v.data.products.length} />
             <Tile label="Share above 50% here" value={v.data.products.filter((p) => p.local_share_above_threshold).length} info="local_share" />
@@ -42,49 +46,57 @@ export default function CountryPage() {
             <Tile label="Tenders" value={v.data.tenders.length} info="stock_obligation" />
             <Tile label="Shortages notified here" value={v.data.shortages.length} info="notifications" />
           </div>
-          <h2>Products</h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Product</th><th>Legal status</th><th>Final class<Info k="final_class" /></th>
-                  <th className="num">Local share %<Info k="local_share" /></th><th>National list</th><th className="num">Stock cover (months)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {v.data.products.map((p) => (
-                  <tr key={p.group_id}>
-                    <td><Link href={`/groups/${p.group_id}`}>{p.group_id}</Link> {p.inn} <span className="small muted">({p.form})</span></td>
-                    <td>{p.legal_status}</td>
-                    <td><Badge level={p.final_class} /></td>
-                    <td className="num">{p.local_share_pct === null || p.local_share_pct === undefined ? "—" : <>{p.local_share_pct.toFixed(1)}{p.local_share_above_threshold && " ⚠️"}</>}</td>
-                    <td className="small">{p.national_lists.join("; ")}</td>
-                    <td className="num">{p.cover_months ?? ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="cols wide-left">
+            <div className="box">
+              <h2>Products</h2>
+              <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Products">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th><th>Legal status</th><th>Final class<Info k="final_class" /></th>
+                      <th className="num">Local share %<Info k="local_share" /></th><th>National list</th><th className="num">Cover (months)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {v.data.products.map((p) => (
+                      <tr key={p.group_id}>
+                        <td><Link href={`/groups/${p.group_id}`}>{p.group_id}</Link> {p.inn}</td>
+                        <td>{p.legal_status}</td>
+                        <td><Badge level={p.final_class} /></td>
+                        <td className="num">{p.local_share_pct === null || p.local_share_pct === undefined ? "—" : <>{p.local_share_pct.toFixed(1)}{p.local_share_above_threshold && " ⚠️"}</>}</td>
+                        <td className="small">{p.national_lists.join("; ")}</td>
+                        <td className="num">{p.cover_months ?? ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="stack">
+              <div className="box">
+                <h2>Tenders<Info k="stock_obligation" /></h2>
+                <DataTable fill rows={v.data.tenders.map((t) => ({
+                  Product: t.group_id, Customer: t.customer_name, "Share %": t.share_of_country_volume_pct, Ends: t.contract_end ?? "",
+                  Penalty: t.penalty_clause, "Stock oblig.": t.stock_obligation_months,
+                  Meets: t.meets_stock_obligation === null || t.meets_stock_obligation === undefined ? "no data" : t.meets_stock_obligation ? "yes" : "short",
+                }))} />
+              </div>
+              <div className="box">
+                <h2>Shortages notified here<Info k="notifications" /></h2>
+                <DataTable fill rows={v.data.shortages.map((x) => ({
+                  Event: x.event_id, Product: x.group_id, Start: x.start_date ?? "", End: x.end_date ?? "open", Authority: x.authority,
+                }))} />
+              </div>
+              {v.data.national_lists.length > 0 && (
+                <div className="box" style={{ flex: "0 0 auto" }}>
+                  <h2>National critical lists<Info k="national_list" /></h2>
+                  {v.data.national_lists.map((n) => (
+                    <div key={String(n.list_name)} className="small">{String(n.list_name)} · {String(n.version)} · {String(n.atc)} {String(n.substance)}</div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-          {v.data.national_lists.length > 0 && (
-            <>
-              <h2>National critical lists<Info k="national_list" /></h2>
-              <DataTable rows={v.data.national_lists.map((n) => ({ List: n.list_name, Version: n.version, ATC: n.atc, Substance: n.substance, Routes: n.routes }))} />
-            </>
-          )}
-          <h2>Tenders<Info k="stock_obligation" /></h2>
-          <DataTable
-            rows={v.data.tenders.map((t) => ({
-              Product: t.group_id, Customer: t.customer_name, "Share %": t.share_of_country_volume_pct, Ends: t.contract_end ?? "",
-              Penalty: t.penalty_clause, "Stock obligation (months)": t.stock_obligation_months,
-              "Meets obligation": t.meets_stock_obligation === null || t.meets_stock_obligation === undefined ? "no data" : t.meets_stock_obligation ? "yes" : "short",
-            }))}
-          />
-          <h2>Shortages notified to this country&apos;s authority<Info k="notifications" /></h2>
-          <DataTable
-            rows={v.data.shortages.map((s) => ({
-              Event: s.event_id, Product: s.group_id, Start: s.start_date ?? "", End: s.end_date ?? "open", Status: s.status, Authority: s.authority, "Notified on": s.notified_on ?? "",
-            }))}
-          />
         </>
       )}
     </>
