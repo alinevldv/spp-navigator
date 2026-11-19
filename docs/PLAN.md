@@ -20,7 +20,7 @@ Status: ☐ not started · ◐ in progress · ☑ done (update this file as you 
 
 ---
 
-## ☐ Step 1: Load the data
+## ☑ Step 1: Load the data
 
 **Goal:** read the Alpenrose CSVs into Python with the right types, and report data problems instead of crashing.
 

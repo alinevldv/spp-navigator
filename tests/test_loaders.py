@@ -47,3 +47,76 @@ def test_erp_problems_are_reported(ds):
     text = " ".join(ds.issues)
     assert "RIM-P21-OLD" in text  # ERP code pointing to a retired / unknown RIM code
     assert "109999" in text  # ERP code with no RIM code
+
+
+# --- Added in step 1: problems the Alpenrose data does not plant -----------------------------
+
+
+def test_alpenrose_reports_only_the_planted_erp_problems(ds):
+    assert len(ds.issues) == 2
+
+
+def _write(folder, name, text):
+    (folder / f"{name}.csv").write_text(text.strip() + "\n", encoding="utf-8")
+
+
+@pytest.fixture
+def broken(tmp_path):
+    """A tiny dataset with one of each data problem the loader must report."""
+    _write(tmp_path, "sites", "site_id,name,country\nS01,Plant A,CZ")
+    _write(tmp_path, "site_aliases", "site_id,alias,used_in\nS01,Plant A old name,ERP")
+    _write(tmp_path, "product_groups", "product_group_id,inn\nG01,Testamol")
+    _write(tmp_path, "products", "product_id,product_group_id,rim_product_code\nP01,G01,RIM-1\nP02,G99,RIM-2")
+    _write(
+        tmp_path,
+        "supply_links",
+        "product_group_id,step_code,material,site_id,volume_share_pct,active\n"
+        "G01,FinProdMan,finished product,S01,100,Y\n"
+        "G01,ActSub,Testamol,S77,100,maybe",
+    )
+    _write(
+        tmp_path,
+        "vulnerabilities",
+        "vulnerability_id,product_group_id,site_ref,identified_on,status\n"
+        "V01,G01,Plant A old name,2025-01-31,open\n"
+        "V02,G01,Mystery Works,2025-02-30,open",
+    )
+    _write(tmp_path, "management_measures", "product_group_id,measure_code,in_place\nG01,M-01,")
+    return load_dataset(tmp_path)
+
+
+def test_unknown_vulnerability_site_is_reported(broken):
+    v02 = next(v for v in broken.vulnerabilities if v["vulnerability_id"] == "V02")
+    assert v02["site_id"] is None
+    assert any("V02" in i and "Mystery Works" in i for i in broken.issues)
+
+
+def test_alias_resolves_in_other_datasets(broken):
+    v01 = next(v for v in broken.vulnerabilities if v["vulnerability_id"] == "V01")
+    assert v01["site_id"] == "S01"
+
+
+def test_supply_link_to_unknown_site_is_reported(broken):
+    assert any("supply_links.csv" in i and "S77" in i for i in broken.issues)
+
+
+def test_product_in_unknown_group_is_reported(broken):
+    assert any("P02" in i and "G99" in i for i in broken.issues)
+
+
+def test_unconvertible_values_are_reported_and_left_empty(broken):
+    assert broken.supply_links[1]["active"] is None
+    assert any("line 3" in i and "active" in i and "maybe" in i for i in broken.issues)
+    v02 = next(v for v in broken.vulnerabilities if v["vulnerability_id"] == "V02")
+    assert v02["identified_on"] is None  # 30 February does not exist
+    assert any("identified_on" in i and "2025-02-30" in i for i in broken.issues)
+
+
+def test_empty_yes_no_means_not_answered(broken):
+    # R-MM-1 needs to tell "not answered" apart from "No", so empty must not become False.
+    assert broken.management_measures[0]["in_place"] is None
+
+
+def test_missing_folder_raises(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_dataset(tmp_path / "does-not-exist")

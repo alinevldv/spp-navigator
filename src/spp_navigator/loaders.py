@@ -1,7 +1,48 @@
 """Load a company dataset (a folder of CSVs) and report data problems."""
 
+import csv
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
+
+# Files in a dataset folder that are not company data.
+NOT_DATA = {"expected_results"}  # the answer key: only tests read it
+
+# Column types. Every CSV uses the same column names for the same kind of value, so one map
+# covers all files. Columns not listed stay text (IDs, codes, names, 'YYYY-MM' months,
+# semicolon-separated lists). Codes such as ERP material numbers stay text on purpose so
+# leading zeros survive.
+INT_COLUMNS = {
+    "own_units",
+    "total_market_units",
+    "pack_size",
+    "on_hand_units",
+    "avg_monthly_demand_units",
+    "activation_time_days",
+}
+FLOAT_COLUMNS = {
+    "volume_share_pct",
+    "share_of_country_volume_pct",
+    "months_of_cover",
+    "safety_stock_target_months",
+    "stock_obligation_months",
+}
+DATE_COLUMNS = {
+    "start_date",
+    "end_date",
+    "notified_on",
+    "identified_on",
+    "signed_at",
+    "as_of",
+    "contract_end",
+}
+BOOL_COLUMNS = {  # Y / N
+    "active",
+    "restricted_supply",
+    "single_source",
+    "in_place",
+    "penalty_clause",
+}
 
 
 @dataclass
@@ -25,5 +66,144 @@ class Dataset:
 
 
 def load_dataset(data_dir: str | Path) -> Dataset:
-    """Read every CSV in data_dir (except expected_results.csv). PLAN.md step 1."""
-    raise NotImplementedError("PLAN.md step 1")
+    """Read every CSV in data_dir (except expected_results.csv). PLAN.md step 1.
+
+    Converts types (see the *_COLUMNS sets above), resolves vulnerability site references,
+    and records data problems in Dataset.issues instead of raising. A missing folder is not a
+    data problem, so it raises FileNotFoundError.
+    """
+    folder = Path(data_dir)
+    if not folder.is_dir():
+        raise FileNotFoundError(f"Dataset folder not found: {folder}")
+
+    ds = Dataset()
+    for path in sorted(folder.glob("*.csv")):
+        if path.stem in NOT_DATA:
+            continue
+        ds.tables[path.stem] = _read_table(path, ds.issues)
+
+    _resolve_vulnerability_sites(ds)
+    _check_erp_codes(ds)
+    _check_supply_link_sites(ds)
+    _check_product_groups(ds)
+    return ds
+
+
+# --- reading and type conversion -------------------------------------------------------------
+
+
+def _read_table(path: Path, issues: list[str]) -> list[dict]:
+    """Read one CSV into a list of dicts, converting each value by its column name."""
+    # utf-8-sig also accepts files saved by Excel, which start with an invisible marker (BOM).
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    # Line 1 is the header, so the first data row is line 2.
+    return [_convert_row(row, f"{path.name} line {line}", issues) for line, row in enumerate(rows, start=2)]
+
+
+def _convert_row(row: dict, where: str, issues: list[str]) -> dict:
+    """Convert every value in one row; record a problem for any value that cannot be converted."""
+    converted = {}
+    for column, raw in row.items():
+        value = (raw or "").strip()
+        try:
+            converted[column] = _convert_value(column, value)
+        except ValueError:
+            issues.append(f"{where}: {column} '{value}' is not a valid {_type_name(column)}; left empty")
+            converted[column] = None
+    return converted
+
+
+def _convert_value(column: str, value: str) -> int | float | date | bool | str | None:
+    """Convert one text value by its column's type. Empty → None for typed columns."""
+    if column in INT_COLUMNS:
+        return int(value) if value else None
+    if column in FLOAT_COLUMNS:
+        return float(value) if value else None
+    if column in DATE_COLUMNS:
+        return date.fromisoformat(value) if value else None
+    if column in BOOL_COLUMNS:
+        return _yes_no(value)
+    return value  # text stays text; empty text stays ""
+
+
+def _yes_no(value: str) -> bool | None:
+    """'Y' → True, 'N' → False, empty → None (not answered). Anything else is invalid."""
+    flag = value.upper()
+    if flag == "Y":
+        return True
+    if flag == "N":
+        return False
+    if flag == "":
+        return None
+    raise ValueError(value)
+
+
+def _type_name(column: str) -> str:
+    """Human-readable expected type for a column, used in issue messages."""
+    if column in INT_COLUMNS:
+        return "whole number"
+    if column in FLOAT_COLUMNS:
+        return "number"
+    if column in DATE_COLUMNS:
+        return "date (YYYY-MM-DD)"
+    return "Y/N value"
+
+
+# --- cross-table checks ----------------------------------------------------------------------
+
+
+def _resolve_vulnerability_sites(ds: Dataset) -> None:
+    """Add 'site_id' to each vulnerability, looking 'site_ref' up as a site ID or an alias.
+
+    Other company systems (QMS, ERP, procurement) name the same site differently, so a
+    vulnerability may say "LSB Bergamo" where sites.csv says S05 (dataset trap 1).
+    """
+    site_ids = {s["site_id"] for s in ds.tables.get("sites", [])}
+    lookup = {sid: sid for sid in site_ids}
+    for alias in ds.tables.get("site_aliases", []):
+        lookup[alias["alias"]] = alias["site_id"]
+
+    for v in ds.tables.get("vulnerabilities", []):
+        v["site_id"] = lookup.get(v["site_ref"])
+        if v["site_id"] is None:
+            ds.issues.append(
+                f"vulnerabilities.csv: {v['vulnerability_id']} refers to site '{v['site_ref']}', "
+                "which is neither a site ID in sites.csv nor an alias in site_aliases.csv"
+            )
+
+
+def _check_erp_codes(ds: Dataset) -> None:
+    """Report ERP material codes with no RIM product code, or one that no product has (trap 14)."""
+    rim_codes = {p["rim_product_code"] for p in ds.tables.get("products", [])}
+    for m in ds.tables.get("erp_material_map", []):
+        erp, rim, desc = m["erp_material"], m["rim_product_code"], m["erp_description"]
+        if not rim:
+            ds.issues.append(f"erp_material_map.csv: ERP code {erp} ({desc}) has no RIM product code")
+        elif rim not in rim_codes:
+            ds.issues.append(
+                f"erp_material_map.csv: ERP code {erp} ({desc}) points to RIM code {rim}, "
+                "which no product in products.csv has (retired or mistyped)"
+            )
+
+
+def _check_supply_link_sites(ds: Dataset) -> None:
+    """Report supply links that point to a site not in sites.csv."""
+    site_ids = {s["site_id"] for s in ds.tables.get("sites", [])}
+    for link in ds.tables.get("supply_links", []):
+        if link["site_id"] not in site_ids:
+            ds.issues.append(
+                f"supply_links.csv: {link['product_group_id']} {link['step_code']} ({link['material']}) "
+                f"uses site '{link['site_id']}', which is not in sites.csv"
+            )
+
+
+def _check_product_groups(ds: Dataset) -> None:
+    """Report products whose product group is not in product_groups.csv."""
+    group_ids = {g["product_group_id"] for g in ds.tables.get("product_groups", [])}
+    for p in ds.tables.get("products", []):
+        if p["product_group_id"] not in group_ids:
+            ds.issues.append(
+                f"products.csv: product {p['product_id']} belongs to group '{p['product_group_id']}', "
+                "which is not in product_groups.csv"
+            )
