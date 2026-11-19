@@ -4,6 +4,7 @@ Work through the steps in order, one per session. Each step lists its goal, what
 
 **Phase A (steps 0–8): Python tool with a Streamlit interface.** This gives a working public demo.
 **Phase B (steps 9–10): FastAPI back end and a TypeScript front end** for a product-quality look. The rules engine from phase A is reused unchanged.
+**Phase C (steps 11–24): perfect the tool before publishing.** New features in the engine, the API and the web app; deployment (the rest of steps 8 and 10) comes after step 24.
 
 Status: ☐ not started · ◐ in progress · ☑ done (update this file as you go).
 
@@ -145,3 +146,209 @@ Progress: README, screenshots, sample export, banner and deployment files (`requ
 **Done when:** feature parity with the Streamlit app, deployed with the API.
 
 Progress: `web/` has every Streamlit page plus an interactive map, typed from the OpenAPI schema; it builds and runs against the API locally. Container files (`Dockerfile.api`, `web/Dockerfile`, `docker-compose.yml`) are written but not yet run. Remaining: deployment (needs the owner's hosting accounts).
+
+---
+
+# Phase C: perfect the tool before publishing
+
+Decided with the owner (2026-11-19):
+
+- **Interfaces:** the web app (`web/`) is the main interface. Every new feature goes into the engine (`src/spp_navigator/`), the API (`api/`) and the web app. The Streamlit app stays as it is, as the quick demo; it must keep working and its tests must keep passing.
+- **Publishing waits** until phase C is done. Steps 8 and 10 stay ◐ until then.
+
+Rules for every phase C step (on top of CLAUDE.md):
+
+- **No new EMA rules.** These features are company tools built on the scores. Where a step needs a number or a policy EMA does not give, it goes in `config/rules.yaml` marked "company policy" and the step lists it under "Decisions".
+- **The answer key must not change.** New fields in the fictional dataset are added through `generate_dataset.py` only. `tests/test_answer_key.py` keeps passing unchanged.
+- Each step adds an "i" explanation (`explanations.py`) for every new flag or term, API endpoints with typed responses, `api/openapi.json` regenerated, and tests (engine, API and, where useful, the web build).
+- "Decisions" below are the defaults the step will use. The owner can change them before the step starts.
+
+Order: foundations first (11), then what fixes today's gaps (12–13), the portfolio insights (14–19), the record-keeping (20–21), the full request workflow that needs all of them (22), batch work (23), and final hardening (24).
+
+---
+
+## ☐ Step 11: Foundations
+
+**Goal:** a safety net and clean data before adding features.
+
+- GitHub Actions: on every push run `ruff`, `pytest`, the web type check and build; badge in the README.
+- Fix in `generate_dataset.py`: pack-size units follow the pharmaceutical form (G01 capsules, not tablets). Regenerate; the answer key must come out identical.
+- Run `docker compose up --build` once and fix what fails.
+
+**Done when:** CI is green on GitHub, the answer key is unchanged, both containers start and serve the portfolio.
+
+---
+
+## ☐ Step 12: Needs-review decision log
+
+**Goal:** a person can resolve a "needs review" case (Q2) with a recorded reason.
+
+- New database table: group, computed level, decided level, reason, who, when. The computed class always stays visible next to the decision; the decision never changes the rules.
+- The final class used for export and portfolio counts is the decided one once a decision exists, marked "decided by reviewer". A data change that alters the computed result reopens the decision.
+- Web: decision form on the product page; portfolio shows "review open / decided". Export prints the decision and its reason.
+
+**Decisions:** only cases with `needs_review = true` can be decided (no free overrides of other classes). The reason is required, minimum 20 characters.
+
+**Done when:** tests cover decide, reopen-on-change, export text, and that groups without `needs_review` cannot be overridden.
+
+---
+
+## ☐ Step 13: Guided forms and completeness meter
+
+**Goal:** owners fill in the plan section by section instead of editing raw tables.
+
+- One form per SPP section (product details, measures M-01 to M-04, crisis-list block, data-gap justification), showing the owning role from `config/rules.yaml`.
+- Completeness meter per section and per group: required fields filled or justified (R-G-8).
+- Data-gap form requires both the justification and the qualitative risk assessment (R-G-8).
+- Saves go through `database.update_value` (validation, history, sign-off reset).
+
+**Done when:** tests cover the meter for G04 and G15 before and after filling the missing field; the forms work in the web app.
+
+---
+
+## ☐ Step 14: Risk matrix and "near the threshold"
+
+**Goal:** see the portfolio at a glance and spot products about to change class.
+
+- Risk matrix: 3×3 grid of patient impact × supply chain risk with counts; click a cell to list its groups.
+- Sensitivity: for each group, rerun the existing rules on small changes and list which change would move the final class: market share at the next boundary (25%, 50%, single country 50%), notifications +1, one structural criterion added or removed.
+- No new rule: only the existing rules applied to changed inputs.
+
+**Decisions:** "near" = within 3 percentage points of a market-share boundary, or one notification from the 5/6 boundary (config, company policy).
+
+**Done when:** tests show G08 (EU share exactly 50%) and G05 (exactly 5 notifications) flagged near a boundary, and a group far from all boundaries not flagged.
+
+---
+
+## ☐ Step 15: Single points of failure
+
+**Goal:** rank the sites and suppliers the portfolio depends on most.
+
+- Per site (including key-input suppliers): groups served, how many of them HIGH, share of volume per group, whether each group has an alternative approved site at that step.
+- A site is a single point of failure for a group when it holds all volume of a step with no other approved or submitted site.
+- Web: ranked table and a portfolio-wide network map (sites linked to groups), click a site to open its what-if.
+
+**Done when:** tests show S11 serving G01 and G02 and being a single point of failure for G01 only, and S28 for G01's capsule shells.
+
+---
+
+## ☐ Step 16: More what-if scenarios
+
+**Goal:** test realistic disruptions beyond one site.
+
+- Generalise `whatif.py` to a scenario of several site stops, then add: "all sites in country X stop for N months" and "demand rises by X% for N months" (for one group or all).
+- Same outputs as today: affected groups, months of cover, gap, countries and tenders at risk, classes before and after.
+
+**Decisions:** a demand surge does not change market shares or classes (it changes cover only); a country stop uses each site's country from `sites.csv`.
+
+**Done when:** tests cover a CN stop (G01, G02, G12, G13, G16 affected through their API sites) and a 40% surge reducing cover as expected; the single-site S05 result is unchanged.
+
+---
+
+## ☐ Step 17: Stock and tender early warning
+
+**Goal:** daily signals from data already loaded.
+
+- Stock warning: months of cover below the safety-stock target (G01: 0.6 vs 2); seasonal outlook using the monthly market data (winter demand about 15% higher for some groups).
+- Tender view: tender contracts per country with penalty clauses, stock obligations and end dates; renewal calendar for the next 12 months; check whether current cover meets each contractual stock obligation.
+- Links to measure M-02 (early detection) in the product page.
+
+**Decisions:** seasonal outlook = average of the same calendar months in the market data relative to the yearly average (no forecasting model); warning levels: below target = amber, below 1 month = red (config, company policy).
+
+**Done when:** tests cover G01 flagged red, a group above target not flagged, and the stock-obligation check on G04's tenders.
+
+---
+
+## ☐ Step 18: Recovery options per product
+
+**Goal:** show the fastest ways back after a disruption.
+
+- Per group and step: registered but inactive sites with activation time, submitted sites, sites in qualification (from vulnerability mitigations and crisis-list alternatives), past mitigation codes that ended earlier shortages (ESMP vocabulary).
+- Ordered by time to supply where known.
+
+**Done when:** tests show G14's backup site (270 days) and G13's submitted site (120 days); the product page lists them.
+
+---
+
+## ☐ Step 19: Country view
+
+**Goal:** everything about one Member State in one place (authorities ask per country).
+
+- For a country: products marketed there and their classes, local market share (and where it is above 50%, like Malta for G10), national critical lists, tenders, open and past shortages notified there, months of cover for its products.
+
+**Done when:** tests for MT (G10 at 70%) and FR (national list entry for G07); the web page works for every country in the data.
+
+---
+
+## ☐ Step 20: Procedure library
+
+**Goal:** manage the company procedures (SOPs) that measures M-02 to M-04 point to.
+
+- List procedures with version and the products that cite them.
+- New version of a procedure: record it with who and when; every plan citing it gets a review trigger (R-G-7) and the "Management measures" sign-off is cleared.
+
+**Done when:** tests show a PR01 version change flagging every group whose M-02 cites PR01.
+
+---
+
+## ☐ Step 21: Plan versions and review calendar
+
+**Goal:** keep every exported plan and plan the regular reviews.
+
+- Store each export: file, the inputs behind it (snapshot), who, when, why (request, review, change).
+- Compare two versions: what changed in scores, sites, measures and history.
+- Review calendar: next review date per group, aligned with the annual product quality review (R-G-6); overdue flags; a review trigger (R-G-7) brings the date forward.
+
+**Decisions:** default review interval 12 months (config, company policy).
+
+**Done when:** tests cover storing, comparing two G01 versions after an edit, and an overdue review.
+
+---
+
+## ☐ Step 22: "Request received" workflow
+
+**Goal:** the process the regulation requires, from an authority's request to the submitted plan.
+
+- Log a request (R-G-2): authority, country, groups, date received. The two-day deadline (R-G-3) starts.
+- Checklist: export blockers, open reviews and missing sign-offs, each assigned to its owning role.
+- Submit: export the plan, store it as a version (step 21) linked to the request, record when it was sent.
+- Web: request list with time left, overdue in red.
+
+**Decisions:** the deadline is two calendar days from receipt (R-G-3 says "two days"; weekends are not excluded unless the owner decides otherwise).
+
+**Done when:** tests cover a request for G04 that stays blocked until M-02 is fixed, then submits and is stored.
+
+---
+
+## ☐ Step 23: Union list updates and batch export
+
+**Goal:** handle new EMA list versions and many plans at once.
+
+- Upload a new Union list XLSX: compare with the current one, list groups whose PI-1 (and final class) would change, raise review triggers; keep both versions with their references.
+- Batch export: one zip of plans for a country, a class or a selection; blocked groups are listed, not exported.
+
+**Done when:** tests with a modified Union list (one entry added, one route removed) and a batch export of all HIGH groups skipping G15.
+
+---
+
+## ☐ Step 24: Hardening, then publish
+
+**Goal:** confidence before the public link.
+
+- Boundary tests that generate many random inputs around every threshold (property-based testing).
+- Browser tests of the web app clicking through every page.
+- Accessibility check (keyboard, contrast, screen-reader labels).
+- Then finish steps 8 and 10: deploy, add the links to the README.
+
+**Done when:** all of the above pass in CI and the public links work.
+
+---
+
+## Parked: needs requirements first
+
+These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
+
+- **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
+- **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).
+- **Sign-in and roles in the web app:** sign-off rights from the user's role (needs a choice of identity provider).
+
