@@ -78,7 +78,7 @@ export default function PortfolioPage() {
                       <td><Badge level={r.patient_impact} /></td>
                       <td><Badge level={r.supply_risk} /></td>
                       <td><Badge level={r.final_class} /></td>
-                      <td>{r.needs_review ? "⚠️ yes" : ""}</td>
+                      <td>{r.review_status === "decided" ? "✅ decided" : r.needs_review ? `⚠️ ${r.review_status ?? "open"}` : ""}</td>
                       <td className="num">{r.eu_share_pct?.toFixed(1) ?? ""}</td>
                       <td className="num">{r.notifications ?? ""}</td>
                       <td className="num">{r.completeness_issues || ""}</td>

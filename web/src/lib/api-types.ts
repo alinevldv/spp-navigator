@@ -320,6 +320,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/groups/{gid}/review-decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Review
+         * @description Record a reviewer decision on a 'needs review' case (Q2). Other groups are refused with 422.
+         */
+        post: operations["decide_review_datasets__dataset_id__groups__gid__review_decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -550,6 +570,16 @@ export interface components {
             needs_review: boolean;
             /** Final Class */
             final_class?: string | null;
+            /** Sc Level Computed */
+            sc_level_computed?: string | null;
+            /** Final Class Computed */
+            final_class_computed?: string | null;
+            /** Review Status */
+            review_status?: string | null;
+            /** Review Decision */
+            review_decision?: {
+                [key: string]: unknown;
+            } | null;
             /**
              * On Crisis List
              * @default false
@@ -682,6 +712,8 @@ export interface components {
             final_class: string;
             /** Needs Review */
             needs_review: boolean;
+            /** Review Status */
+            review_status?: string | null;
             /** Eu Share Pct */
             eu_share_pct: number | null;
             /** Notifications */
@@ -703,6 +735,18 @@ export interface components {
             products: {
                 [key: string]: unknown;
             }[];
+        };
+        /** ReviewDecisionRequest */
+        ReviewDecisionRequest: {
+            /**
+             * Decided Level
+             * @enum {string}
+             */
+            decided_level: "HIGH" | "MEDIUM" | "LOW";
+            /** Reason */
+            reason: string;
+            /** User */
+            user: string;
         };
         /** ReviewResponse */
         ReviewResponse: {
@@ -1415,6 +1459,47 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SignoffRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_review_datasets__dataset_id__groups__gid__review_decision_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionRequest"];
             };
         };
         responses: {

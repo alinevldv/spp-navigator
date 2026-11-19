@@ -38,7 +38,7 @@ export default function GroupPage() {
           {!r.in_scope ? (
             <div className="alert warn"><Badge level="OUT OF SCOPE" /><Info k="out_of_scope" /> No SPP needed: {r.scope_reason} (R-G-1).</div>
           ) : (
-            <InScope r={r} tab={tab} setTab={setTab} />
+            <InScope r={r} tab={tab} setTab={setTab} onChanged={result.reload} />
           )}
         </>
       )}
@@ -46,7 +46,7 @@ export default function GroupPage() {
   );
 }
 
-function InScope({ r, tab, setTab }: { r: GroupResult; tab: Tab; setTab: (t: Tab) => void }) {
+function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setTab: (t: Tab) => void; onChanged: () => void }) {
   const why = r.why;
   const issues = r.completeness_issues ?? [];
   return (
@@ -56,7 +56,7 @@ function InScope({ r, tab, setTab }: { r: GroupResult; tab: Tab; setTab: (t: Tab
         <div className="panel">Supply chain risk<Info k="supply_risk" /><br /><Badge level={r.sc_level} /></div>
         <div className="panel">Final classification<Info k="final_class" /><br /><Badge level={r.final_class} /></div>
       </div>
-      {r.needs_review && <div className="alert warn"><b>Needs review.</b><Info k="needs_review" /> {why.sc_level.summary}</div>}
+      {r.needs_review && <ReviewPanel r={r} onDecided={onChanged} />}
       {issues.length > 0 && (
         <div className="alert error">
           <b>Export blocked</b><Info k="export_blocked" /> until these are filled in or justified:
@@ -86,6 +86,59 @@ const RULE_INFO: Record<string, string> = {
   "R-PI-1": "pi1", "R-PI-2": "pi2", "R-PI-3": "patient_impact", "R-SC-1": "structural",
   "R-SC-2": "notifications", "R-SC-3": "supply_risk", "R-FC-1": "final_class", "R-MM-1": "measures",
 };
+
+// Q2: a reviewer records the supply chain level for a case EMA's text does not define (step 12).
+function ReviewPanel({ r, onDecided }: { r: GroupResult; onDecided: () => void }) {
+  const { datasetId, asOf, user } = useSettings();
+  const [level, setLevel] = useState<"HIGH" | "MEDIUM" | "LOW">((r.sc_level_computed ?? "MEDIUM") as "HIGH" | "MEDIUM" | "LOW");
+  const [reason, setReason] = useState("");
+  const [problems, setProblems] = useState<string[]>([]);
+  const status = r.review_status ?? "open";
+  const decision = r.review_decision as { decided_level?: string; user?: string; reason?: string; decided_at?: string } | null;
+  async function decide() {
+    const res = await api.POST("/datasets/{dataset_id}/groups/{gid}/review-decision", {
+      params: { path: { dataset_id: datasetId, gid: r.product_group_id }, query: { as_of: asOf } },
+      body: { decided_level: level, reason, user },
+    });
+    if (res.error) {
+      const detail = (res.error as { detail?: { problems?: string[] } | string }).detail;
+      setProblems(typeof detail === "object" && detail?.problems ? detail.problems : ["Decision not recorded."]);
+    } else {
+      setProblems([]);
+      setReason("");
+      onDecided();
+    }
+  }
+  return (
+    <div className={`alert ${status === "decided" ? "ok" : "warn"}`}>
+      <b>{status === "decided" ? "Reviewed." : status === "reopened" ? "Review reopened." : "Needs review."}</b>
+      <Info k="needs_review" /> {r.why.review?.summary ?? r.why.sc_level.summary}
+      {status === "decided" && decision && (
+        <div className="small">
+          Rules gave {r.sc_level_computed}; decided {decision.decided_level}<Info k="review_decision" />
+        </div>
+      )}
+      {status !== "decided" && (
+        <div style={{ marginTop: 10 }}>
+          <div className="row">
+            <label>Supply chain risk you decide<Info k="review_decision" /><br />
+              <select value={level} onChange={(e) => setLevel(e.target.value as "HIGH" | "MEDIUM" | "LOW")}>
+                {["HIGH", "MEDIUM", "LOW"].map((l) => <option key={l}>{l}</option>)}
+              </select>
+            </label>
+            <label style={{ flex: 1, minWidth: 240 }}>Reason (required)<br />
+              <input value={reason} onChange={(e) => setReason(e.target.value)} style={{ width: "100%" }}
+                placeholder="Why this level fits the evidence" />
+            </label>
+            <button onClick={decide} disabled={!user}>Record decision</button>
+          </div>
+          {!user && <div className="small">Enter your name in the sidebar to decide.</div>}
+          {problems.length > 0 && <ul>{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function WhyRow({ entry, result, children }: { entry: WhyEntry; result: ReactNode; children?: ReactNode }) {
   return (

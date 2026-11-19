@@ -48,3 +48,6 @@ signoffs:                           # company policy, not an EMA rule: who certi
 
 review_triggers:                    # R-G-7: when an SPP needs updating (company policy, not an EMA number)
   volume_shift_pct: 10              # a site's share of a step moved by at least this many percentage points
+
+review_decisions:                   # Q2 decision log (company policy): how much a reviewer must write
+  min_reason_chars: 20

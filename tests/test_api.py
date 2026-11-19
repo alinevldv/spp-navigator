@@ -167,3 +167,19 @@ def test_openapi_file_is_up_to_date():
         (Path(__file__).resolve().parents[1] / "api" / "openapi.json").read_text(encoding="utf-8")
     )
     assert saved == create_app("sqlite://").openapi(), "run: python -m api.export_openapi"
+
+
+def test_Q2_review_decision_endpoint():
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    url = f"/datasets/{ds_id}/groups/G11/review-decision"
+    body = {"decided_level": "HIGH", "reason": "Notifications from one resolved event", "user": "API test"}
+    assert c.post(f"/datasets/{ds_id}/groups/G01/review-decision", json=body).status_code == 422
+    assert c.post(url, json={**body, "reason": "short"}).status_code == 422
+    assert c.post(url, json=body).status_code == 201
+    g11 = c.get(f"/datasets/{ds_id}/groups/G11", params=AS_OF).json()
+    assert (g11["review_status"], g11["sc_level"], g11["sc_level_computed"]) == ("decided", "HIGH", "MEDIUM")
+    row = next(
+        r for r in c.get(f"/datasets/{ds_id}/portfolio", params=AS_OF).json()["rows"] if r["group"] == "G11"
+    )
+    assert row["review_status"] == "decided" and row["needs_review"] is False

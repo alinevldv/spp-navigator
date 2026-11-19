@@ -20,9 +20,11 @@ from spp_navigator.database import (
     dataset_version,
     import_csv_folder,
     import_csv_texts,
+    latest_review_decisions,
     list_datasets,
     load_from_db,
 )
+from spp_navigator.decisions import apply_decisions
 from spp_navigator.loaders import Dataset, load_dataset_from_texts
 from spp_navigator.pipeline import assess_dataset
 from spp_navigator.reference import UnionList, load_union_list_details
@@ -70,7 +72,8 @@ def _engine(url: str) -> Engine:
 def _load(_engine: Engine, url: str, dataset_id: int, version: int, as_of: date) -> tuple[Dataset, dict]:
     # version changes with every edit or sign-off, so cached results never go stale.
     ds = load_from_db(_engine, dataset_id)
-    return ds, assess_dataset(ds, _union_list(), _config(), as_of)
+    results = assess_dataset(ds, _union_list(), _config(), as_of)
+    return ds, apply_decisions(results, latest_review_decisions(_engine, dataset_id))  # Q2 decisions
 
 
 @st.cache_resource(show_spinner=False)

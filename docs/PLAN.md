@@ -181,7 +181,7 @@ Progress: CI workflow written and every job's commands pass locally; it runs on 
 
 ---
 
-## ☐ Step 12: Needs-review decision log
+## ☑ Step 12: Needs-review decision log
 
 **Goal:** a person can resolve a "needs review" case (Q2) with a recorded reason.
 

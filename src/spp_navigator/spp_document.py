@@ -17,6 +17,7 @@ from .loaders import Dataset
 from .views import STEP_NAMES, history_window_start, shortage_history, supply_map
 
 TEMPLATE_REF = "EMA/122659/2026"
+S1_REF = "EMA/160238/2026"
 TEMPLATE_SOURCE = (
     "Structure and field wording: EMA Shortage Prevention Plans (SPP) template, EMA/122659/2026."
 )
@@ -348,7 +349,7 @@ def _section_2(
                         f"Structural criteria: {criteria}. Shortage notifications counted (past "
                         f"{cfg['notifications']['lookback_months']} months, over "
                         f"{cfg['notifications']['min_duration_days']} days, EU/EEA authorities and EMA): "
-                        f"{r['notification_count']}.",
+                        f"{r['notification_count']}." + _review_text(r),
                     ),
                     (
                         "Supply chain map, including: list of manufacturing sites at different steps of "
@@ -691,6 +692,14 @@ def _site_table(smap: dict) -> tuple[list[str], list[list[str]]]:
         "Status",
         "Vulnerabilities and dependencies",
     ], rows
+
+
+def _review_text(r: dict) -> str:
+    """The reviewer decision on a case EMA's text does not define (Q2), if there is one (step 12)."""
+    review = r["why"].get("review")
+    if not review or not review["inputs"]["status"]:
+        return ""
+    return f" Case not defined in {S1_REF} (needs review): {review['summary']}."
 
 
 def _d(value: date | None) -> str:

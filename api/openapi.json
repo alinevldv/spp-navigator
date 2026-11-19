@@ -993,6 +993,82 @@
         }
       }
     },
+    "/datasets/{dataset_id}/groups/{gid}/review-decision": {
+      "post": {
+        "summary": "Decide Review",
+        "description": "Record a reviewer decision on a 'needs review' case (Q2). Other groups are refused with 422.",
+        "operationId": "decide_review_datasets__dataset_id__groups__gid__review_decision_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Decide Review Datasets  Dataset Id  Groups  Gid  Review Decision Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -1682,6 +1758,51 @@
             ],
             "title": "Final Class"
           },
+          "sc_level_computed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sc Level Computed"
+          },
+          "final_class_computed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Class Computed"
+          },
+          "review_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
+          "review_decision": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Decision"
+          },
           "on_crisis_list": {
             "type": "boolean",
             "title": "On Crisis List",
@@ -2068,6 +2189,17 @@
             "type": "boolean",
             "title": "Needs Review"
           },
+          "review_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
           "eu_share_pct": {
             "anyOf": [
               {
@@ -2145,6 +2277,34 @@
           "products"
         ],
         "title": "ProductDetails"
+      },
+      "ReviewDecisionRequest": {
+        "properties": {
+          "decided_level": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Decided Level"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decided_level",
+          "reason",
+          "user"
+        ],
+        "title": "ReviewDecisionRequest"
       },
       "ReviewResponse": {
         "properties": {

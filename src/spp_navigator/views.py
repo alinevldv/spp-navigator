@@ -6,6 +6,7 @@ architecture rule 4). Every function here is pure: data in, plain lists and dict
 
 from datetime import date
 
+from .decisions import review_open
 from .levels import Level
 from .loaders import Dataset
 from .rules import notification_decisions
@@ -51,7 +52,9 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset) -> list[dict]:
                 "patient_impact": r["pi3"].value if in_scope else "",
                 "supply_risk": r["sc_level"].value if in_scope else "",
                 "final_class": r["final_class"].value if in_scope else "OUT OF SCOPE",
-                "needs_review": bool(r.get("needs_review")),
+                # Counts as needing review only while no valid reviewer decision exists (Q2, step 12).
+                "needs_review": review_open(r) if in_scope else False,
+                "review_status": r.get("review_status") if in_scope else None,
                 "eu_share_pct": round(r["eu_share_pct"], 1) if in_scope else None,
                 "notifications": r["notification_count"] if in_scope else None,
                 "completeness_issues": len(r.get("completeness_issues", [])),

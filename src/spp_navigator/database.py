@@ -108,6 +108,21 @@ class ChangeRecord(Base):
     detail: Mapped[str] = mapped_column(Text, default="")
 
 
+class ReviewDecisionRecord(Base):
+    """A reviewer's decision on a 'needs review' case (Q2). Every decision is kept; the latest counts."""
+
+    __tablename__ = "review_decisions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    product_group_id: Mapped[str] = mapped_column(String(50))
+    computed_level: Mapped[str] = mapped_column(String(10))
+    fingerprint: Mapped[str] = mapped_column(String(200))  # the computed inputs the decision was made on
+    decided_level: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str] = mapped_column(Text)
+    user: Mapped[str] = mapped_column(String(200))
+    decided_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -441,3 +456,67 @@ def _row_key(table: str, row: dict, position: int) -> str:
     if not columns or any(c not in row for c in columns):
         return f"row {position + 1}"
     return " | ".join(str(row[c]) for c in columns)
+
+
+# ---- reviewer decisions (Q2) ------------------------------------------------------------------
+
+
+def record_review_decision(
+    engine: Engine,
+    dataset_id: int,
+    group_id: str,
+    computed_level: str,
+    fingerprint: str,
+    decided_level: str,
+    reason: str,
+    user: str,
+    now: datetime | None = None,
+) -> None:
+    """Store a reviewer decision and log it. Validate first with decisions.decision_problems."""
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        s.add(
+            ReviewDecisionRecord(
+                dataset_id=dataset_id,
+                product_group_id=group_id,
+                computed_level=computed_level,
+                fingerprint=fingerprint,
+                decided_level=decided_level,
+                reason=reason.strip(),
+                user=user.strip(),
+                decided_at=now,
+            )
+        )
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user.strip(),
+                action="review_decision",
+                detail=f"{group_id} supply chain risk {decided_level} "
+                f"(computed {computed_level}): {reason.strip()}",
+            )
+        )
+
+
+def latest_review_decisions(engine: Engine, dataset_id: int) -> list[dict]:
+    """The most recent decision per product group."""
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(ReviewDecisionRecord)
+            .where(ReviewDecisionRecord.dataset_id == dataset_id)
+            .order_by(ReviewDecisionRecord.id)
+        )
+        latest = {
+            r.product_group_id: {
+                "product_group_id": r.product_group_id,
+                "computed_level": r.computed_level,
+                "fingerprint": r.fingerprint,
+                "decided_level": r.decided_level,
+                "reason": r.reason,
+                "user": r.user,
+                "decided_at": r.decided_at,
+            }
+            for r in rows
+        }
+    return list(latest.values())

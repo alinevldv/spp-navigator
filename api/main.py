@@ -23,13 +23,16 @@ from spp_navigator.database import (
     dataset_id_by_name,
     dataset_version,
     import_csv_folder,
+    latest_review_decisions,
     list_datasets,
     load_from_db,
+    record_review_decision,
     rows_for_editing,
     sign_off,
     stored_tables,
     update_value,
 )
+from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
 from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
@@ -83,7 +86,9 @@ class Engine:
             if len(self._cache) > 16:
                 self._cache.clear()
             ds = load_from_db(self.db, dataset_id)
-            self._cache[key] = (ds, assess_dataset(ds, self.union_list, self.cfg, as_of))
+            results = assess_dataset(ds, self.union_list, self.cfg, as_of)
+            # Reviewer decisions on "needs review" cases (Q2, step 12) are applied on top of the rules.
+            self._cache[key] = (ds, apply_decisions(results, latest_review_decisions(self.db, dataset_id)))
         return self._cache[key]
 
 
@@ -295,6 +300,26 @@ def create_app(db_url: str | None = None) -> FastAPI:
         except ValueError as err:
             raise HTTPException(422, str(err)) from err
         return {"status": "signed"}
+
+    @app.post("/datasets/{dataset_id}/groups/{gid}/review-decision", status_code=201)
+    def decide_review(
+        dataset_id: int,
+        gid: str,
+        body: schemas.ReviewDecisionRequest,
+        as_of: date = AsOf,
+        e: Engine = Depends(engine),
+    ) -> dict[str, str]:
+        """Record a reviewer decision on a 'needs review' case (Q2). Other groups are refused with 422."""
+        _, results = e.assessed(dataset_id, as_of)
+        r = results.get(gid)
+        problems = decision_problems(r, body.decided_level, body.reason, body.user, e.cfg)
+        if problems:
+            raise HTTPException(422, {"message": "Decision not recorded", "problems": problems})
+        computed = r["sc_level_computed"].value
+        record_review_decision(
+            e.db, dataset_id, gid, computed, review_fingerprint(r), body.decided_level, body.reason, body.user
+        )
+        return {"status": "decided"}
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

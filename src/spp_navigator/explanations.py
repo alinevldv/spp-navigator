@@ -115,6 +115,13 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "should confirm it.",
             "Open question Q2, SPP_REQUIREMENTS.md §11",
         ),
+        "review_decision": e(
+            "Reviewer decision",
+            "For a case EMA's text does not define, a named reviewer records the supply chain risk level and why. "
+            "The final class is then recomputed with EMA's matrix. The level the rules gave stays visible, and the "
+            "decision reopens automatically if the data behind it changes.",
+            "Open question Q2, SPP_REQUIREMENTS.md §11; company policy",
+        ),
         "export_blocked": e(
             "Export blocked",
             "The plan cannot be exported while a required field is empty and not justified. EMA's pilot found "

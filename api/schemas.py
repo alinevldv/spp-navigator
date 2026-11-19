@@ -34,7 +34,8 @@ class PortfolioRow(BaseModel):
     patient_impact: str
     supply_risk: str
     final_class: str
-    needs_review: bool
+    needs_review: bool  # a review is open (no valid reviewer decision yet)
+    review_status: str | None = None  # None, open, decided, reopened (Q2, step 12)
     eu_share_pct: float | None
     notifications: int | None
     completeness_issues: int
@@ -86,6 +87,10 @@ class GroupResult(BaseModel):
     sc_level: str | None = None
     needs_review: bool = False
     final_class: str | None = None
+    sc_level_computed: str | None = None  # what the rules gave, before any reviewer decision
+    final_class_computed: str | None = None
+    review_status: str | None = None
+    review_decision: dict[str, Any] | None = None
     on_crisis_list: bool = False
     completeness_issues: list[str] = Field(default_factory=list)
     data_gaps: list[dict[str, Any]] = Field(default_factory=list)
@@ -264,3 +269,9 @@ class Explanation(BaseModel):
     title: str
     text: str
     source: str
+
+
+class ReviewDecisionRequest(BaseModel):
+    decided_level: Literal["HIGH", "MEDIUM", "LOW"]
+    reason: str
+    user: str
