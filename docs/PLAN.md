@@ -263,7 +263,7 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 
 ---
 
-## ☐ Step 18: Recovery options per product
+## ☑ Step 18: Recovery options per product
 
 **Goal:** show the fastest ways back after a disruption.
 

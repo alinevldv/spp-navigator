@@ -1446,6 +1446,68 @@
         }
       }
     },
+    "/datasets/{dataset_id}/groups/{gid}/recovery": {
+      "get": {
+        "summary": "Recovery",
+        "description": "The fastest ways back after a disruption (step 18).",
+        "operationId": "recovery_datasets__dataset_id__groups__gid__recovery_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recovery"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -2534,6 +2596,39 @@
         ],
         "title": "MapStep"
       },
+      "PastMitigation": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "average_duration_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Duration Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "events",
+          "average_duration_days"
+        ],
+        "title": "PastMitigation"
+      },
       "PlanEdit": {
         "properties": {
           "table": {
@@ -2864,6 +2959,90 @@
           "products"
         ],
         "title": "ProductDetails"
+      },
+      "Recovery": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "past_mitigations": {
+            "items": {
+              "$ref": "#/components/schemas/PastMitigation"
+            },
+            "type": "array",
+            "title": "Past Mitigations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "options",
+          "past_mitigations"
+        ],
+        "title": "Recovery"
+      },
+      "RecoveryOption": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "activation_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Days"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "site_id",
+          "name",
+          "country",
+          "step_code",
+          "material",
+          "activation_days",
+          "source"
+        ],
+        "title": "RecoveryOption"
       },
       "ReviewDecisionRequest": {
         "properties": {

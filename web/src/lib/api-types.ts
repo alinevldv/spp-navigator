@@ -460,6 +460,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/groups/{gid}/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recovery
+         * @description The fastest ways back after a disruption (step 18).
+         */
+        get: operations["recovery_datasets__dataset_id__groups__gid__recovery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -816,6 +836,15 @@ export interface components {
             /** Sites */
             sites: components["schemas"]["MapSite"][];
         };
+        /** PastMitigation */
+        PastMitigation: {
+            /** Code */
+            code: string;
+            /** Events */
+            events: string[];
+            /** Average Duration Days */
+            average_duration_days: number | null;
+        };
         /** PlanEdit */
         PlanEdit: {
             /** Table */
@@ -936,6 +965,34 @@ export interface components {
             products: {
                 [key: string]: unknown;
             }[];
+        };
+        /** Recovery */
+        Recovery: {
+            /** Group Id */
+            group_id: string;
+            /** Options */
+            options: components["schemas"]["RecoveryOption"][];
+            /** Past Mitigations */
+            past_mitigations: components["schemas"]["PastMitigation"][];
+        };
+        /** RecoveryOption */
+        RecoveryOption: {
+            /** Kind */
+            kind: string;
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** Country */
+            country: string;
+            /** Step Code */
+            step_code: string;
+            /** Material */
+            material: string;
+            /** Activation Days */
+            activation_days: number | null;
+            /** Source */
+            source: string;
         };
         /** ReviewDecisionRequest */
         ReviewDecisionRequest: {
@@ -2061,6 +2118,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EarlyWarning"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recovery_datasets__dataset_id__groups__gid__recovery_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recovery"];
                 };
             };
             /** @description Validation Error */

@@ -371,6 +371,14 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "means current cover is below what the contract requires.",
             "Contract terms (sales_channels)",
         ),
+        "recovery_options": e(
+            "Recovery options",
+            "Ways to restore supply after a disruption, fastest known first: registered sites that are not active "
+            "yet and sites submitted for approval (with their activation time), sites the company itself names as "
+            "alternatives (in its risk strategy, mitigations or crisis-list block), and the measures that ended "
+            "past shortages. This is the information M-01 asks for on non-active sites and their activation time.",
+            f"M-01, {S1} §3.1 (footnote 11)",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

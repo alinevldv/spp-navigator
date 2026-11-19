@@ -388,3 +388,26 @@ class TenderContract(BaseModel):
 class EarlyWarning(BaseModel):
     stock: list[StockWarning]
     tenders: list[TenderContract]
+
+
+class RecoveryOption(BaseModel):
+    kind: str
+    site_id: str
+    name: str
+    country: str
+    step_code: str
+    material: str
+    activation_days: int | None
+    source: str
+
+
+class PastMitigation(BaseModel):
+    code: str
+    events: list[str]
+    average_duration_days: float | None
+
+
+class Recovery(BaseModel):
+    group_id: str
+    options: list[RecoveryOption]
+    past_mitigations: list[PastMitigation]

@@ -240,3 +240,8 @@ def test_early_warning_endpoint(client, dataset_id):
     w = client.get(f"/datasets/{dataset_id}/early-warning", params=AS_OF).json()
     assert w["stock"][0]["group_id"] == "G01" and w["stock"][0]["level"] == "red"
     assert w["tenders"][0]["meets_stock_obligation"] is False
+
+
+def test_recovery_endpoint(client, dataset_id):
+    r = client.get(f"/datasets/{dataset_id}/groups/G14/recovery").json()
+    assert r["options"][0]["activation_days"] == 270

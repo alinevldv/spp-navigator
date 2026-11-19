@@ -11,7 +11,7 @@ import { api, unwrap, type GroupResult, type WhyEntry } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
-const TABS = ["Patient impact", "Supply chain risk", "Final class", "Sensitivity", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
+const TABS = ["Patient impact", "Supply chain risk", "Final class", "Sensitivity", "Recovery", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
 type Tab = (typeof TABS)[number];
 type Inputs = Record<string, unknown>;
 
@@ -74,6 +74,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
         </>
       )}
       {tab === "Sensitivity" && <Sensitivity gid={r.product_group_id} />}
+      {tab === "Recovery" && <RecoveryTab gid={r.product_group_id} />}
       {tab === "Supply chain map" && <GroupMap gid={r.product_group_id} />}
       {tab === "Product details" && <Details gid={r.product_group_id} />}
       {tab === "Shortage history" && <History gid={r.product_group_id} />}
@@ -274,6 +275,47 @@ function StockLine({ gid }: { gid: string }) {
       ({s.level})<Info k="stock_warning" />; with seasonal demand about {s.seasonal_cover_months?.toFixed(1) ?? "—"} months
       <Info k="seasonal_outlook" />. <Link href="/early-warning">All early warnings</Link>
     </div>
+  );
+}
+
+// The fastest ways back after a disruption (step 18).
+function RecoveryTab({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const rec = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}/recovery", { params: { path: { dataset_id: datasetId, gid }, query: { as_of: asOf } } })),
+    [datasetId, asOf, gid],
+  );
+  if (!rec.data) return <Loading error={rec.error} loading={rec.loading} />;
+  return (
+    <>
+      <h3>Recovery options<Info k="recovery_options" /></h3>
+      {rec.data.options.length === 0 ? (
+        <div className="alert warn">No alternative site is registered, submitted or named for this product.</div>
+      ) : (
+        <DataTable
+          rows={rec.data.options.map((o) => ({
+            Option: o.kind,
+            Site: `${o.site_id} ${o.name}`,
+            Country: o.country,
+            Step: o.step_code || "not stated",
+            "Time to supply": o.activation_days === null || o.activation_days === undefined ? "unknown" : `${o.activation_days} days`,
+            Source: o.source,
+          }))}
+        />
+      )}
+      <h3>Measures used in past shortages</h3>
+      {rec.data.past_mitigations.length === 0 ? (
+        <p className="muted">No shortage recorded for this product.</p>
+      ) : (
+        <DataTable
+          rows={rec.data.past_mitigations.map((p) => ({
+            "Mitigation (ESMP code)": p.code,
+            Shortages: p.events.join(", "),
+            "Average shortage length": p.average_duration_days === null || p.average_duration_days === undefined ? "" : `${Math.round(p.average_duration_days)} days`,
+          }))}
+        />
+      )}
+    </>
   );
 }
 

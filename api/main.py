@@ -41,6 +41,7 @@ from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
+from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
 from spp_navigator.review import demo_new_version, review_triggers
 from spp_navigator.sensitivity import risk_matrix, sensitivity
@@ -425,6 +426,13 @@ def create_app(db_url: str | None = None) -> FastAPI:
             "stock": [asdict(w) for w in stock_warnings(ds, results, as_of, e.cfg)],
             "tenders": [asdict(t) for t in tender_contracts(ds, as_of)],
         }
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/recovery", response_model=schemas.Recovery)
+    def recovery(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """The fastest ways back after a disruption (step 18)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        return asdict(recovery_options(ds, gid))
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):
