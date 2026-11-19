@@ -184,6 +184,8 @@ def export_blockers(group_ids: list[str], ds: Dataset, results: dict[str, dict])
     are empty and not justified in data_gaps, a missing supply chain map, and groups that do not
     share a supply chain (R-G-4).
     """
+    from .completeness import section_1_missing  # completeness imports this module
+
     if not group_ids:
         return ["Choose at least one product group."]
     problems = []
@@ -197,11 +199,9 @@ def export_blockers(group_ids: list[str], ds: Dataset, results: dict[str, dict])
             continue
         problems += [f"{gid}: {issue}" for issue in r["completeness_issues"]]
         justified = _justified_fields(r)
-        for field_id, label, _ in SECTION_1_FIELDS:
-            if field_id in OPTIONAL_FIELDS or field_id in justified:
-                continue
-            if not _section_1_value(ds, gid, field_id).strip():
-                problems.append(f"{gid}: {field_id} {label.split(':')[0]} is empty and not justified (R-G-8)")
+        # Same check as the completeness meter (step 13), so the two always agree.
+        for field_id, label in section_1_missing(ds, gid, justified):
+            problems.append(f"{gid}: {field_id} {label} is empty and not justified (R-G-8)")
         if not supply_map(ds, gid)["steps"] and "SC-MAP" not in justified:
             problems.append(f"{gid}: SC-MAP supply chain map has no sites (R-G-8)")
     return problems + grouping_problems(group_ids, ds)
@@ -531,6 +531,11 @@ def _section_4(ds: Dataset, group_ids: list[str], groups: list[dict]) -> Section
 
 
 # ---- helpers ----------------------------------------------------------------------------------
+
+
+def section_1_value(ds: Dataset, gid: str, field_id: str) -> str:
+    """The text printed for one section 1 field of one group ('' when the data is missing)."""
+    return _section_1_value(ds, gid, field_id)
 
 
 def _section_1_value(ds: Dataset, gid: str, field_id: str) -> str:

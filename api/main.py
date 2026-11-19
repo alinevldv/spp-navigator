@@ -16,6 +16,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
 from spp_navigator.database import (
     change_history,
@@ -28,6 +29,7 @@ from spp_navigator.database import (
     load_from_db,
     record_review_decision,
     rows_for_editing,
+    save_data_gap,
     sign_off,
     stored_tables,
     update_value,
@@ -137,7 +139,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
         e: Engine = Depends(engine),
     ):
         ds, results = e.assessed(dataset_id, as_of)
-        rows = portfolio_rows(results, ds)
+        rows = portfolio_rows(results, ds, e.cfg)
         name = next(d["name"] for d in list_datasets(e.db) if d["id"] == dataset_id)
         return {
             "dataset_id": dataset_id,
@@ -320,6 +322,41 @@ def create_app(db_url: str | None = None) -> FastAPI:
             e.db, dataset_id, gid, computed, review_fingerprint(r), body.decided_level, body.reason, body.user
         )
         return {"status": "decided"}
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/plan-sections", response_model=schemas.PlanSections)
+    def plan(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Each plan section with its required fields, their status and where to edit them (step 13)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        r = group_or_404(results, gid)
+        if not r["in_scope"]:
+            raise HTTPException(422, f"{gid} is out of scope: no SPP needed")
+        sections = plan_sections(ds, r, e.cfg)
+        return {
+            "group_id": gid,
+            "percent": completeness_percent(sections),
+            "sections": [{**asdict(sec), "required": sec.required, "done": sec.done} for sec in sections],
+        }
+
+    @app.post("/datasets/{dataset_id}/groups/{gid}/data-gaps", status_code=201)
+    def add_data_gap(
+        dataset_id: int,
+        gid: str,
+        body: schemas.DataGapRequest,
+        as_of: date = AsOf,
+        e: Engine = Depends(engine),
+    ) -> dict[str, str]:
+        """Justify unavailable data (R-G-8): a justification and a qualitative risk assessment."""
+        _, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        problems = data_gap_problems(
+            body.field_id, body.justification, body.qualitative_risk, body.user, e.cfg
+        )
+        if problems:
+            raise HTTPException(422, {"message": "Data gap not saved", "problems": problems})
+        action = save_data_gap(
+            e.db, dataset_id, gid, body.field_id, body.justification, body.qualitative_risk, body.user
+        )
+        return {"status": action}
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

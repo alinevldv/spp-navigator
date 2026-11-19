@@ -63,6 +63,7 @@ export default function PortfolioPage() {
                   <th>Review<Info k="needs_review" /></th>
                   <th className="num">EU share %<Info k="eu_share" /></th>
                   <th className="num">Notifications<Info k="notifications" /></th>
+                  <th className="num">Complete<Info k="completeness_meter" /></th>
                   <th className="num">Completeness issues<Info k="completeness_issues" /></th>
                   <th className="num">Data gaps<Info k="data_gaps" /></th>
                 </tr>
@@ -81,6 +82,7 @@ export default function PortfolioPage() {
                       <td>{r.review_status === "decided" ? "✅ decided" : r.needs_review ? `⚠️ ${r.review_status ?? "open"}` : ""}</td>
                       <td className="num">{r.eu_share_pct?.toFixed(1) ?? ""}</td>
                       <td className="num">{r.notifications ?? ""}</td>
+                      <td className="num">{r.completeness_pct === null || r.completeness_pct === undefined ? "" : `${r.completeness_pct}%`}</td>
                       <td className="num">{r.completeness_issues || ""}</td>
                       <td className="num">{r.data_gaps || ""}</td>
                     </tr>

@@ -6,6 +6,7 @@ architecture rule 4). Every function here is pure: data in, plain lists and dict
 
 from datetime import date
 
+from .completeness import completeness_percent, plan_sections
 from .decisions import review_open
 from .levels import Level
 from .loaders import Dataset
@@ -32,8 +33,12 @@ CLASS_ORDER = (Level.HIGH, Level.MEDIUM, Level.LOW)
 # ---- portfolio --------------------------------------------------------------------------------
 
 
-def portfolio_rows(results: dict[str, dict], ds: Dataset) -> list[dict]:
-    """One row per product group for the portfolio table, out-of-scope groups included."""
+def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = None) -> list[dict]:
+    """One row per product group for the portfolio table, out-of-scope groups included.
+
+    With cfg, each in-scope row also gets completeness_pct: the share of required plan fields that
+    are filled or justified (step 13).
+    """
     rows = []
     for gid, r in results.items():
         products = [p for p in ds.tables.get("products", []) if p["product_group_id"] == gid]
@@ -58,6 +63,9 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset) -> list[dict]:
                 "eu_share_pct": round(r["eu_share_pct"], 1) if in_scope else None,
                 "notifications": r["notification_count"] if in_scope else None,
                 "completeness_issues": len(r.get("completeness_issues", [])),
+                "completeness_pct": (
+                    completeness_percent(plan_sections(ds, r, cfg)) if in_scope and cfg is not None else None
+                ),
                 "data_gaps": len(r.get("data_gaps", [])),
                 "scope_reason": r["scope_reason"],
             }

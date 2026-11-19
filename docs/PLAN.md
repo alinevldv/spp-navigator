@@ -195,7 +195,7 @@ Progress: CI workflow written and every job's commands pass locally; it runs on 
 
 ---
 
-## ☐ Step 13: Guided forms and completeness meter
+## ☑ Step 13: Guided forms and completeness meter
 
 **Goal:** owners fill in the plan section by section instead of editing raw tables.
 

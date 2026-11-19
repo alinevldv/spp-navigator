@@ -520,3 +520,60 @@ def latest_review_decisions(engine: Engine, dataset_id: int) -> list[dict]:
             for r in rows
         }
     return list(latest.values())
+
+
+# ---- data-gap justifications (R-G-8) ------------------------------------------------------------
+
+
+def save_data_gap(
+    engine: Engine,
+    dataset_id: int,
+    group_id: str,
+    field_id: str,
+    justification: str,
+    qualitative_risk: str,
+    user: str,
+    now: datetime | None = None,
+) -> str:
+    """Add a data gap, or update the one already recorded for this group and field. Returns 'added'
+    or 'updated'. Validate first with completeness.data_gap_problems."""
+    now = now or datetime.now()
+    key = f"{group_id} | {field_id}"
+    with Session(engine) as s, s.begin():
+        record = s.scalar(
+            select(Record).where(
+                Record.dataset_id == dataset_id, Record.table_name == "data_gaps", Record.row_key == key
+            )
+        )
+        new = {
+            "product_group_id": group_id,
+            "field_id": field_id,
+            "justification": justification.strip(),
+            "qualitative_risk": qualitative_risk.strip(),
+        }
+        if record is None:
+            position = s.scalar(
+                select(func.count()).where(Record.dataset_id == dataset_id, Record.table_name == "data_gaps")
+            )
+            s.add(
+                Record(
+                    dataset_id=dataset_id, table_name="data_gaps", row_key=key, position=position, data=new
+                )
+            )
+            action = "added"
+        else:
+            record.data = {**record.data, **new}
+            action = "updated"
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user.strip(),
+                action=f"data_gap_{action}",
+                table_name="data_gaps",
+                row_key=key,
+                new_value=justification.strip(),
+                detail=f"Qualitative risk: {qualitative_risk.strip()}",
+            )
+        )
+    return action

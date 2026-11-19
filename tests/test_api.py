@@ -183,3 +183,27 @@ def test_Q2_review_decision_endpoint():
         r for r in c.get(f"/datasets/{ds_id}/portfolio", params=AS_OF).json()["rows"] if r["group"] == "G11"
     )
     assert row["review_status"] == "decided" and row["needs_review"] is False
+
+
+def test_plan_sections_and_data_gap_endpoints():
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    plan = c.get(f"/datasets/{ds_id}/groups/G15/plan-sections", params=AS_OF).json()
+    assert plan["percent"] < 100 and "Crisis-list block" in [s["section"] for s in plan["sections"]]
+    gap = {
+        "field_id": "CL-05",
+        "justification": "Figures not yet released by the CMO",
+        "qualitative_risk": "Low: 3 months of stock",
+        "user": "API test",
+    }
+    assert (
+        c.post(f"/datasets/{ds_id}/groups/G15/data-gaps", json={**gap, "qualitative_risk": ""}).status_code
+        == 422
+    )
+    assert c.post(f"/datasets/{ds_id}/groups/G15/data-gaps", json=gap).status_code == 201
+    assert c.get(f"/datasets/{ds_id}/groups/G15/plan-sections", params=AS_OF).json()["percent"] == 100
+    row = next(
+        r for r in c.get(f"/datasets/{ds_id}/portfolio", params=AS_OF).json()["rows"] if r["group"] == "G15"
+    )
+    assert row["completeness_pct"] == 100 and row["completeness_issues"] == 0
+    assert c.get(f"/datasets/{ds_id}/groups/G17/plan-sections").status_code == 422

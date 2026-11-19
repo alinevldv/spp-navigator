@@ -63,7 +63,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
           <ul>{issues.map((i) => <li key={i}>{i}</li>)}</ul>
         </div>
       )}
-      <div className="small muted">In scope: {r.scope_reason} (R-G-1)<Info k="in_scope" /> · <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
+      <div className="small muted">In scope: {r.scope_reason} (R-G-1)<Info k="in_scope" /> · <Link href={`/plan?group=${r.product_group_id}`}>Fill in the plan</Link> · <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
       <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
       {tab === "Patient impact" && <PatientImpact r={r} />}
       {tab === "Supply chain risk" && <SupplyRisk r={r} />}

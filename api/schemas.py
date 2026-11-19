@@ -39,6 +39,7 @@ class PortfolioRow(BaseModel):
     eu_share_pct: float | None
     notifications: int | None
     completeness_issues: int
+    completeness_pct: int | None = None  # share of required plan fields filled or justified (step 13)
     data_gaps: int
     scope_reason: str
 
@@ -274,4 +275,41 @@ class Explanation(BaseModel):
 class ReviewDecisionRequest(BaseModel):
     decided_level: Literal["HIGH", "MEDIUM", "LOW"]
     reason: str
+    user: str
+
+
+class PlanEdit(BaseModel):
+    table: str
+    row_key: str
+    column: str
+    label: str
+    value: str
+
+
+class PlanField(BaseModel):
+    field_id: str
+    label: str
+    status: Literal["filled", "justified", "missing", "not required"]
+    edits: list[PlanEdit]
+    note: str
+
+
+class PlanSection(BaseModel):
+    section: str
+    owner_role: str
+    required: int
+    done: int
+    fields: list[PlanField]
+
+
+class PlanSections(BaseModel):
+    group_id: str
+    percent: int
+    sections: list[PlanSection]
+
+
+class DataGapRequest(BaseModel):
+    field_id: str
+    justification: str
+    qualitative_risk: str
     user: str

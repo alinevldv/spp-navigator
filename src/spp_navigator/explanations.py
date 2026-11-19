@@ -134,6 +134,20 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "procedure, or a crisis-list field left empty.",
             f"R-MM-1, R-G-8, {S1} §1.3, §3.1",
         ),
+        "completeness_meter": e(
+            "Plan completeness",
+            "The share of the plan's required fields that are filled in or justified, section by section. A "
+            "required field that is empty and not justified blocks the export. What counts as required depends "
+            "on the final class: for LOW, a yes/no per management measure is enough.",
+            f"R-G-8, R-MM-1, {S1} §1.3, §3.1",
+        ),
+        "field_status": e(
+            "Field status",
+            "Filled: the information is there. Justified: the company cannot provide it and says why, with a "
+            "qualitative risk assessment. Missing: empty and not justified, so it blocks the export. Not "
+            "required: optional for this plan (for example key inputs).",
+            f"R-G-8, {S1} §1.3",
+        ),
         "data_gaps": e(
             "Data gaps",
             "Information the company cannot provide (for example a supplier that will not disclose its "

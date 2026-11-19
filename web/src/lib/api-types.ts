@@ -340,6 +340,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/groups/{gid}/plan-sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan
+         * @description Each plan section with its required fields, their status and where to edit them (step 13).
+         */
+        get: operations["plan_datasets__dataset_id__groups__gid__plan_sections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/groups/{gid}/data-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Data Gap
+         * @description Justify unavailable data (R-G-8): a justification and a qualitative risk assessment.
+         */
+        post: operations["add_data_gap_datasets__dataset_id__groups__gid__data_gaps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -426,6 +466,17 @@ export interface components {
             new: string;
             /** Detail */
             detail: string;
+        };
+        /** DataGapRequest */
+        DataGapRequest: {
+            /** Field Id */
+            field_id: string;
+            /** Justification */
+            justification: string;
+            /** Qualitative Risk */
+            qualitative_risk: string;
+            /** User */
+            user: string;
         };
         /** DataQuality */
         DataQuality: {
@@ -673,6 +724,57 @@ export interface components {
             /** Sites */
             sites: components["schemas"]["MapSite"][];
         };
+        /** PlanEdit */
+        PlanEdit: {
+            /** Table */
+            table: string;
+            /** Row Key */
+            row_key: string;
+            /** Column */
+            column: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /** PlanField */
+        PlanField: {
+            /** Field Id */
+            field_id: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "filled" | "justified" | "missing" | "not required";
+            /** Edits */
+            edits: components["schemas"]["PlanEdit"][];
+            /** Note */
+            note: string;
+        };
+        /** PlanSection */
+        PlanSection: {
+            /** Section */
+            section: string;
+            /** Owner Role */
+            owner_role: string;
+            /** Required */
+            required: number;
+            /** Done */
+            done: number;
+            /** Fields */
+            fields: components["schemas"]["PlanField"][];
+        };
+        /** PlanSections */
+        PlanSections: {
+            /** Group Id */
+            group_id: string;
+            /** Percent */
+            percent: number;
+            /** Sections */
+            sections: components["schemas"]["PlanSection"][];
+        };
         /** Portfolio */
         Portfolio: {
             /** Dataset Id */
@@ -720,6 +822,8 @@ export interface components {
             notifications: number | null;
             /** Completeness Issues */
             completeness_issues: number;
+            /** Completeness Pct */
+            completeness_pct?: number | null;
             /** Data Gaps */
             data_gaps: number;
             /** Scope Reason */
@@ -1500,6 +1604,82 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReviewDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_datasets__dataset_id__groups__gid__plan_sections_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanSections"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_data_gap_datasets__dataset_id__groups__gid__data_gaps_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataGapRequest"];
             };
         };
         responses: {

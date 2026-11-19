@@ -51,3 +51,7 @@ review_triggers:                    # R-G-7: when an SPP needs updating (company
 
 review_decisions:                   # Q2 decision log (company policy): how much a reviewer must write
   min_reason_chars: 20
+
+data_gap_form:                      # R-G-8 justification form (company policy): minimum text lengths
+  min_justification_chars: 20
+  min_risk_chars: 10

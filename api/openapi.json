@@ -1069,6 +1069,144 @@
         }
       }
     },
+    "/datasets/{dataset_id}/groups/{gid}/plan-sections": {
+      "get": {
+        "summary": "Plan",
+        "description": "Each plan section with its required fields, their status and where to edit them (step 13).",
+        "operationId": "plan_datasets__dataset_id__groups__gid__plan_sections_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSections"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}/data-gaps": {
+      "post": {
+        "summary": "Add Data Gap",
+        "description": "Justify unavailable data (R-G-8): a justification and a qualitative risk assessment.",
+        "operationId": "add_data_gap_datasets__dataset_id__groups__gid__data_gaps_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataGapRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Add Data Gap Datasets  Dataset Id  Groups  Gid  Data Gaps Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -1311,6 +1449,34 @@
           "detail"
         ],
         "title": "Change"
+      },
+      "DataGapRequest": {
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "title": "Field Id"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "qualitative_risk": {
+            "type": "string",
+            "title": "Qualitative Risk"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "justification",
+          "qualitative_risk",
+          "user"
+        ],
+        "title": "DataGapRequest"
       },
       "DataQuality": {
         "properties": {
@@ -2100,6 +2266,143 @@
         ],
         "title": "MapStep"
       },
+      "PlanEdit": {
+        "properties": {
+          "table": {
+            "type": "string",
+            "title": "Table"
+          },
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "table",
+          "row_key",
+          "column",
+          "label",
+          "value"
+        ],
+        "title": "PlanEdit"
+      },
+      "PlanField": {
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "title": "Field Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "filled",
+              "justified",
+              "missing",
+              "not required"
+            ],
+            "title": "Status"
+          },
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/PlanEdit"
+            },
+            "type": "array",
+            "title": "Edits"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "label",
+          "status",
+          "edits",
+          "note"
+        ],
+        "title": "PlanField"
+      },
+      "PlanSection": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "owner_role": {
+            "type": "string",
+            "title": "Owner Role"
+          },
+          "required": {
+            "type": "integer",
+            "title": "Required"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/PlanField"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section",
+          "owner_role",
+          "required",
+          "done",
+          "fields"
+        ],
+        "title": "PlanSection"
+      },
+      "PlanSections": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "percent": {
+            "type": "integer",
+            "title": "Percent"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "percent",
+          "sections"
+        ],
+        "title": "PlanSections"
+      },
       "Portfolio": {
         "properties": {
           "dataset_id": {
@@ -2225,6 +2528,17 @@
           "completeness_issues": {
             "type": "integer",
             "title": "Completeness Issues"
+          },
+          "completeness_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness Pct"
           },
           "data_gaps": {
             "type": "integer",
