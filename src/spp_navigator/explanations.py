@@ -351,6 +351,26 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "clauses are listed first.",
             "SPP Navigator scenario model",
         ),
+        "stock_warning": e(
+            "Stock warning",
+            f"Red: less than {cfg.get('early_warning', {}).get('red_below_months', 1)} month of stock cover. Amber: "
+            "below the product's own safety-stock target. Early detection of supply problems is what measure M-02 "
+            "asks for.",
+            f"Company policy; supports M-02, {S1} §3.1",
+        ),
+        "seasonal_outlook": e(
+            "Seasonal outlook",
+            "How long stock lasts if demand follows the usual pattern of the coming months (for example winter "
+            "peaks for antibiotics). Each month's factor is that calendar month's sales relative to the average "
+            "month in the market data. It is an average, not a forecast model.",
+            "Company analysis; relates to M-04 (demand forecast)",
+        ),
+        "stock_obligation": e(
+            "Stock obligation",
+            "Some tender contracts require the company to hold a minimum number of months of stock. 'Short' "
+            "means current cover is below what the contract requires.",
+            "Contract terms (sales_channels)",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

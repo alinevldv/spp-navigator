@@ -258,6 +258,25 @@ function Sensitivity({ gid }: { gid: string }) {
   );
 }
 
+// Early detection (M-02): this product's stock status from the early-warning page (step 17).
+function StockLine({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const w = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/early-warning", { params: { path: { dataset_id: datasetId }, query: { as_of: asOf } } })),
+    [datasetId, asOf],
+  );
+  const s = w.data?.stock.find((x) => x.group_id === gid);
+  if (!s) return null;
+  const cls = s.level === "red" ? "error" : s.level === "amber" ? "warn" : "ok";
+  return (
+    <div className={`alert ${cls}`}>
+      Stock: {s.cover_months.toFixed(1)} months of cover against a {s.target_months.toFixed(1)}-month target
+      ({s.level})<Info k="stock_warning" />; with seasonal demand about {s.seasonal_cover_months?.toFixed(1) ?? "—"} months
+      <Info k="seasonal_outlook" />. <Link href="/early-warning">All early warnings</Link>
+    </div>
+  );
+}
+
 function GroupMap({ gid }: { gid: string }) {
   const { datasetId, asOf } = useSettings();
   const m = useApi(
@@ -328,6 +347,7 @@ function Measures({ r }: { r: GroupResult }) {
   const crisis = inputs.crisis_list as Inputs | null;
   return (
     <>
+      <StockLine gid={r.product_group_id} />
       <h3>Shortage management measures<Info k="measures" /></h3>
       <DataTable
         rows={measures.map((m) => ({

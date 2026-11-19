@@ -1393,6 +1393,59 @@
         }
       }
     },
+    "/datasets/{dataset_id}/early-warning": {
+      "get": {
+        "summary": "Early Warning",
+        "description": "Stock cover against targets with a seasonal outlook, and tender contracts (step 17, M-02).",
+        "operationId": "early_warning_datasets__dataset_id__early_warning_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarlyWarning"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -1739,6 +1792,30 @@
           "imported_by"
         ],
         "title": "Dataset"
+      },
+      "EarlyWarning": {
+        "properties": {
+          "stock": {
+            "items": {
+              "$ref": "#/components/schemas/StockWarning"
+            },
+            "type": "array",
+            "title": "Stock"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/TenderContract"
+            },
+            "type": "array",
+            "title": "Tenders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stock",
+          "tenders"
+        ],
+        "title": "EarlyWarning"
       },
       "EditRequest": {
         "properties": {
@@ -3067,6 +3144,79 @@
         ],
         "title": "SiteDependency"
       },
+      "StockWarning": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "on_hand_units": {
+            "type": "integer",
+            "title": "On Hand Units"
+          },
+          "monthly_demand_units": {
+            "type": "integer",
+            "title": "Monthly Demand Units"
+          },
+          "cover_months": {
+            "type": "number",
+            "title": "Cover Months"
+          },
+          "target_months": {
+            "type": "number",
+            "title": "Target Months"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "red",
+              "amber",
+              "ok"
+            ],
+            "title": "Level"
+          },
+          "seasonal_cover_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasonal Cover Months"
+          },
+          "seasonal_factors": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Seasonal Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "inn",
+          "final_class",
+          "on_hand_units",
+          "monthly_demand_units",
+          "cover_months",
+          "target_months",
+          "level",
+          "seasonal_cover_months",
+          "seasonal_factors"
+        ],
+        "title": "StockWarning"
+      },
       "Summary": {
         "properties": {
           "groups": {
@@ -3139,6 +3289,91 @@
           "unplaced_vulnerabilities"
         ],
         "title": "SupplyMap"
+      },
+      "TenderContract": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "customer_id": {
+            "type": "string",
+            "title": "Customer Id"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name"
+          },
+          "share_of_country_volume_pct": {
+            "type": "number",
+            "title": "Share Of Country Volume Pct"
+          },
+          "contract_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract End"
+          },
+          "penalty_clause": {
+            "type": "boolean",
+            "title": "Penalty Clause"
+          },
+          "stock_obligation_months": {
+            "type": "number",
+            "title": "Stock Obligation Months"
+          },
+          "cover_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Months"
+          },
+          "meets_stock_obligation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meets Stock Obligation"
+          },
+          "renews_within_12_months": {
+            "type": "boolean",
+            "title": "Renews Within 12 Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "country",
+          "customer_id",
+          "customer_name",
+          "share_of_country_volume_pct",
+          "contract_end",
+          "penalty_clause",
+          "stock_obligation_months",
+          "cover_months",
+          "meets_stock_obligation",
+          "renews_within_12_months"
+        ],
+        "title": "TenderContract"
       },
       "Trigger": {
         "properties": {

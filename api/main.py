@@ -36,6 +36,7 @@ from spp_navigator.database import (
 )
 from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
 from spp_navigator.dependencies import site_dependencies
+from spp_navigator.early_warning import stock_warnings, tender_contracts
 from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
@@ -415,6 +416,15 @@ def create_app(db_url: str | None = None) -> FastAPI:
             }
             for sd in site_dependencies(ds, results, e.cfg)
         ]
+
+    @app.get("/datasets/{dataset_id}/early-warning", response_model=schemas.EarlyWarning)
+    def early_warning(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Stock cover against targets with a seasonal outlook, and tender contracts (step 17, M-02)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        return {
+            "stock": [asdict(w) for w in stock_warnings(ds, results, as_of, e.cfg)],
+            "tenders": [asdict(t) for t in tender_contracts(ds, as_of)],
+        }
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

@@ -234,3 +234,9 @@ def test_what_if_country_and_demand(client, dataset_id):
     assert surge["demand_increase_pct"] == 40 and surge["affected"]
     assert client.post(url, json={"months": 3}).status_code == 422
     assert client.post(url, json={"country": "XX", "months": 3}).status_code == 404
+
+
+def test_early_warning_endpoint(client, dataset_id):
+    w = client.get(f"/datasets/{dataset_id}/early-warning", params=AS_OF).json()
+    assert w["stock"][0]["group_id"] == "G01" and w["stock"][0]["level"] == "red"
+    assert w["tenders"][0]["meets_stock_obligation"] is False

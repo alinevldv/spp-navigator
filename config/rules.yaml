@@ -58,3 +58,7 @@ data_gap_form:                      # R-G-8 justification form (company policy):
 
 sensitivity:                        # "near the threshold" (company policy, step 14)
   market_share_points: 3            # a share within this many points of an R-PI-2 boundary is "near"
+
+early_warning:                      # stock early warning (company policy, step 17; supports M-02)
+  red_below_months: 1               # red: less stock cover than this
+  outlook_months: 6                 # seasonal outlook horizon

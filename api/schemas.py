@@ -356,3 +356,35 @@ class SiteDependencies(BaseModel):
     single_point_groups: list[str]
     high_single_point_groups: list[str]
     dependencies: list[SiteDependency]
+
+
+class StockWarning(BaseModel):
+    group_id: str
+    inn: str
+    final_class: str
+    on_hand_units: int
+    monthly_demand_units: int
+    cover_months: float
+    target_months: float
+    level: Literal["red", "amber", "ok"]
+    seasonal_cover_months: float | None
+    seasonal_factors: dict[str, float]
+
+
+class TenderContract(BaseModel):
+    group_id: str
+    country: str
+    customer_id: str
+    customer_name: str
+    share_of_country_volume_pct: float
+    contract_end: date | None
+    penalty_clause: bool
+    stock_obligation_months: float
+    cover_months: float | None
+    meets_stock_obligation: bool | None
+    renews_within_12_months: bool
+
+
+class EarlyWarning(BaseModel):
+    stock: list[StockWarning]
+    tenders: list[TenderContract]

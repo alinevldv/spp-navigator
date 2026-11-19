@@ -249,7 +249,7 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 
 ---
 
-## ☐ Step 17: Stock and tender early warning
+## ☑ Step 17: Stock and tender early warning
 
 **Goal:** daily signals from data already loaded.
 

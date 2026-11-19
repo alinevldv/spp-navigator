@@ -440,6 +440,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/early-warning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Early Warning
+         * @description Stock cover against targets with a seasonal outlook, and tender contracts (step 17, M-02).
+         */
+        get: operations["early_warning_datasets__dataset_id__early_warning_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -571,6 +591,13 @@ export interface components {
             imported_at: string;
             /** Imported By */
             imported_by: string;
+        };
+        /** EarlyWarning */
+        EarlyWarning: {
+            /** Stock */
+            stock: components["schemas"]["StockWarning"][];
+            /** Tenders */
+            tenders: components["schemas"]["TenderContract"][];
         };
         /** EditRequest */
         EditRequest: {
@@ -1008,6 +1035,34 @@ export interface components {
             /** Single Point */
             single_point: boolean;
         };
+        /** StockWarning */
+        StockWarning: {
+            /** Group Id */
+            group_id: string;
+            /** Inn */
+            inn: string;
+            /** Final Class */
+            final_class: string;
+            /** On Hand Units */
+            on_hand_units: number;
+            /** Monthly Demand Units */
+            monthly_demand_units: number;
+            /** Cover Months */
+            cover_months: number;
+            /** Target Months */
+            target_months: number;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "red" | "amber" | "ok";
+            /** Seasonal Cover Months */
+            seasonal_cover_months: number | null;
+            /** Seasonal Factors */
+            seasonal_factors: {
+                [key: string]: number;
+            };
+        };
         /** Summary */
         Summary: {
             /** Groups */
@@ -1035,6 +1090,31 @@ export interface components {
             unplaced_vulnerabilities: {
                 [key: string]: unknown;
             }[];
+        };
+        /** TenderContract */
+        TenderContract: {
+            /** Group Id */
+            group_id: string;
+            /** Country */
+            country: string;
+            /** Customer Id */
+            customer_id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Share Of Country Volume Pct */
+            share_of_country_volume_pct: number;
+            /** Contract End */
+            contract_end: string | null;
+            /** Penalty Clause */
+            penalty_clause: boolean;
+            /** Stock Obligation Months */
+            stock_obligation_months: number;
+            /** Cover Months */
+            cover_months: number | null;
+            /** Meets Stock Obligation */
+            meets_stock_obligation: boolean | null;
+            /** Renews Within 12 Months */
+            renews_within_12_months: boolean;
         };
         /** Trigger */
         Trigger: {
@@ -1947,6 +2027,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteDependencies"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    early_warning_datasets__dataset_id__early_warning_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyWarning"];
                 };
             };
             /** @description Validation Error */
