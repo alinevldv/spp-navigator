@@ -71,6 +71,234 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "New Dataset",
+        "description": "Create an empty dataset, to be built in the app (step 28).",
+        "operationId": "new_dataset_datasets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDatasetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/table-specs": {
+      "get": {
+        "summary": "Specs",
+        "description": "Every table in fill-in order, with what each column means and accepts (step 28).",
+        "operationId": "specs_table_specs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TableSpec"
+                  },
+                  "type": "array",
+                  "title": "Response Specs Table Specs Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/table-counts": {
+      "get": {
+        "summary": "Table Counts",
+        "description": "Number of rows in each table of the dataset (tables with no rows are left out).",
+        "operationId": "table_counts_datasets__dataset_id__table_counts_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Table Counts Datasets  Dataset Id  Table Counts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/tables/{table}/rows": {
+      "post": {
+        "summary": "Add Table Row",
+        "description": "Add one row (validated, logged, sign-offs of the sections using it cleared).",
+        "operationId": "add_table_row_datasets__dataset_id__tables__table__rows_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Table"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddRowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Table Row",
+        "description": "Delete one row; refused while other rows still point to it.",
+        "operationId": "delete_table_row_datasets__dataset_id__tables__table__rows_delete",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Table"
+            }
+          },
+          {
+            "name": "row_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Row Key"
+            }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteRowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/datasets/{dataset_id}/portfolio": {
@@ -2940,6 +3168,49 @@
   },
   "components": {
     "schemas": {
+      "AddRowRequest": {
+        "properties": {
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "values",
+          "user"
+        ],
+        "title": "AddRowRequest"
+      },
+      "AddRowResponse": {
+        "properties": {
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_key",
+          "cleared_signoffs"
+        ],
+        "title": "AddRowResponse"
+      },
       "AffectedGroup": {
         "properties": {
           "group_id": {
@@ -3867,6 +4138,54 @@
         ],
         "title": "ChecklistItem"
       },
+      "ColumnSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "key": {
+            "type": "boolean",
+            "title": "Key"
+          },
+          "help": {
+            "type": "string",
+            "title": "Help"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Choices"
+          },
+          "refers_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refers To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "key",
+          "help",
+          "choices",
+          "refers_to"
+        ],
+        "title": "ColumnSpec"
+      },
       "ConstructorStart": {
         "properties": {
           "chain": {
@@ -4188,6 +4507,23 @@
           "imported_by"
         ],
         "title": "Dataset"
+      },
+      "DeleteRowResponse": {
+        "properties": {
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cleared_signoffs"
+        ],
+        "title": "DeleteRowResponse"
       },
       "EarlyWarning": {
         "properties": {
@@ -4979,6 +5315,24 @@
           "sites"
         ],
         "title": "MapStep"
+      },
+      "NewDatasetRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "user"
+        ],
+        "title": "NewDatasetRequest"
       },
       "NewRequest": {
         "properties": {
@@ -6329,6 +6683,42 @@
           "unplaced_vulnerabilities"
         ],
         "title": "SupplyMap"
+      },
+      "TableSpec": {
+        "properties": {
+          "table": {
+            "type": "string",
+            "title": "Table"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnSpec"
+            },
+            "type": "array",
+            "title": "Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "table",
+          "title",
+          "stage",
+          "purpose",
+          "columns"
+        ],
+        "title": "TableSpec"
       },
       "TenderContract": {
         "properties": {

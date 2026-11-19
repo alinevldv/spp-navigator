@@ -51,8 +51,76 @@ export interface paths {
         /** Datasets */
         get: operations["datasets_datasets_get"];
         put?: never;
+        /**
+         * New Dataset
+         * @description Create an empty dataset, to be built in the app (step 28).
+         */
+        post: operations["new_dataset_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Specs
+         * @description Every table in fill-in order, with what each column means and accepts (step 28).
+         */
+        get: operations["specs_table_specs_get"];
+        put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/table-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Table Counts
+         * @description Number of rows in each table of the dataset (tables with no rows are left out).
+         */
+        get: operations["table_counts_datasets__dataset_id__table_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/tables/{table}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Table Row
+         * @description Add one row (validated, logged, sign-offs of the sections using it cleared).
+         */
+        post: operations["add_table_row_datasets__dataset_id__tables__table__rows_post"];
+        /**
+         * Delete Table Row
+         * @description Delete one row; refused while other rows still point to it.
+         */
+        delete: operations["delete_table_row_datasets__dataset_id__tables__table__rows_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -921,6 +989,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddRowRequest */
+        AddRowRequest: {
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
+            /** User */
+            user: string;
+        };
+        /** AddRowResponse */
+        AddRowResponse: {
+            /** Row Key */
+            row_key: string;
+            /** Cleared Signoffs */
+            cleared_signoffs: {
+                [key: string]: unknown;
+            }[];
+        };
         /** AffectedGroup */
         AffectedGroup: {
             /** Group Id */
@@ -1275,6 +1361,21 @@ export interface components {
             /** Blocking */
             blocking: boolean;
         };
+        /** ColumnSpec */
+        ColumnSpec: {
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Key */
+            key: boolean;
+            /** Help */
+            help: string;
+            /** Choices */
+            choices: string[];
+            /** Refers To */
+            refers_to: string | null;
+        };
         /** ConstructorStart */
         ConstructorStart: {
             chain: components["schemas"]["Chain"];
@@ -1381,6 +1482,13 @@ export interface components {
             imported_at: string;
             /** Imported By */
             imported_by: string;
+        };
+        /** DeleteRowResponse */
+        DeleteRowResponse: {
+            /** Cleared Signoffs */
+            cleared_signoffs: {
+                [key: string]: unknown;
+            }[];
         };
         /** EarlyWarning */
         EarlyWarning: {
@@ -1624,6 +1732,13 @@ export interface components {
             step_name: string;
             /** Sites */
             sites: components["schemas"]["MapSite"][];
+        };
+        /** NewDatasetRequest */
+        NewDatasetRequest: {
+            /** Name */
+            name: string;
+            /** User */
+            user: string;
         };
         /** NewRequest */
         NewRequest: {
@@ -2112,6 +2227,19 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** TableSpec */
+        TableSpec: {
+            /** Table */
+            table: string;
+            /** Title */
+            title: string;
+            /** Stage */
+            stage: string;
+            /** Purpose */
+            purpose: string;
+            /** Columns */
+            columns: components["schemas"]["ColumnSpec"][];
+        };
         /** TenderContract */
         TenderContract: {
             /** Group Id */
@@ -2342,6 +2470,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dataset"][];
+                };
+            };
+        };
+    };
+    new_dataset_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDatasetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dataset"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    specs_table_specs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSpec"][];
+                };
+            };
+        };
+    };
+    table_counts_datasets__dataset_id__table_counts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_table_row_datasets__dataset_id__tables__table__rows_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddRowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddRowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_table_row_datasets__dataset_id__tables__table__rows_delete: {
+        parameters: {
+            query: {
+                row_key: string;
+                user: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteRowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

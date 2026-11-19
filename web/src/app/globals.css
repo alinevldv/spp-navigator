@@ -168,3 +168,11 @@ th .info-i { border-color: #fff; color: #fff; }
 table.compact td, table.compact th { padding: 4px 6px; }
 table.compact th { white-space: normal; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* company data (step 28) */
+.listbtn { display: flex; justify-content: space-between; width: 100%; text-align: left; background: none; color: var(--text); border: 0; border-radius: 6px; padding: 4px 8px; font-weight: 400; }
+.listbtn:hover { background: var(--line); }
+.listbtn.on { background: var(--brand-bg); color: #fff; }
+.addrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 10px; max-height: 42vh; overflow: auto; border-top: 1px solid var(--line); padding-top: 8px; flex-shrink: 0; }
+.addrow label { display: block; font-weight: 500; }
+.addrow input, .addrow select { width: 100%; }

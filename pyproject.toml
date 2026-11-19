@@ -36,6 +36,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/spp_navigator/explanations.py" = ["E501"]  # prose: easier to edit as whole sentences
+"src/spp_navigator/company_data.py" = ["E501"]  # column help texts: prose
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI declares request inputs as Depends(...) / Query(...) defaults; that is its intended style.

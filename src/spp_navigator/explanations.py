@@ -441,6 +441,16 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "company_data": e(
+            "Company data",
+            "Build a company's data in the app. Create an empty dataset, then fill the tables in the order shown: the "
+            "company and its sites, then product groups and products, then supply chains (the constructor is easier), "
+            "market data, shortage history and the plan's management measures. Each row is checked when you add it "
+            "and logged in the change history; adding or deleting a row clears the sign-offs of the sections that use "
+            "it. A row that other rows still point to (a site used in a supply chain) cannot be deleted. Scores update "
+            "as soon as a group has products with a legal status.",
+            "Company tool (PLAN.md step 28)",
+        ),
         "constructor": e(
             "Supply chain constructor",
             "Model a product's supply chain in a draft: add or remove sites, switch them on or off, change volume "

@@ -16,6 +16,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from spp_navigator.company_data import table_specs
 from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
 from spp_navigator.constructor import (
@@ -30,15 +31,19 @@ from spp_navigator.constructor import (
 )
 from spp_navigator.country_view import country_view
 from spp_navigator.database import (
+    KEY_COLUMNS,
     activate_union_list,
     active_union_list_id,
+    add_row,
     apply_chain,
     change_history,
     connect,
+    create_empty_dataset,
     create_request,
     dataset_id_by_name,
     dataset_version,
     delete_chain_draft,
+    delete_row,
     import_csv_folder,
     latest_review_decisions,
     list_chain_drafts,
@@ -157,6 +162,10 @@ def create_app(db_url: str | None = None) -> FastAPI:
     def engine(request: Request) -> Engine:
         return request.app.state.engine
 
+    def dataset_exists(e: Engine, dataset_id: int) -> None:
+        if dataset_id not in {d["id"] for d in list_datasets(e.db)}:
+            raise HTTPException(404, f"Dataset {dataset_id} not found")
+
     def group_or_404(results: dict, gid: str) -> dict:
         if gid not in results:
             raise HTTPException(404, f"Product group {gid} not found")
@@ -176,6 +185,50 @@ def create_app(db_url: str | None = None) -> FastAPI:
     @app.get("/datasets", response_model=list[schemas.Dataset])
     def datasets(e: Engine = Depends(engine)):
         return list_datasets(e.db)
+
+    @app.post("/datasets", response_model=schemas.Dataset, status_code=201)
+    def new_dataset(body: schemas.NewDatasetRequest, e: Engine = Depends(engine)):
+        """Create an empty dataset, to be built in the app (step 28)."""
+        try:
+            new_id = create_empty_dataset(e.db, body.name, body.user)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        return next(d for d in list_datasets(e.db) if d["id"] == new_id)
+
+    @app.get("/table-specs", response_model=list[schemas.TableSpec])
+    def specs():
+        """Every table in fill-in order, with what each column means and accepts (step 28)."""
+        return table_specs(KEY_COLUMNS)
+
+    @app.get("/datasets/{dataset_id}/table-counts", response_model=dict[str, int])
+    def table_counts(dataset_id: int, e: Engine = Depends(engine)):
+        """Number of rows in each table of the dataset (tables with no rows are left out)."""
+        dataset_exists(e, dataset_id)
+        return {t: len(rows_for_editing(e.db, dataset_id, t)) for t in stored_tables(e.db, dataset_id)}
+
+    @app.post(
+        "/datasets/{dataset_id}/tables/{table}/rows", response_model=schemas.AddRowResponse, status_code=201
+    )
+    def add_table_row(dataset_id: int, table: str, body: schemas.AddRowRequest, e: Engine = Depends(engine)):
+        """Add one row (validated, logged, sign-offs of the sections using it cleared)."""
+        try:
+            key, cleared = add_row(e.db, dataset_id, table, body.values, body.user, e.cfg)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        return {"row_key": key, "cleared_signoffs": cleared}
+
+    @app.delete("/datasets/{dataset_id}/tables/{table}/rows", response_model=schemas.DeleteRowResponse)
+    def delete_table_row(dataset_id: int, table: str, row_key: str, user: str, e: Engine = Depends(engine)):
+        """Delete one row; refused while other rows still point to it."""
+        try:
+            cleared = delete_row(e.db, dataset_id, table, row_key, user, e.cfg)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        return {"cleared_signoffs": cleared}
 
     @app.get("/datasets/{dataset_id}/portfolio", response_model=schemas.Portfolio)
     def portfolio(

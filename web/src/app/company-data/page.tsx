@@ -1,0 +1,253 @@
+"use client";
+// Build a company's data in the app (PLAN.md step 28): start an empty dataset, then fill its tables
+// in order with forms. Every row is validated and logged by the API; nothing is calculated here.
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Info } from "@/components/Info";
+import { Loading } from "@/components/ui";
+import { api, unwrap, type Schemas } from "@/lib/api";
+import { useSettings } from "@/lib/settings";
+import { useApi } from "@/lib/useApi";
+
+type TableSpec = Schemas["TableSpec"];
+type ColumnSpec = Schemas["ColumnSpec"];
+type Row = Record<string, unknown>;
+
+/** The API's error text, whatever shape it came in. */
+function problem(error: unknown): string {
+  const detail = (error as { detail?: unknown } | undefined)?.detail;
+  return typeof detail === "string" ? detail : "Something went wrong.";
+}
+
+export default function CompanyDataPage() {
+  const { datasetId } = useSettings();
+  const specs = useApi(async () => unwrap(await api.GET("/table-specs")), []);
+  const counts = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/table-counts", { params: { path: { dataset_id: datasetId } } })),
+    [datasetId],
+  );
+  const [table, setTable] = useState("product_groups");
+  const spec = specs.data?.find((s) => s.table === table);
+
+  return (
+    <>
+      <div className="row" style={{ alignItems: "center" }}>
+        <h1 style={{ margin: 0 }}>Company data<Info k="company_data" /></h1>
+        <NewDataset />
+      </div>
+      <Loading error={specs.error ?? counts.error} loading={!specs.data} />
+      {specs.data && (
+        <div className="cols" style={{ gridTemplateColumns: "minmax(220px, 1fr) minmax(0, 4fr)" }}>
+          <TableList specs={specs.data} counts={counts.data ?? {}} table={table} onSelect={setTable} />
+          {spec && <TableEditor key={`${datasetId}-${table}`} spec={spec} specs={specs.data} onChanged={counts.reload} />}
+        </div>
+      )}
+    </>
+  );
+}
+
+function NewDataset() {
+  const { user, set } = useSettings();
+  const [name, setName] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  async function create() {
+    const r = await api.POST("/datasets", { body: { name, user } });
+    if (r.error || !r.data) return setMsg({ ok: false, text: problem(r.error) });
+    setMsg({ ok: true, text: `Created "${r.data.name}". It is now the selected dataset: fill it in below.` });
+    setName("");
+    set({ datasetId: r.data.id });
+  }
+  return (
+    <div className="row" style={{ alignItems: "center", marginLeft: "auto" }}>
+      <input aria-label="New dataset name" placeholder="New dataset name" value={name} onChange={(e) => setName(e.target.value)} style={{ width: 200 }} />
+      <button onClick={create} disabled={!user || !name.trim()}>Create empty dataset</button>
+      {!user && <span className="small muted">Enter your name in the sidebar first.</span>}
+      {msg && <span className={`small alert ${msg.ok ? "ok" : "error"}`} style={{ margin: 0, padding: "4px 10px" }} role="status">{msg.text}</span>}
+    </div>
+  );
+}
+
+function TableList({ specs, counts, table, onSelect }: { specs: TableSpec[]; counts: Record<string, number>; table: string; onSelect: (t: string) => void }) {
+  const stages = [...new Set(specs.map((s) => s.stage))];
+  return (
+    <nav className="box panel" aria-label="Tables">
+      <div className="fill" tabIndex={0} role="region" aria-label="Tables to fill in">
+        {stages.map((stage) => (
+          <div key={stage} style={{ marginBottom: 8 }}>
+            <div className="small muted" style={{ fontWeight: 600 }}>{stage}</div>
+            {specs.filter((s) => s.stage === stage).map((s) => (
+              <button
+                key={s.table}
+                className={`listbtn ${s.table === table ? "on" : ""}`}
+                aria-current={s.table === table ? "true" : undefined}
+                onClick={() => onSelect(s.table)}
+              >
+                <span>{s.title}</span>
+                <span className="small">{counts[s.table] ? counts[s.table] : "—"}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: TableSpec[]; onChanged: () => void }) {
+  const { datasetId, user } = useSettings();
+  const rows = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/tables/{table}", { params: { path: { dataset_id: datasetId, table: spec.table } } })),
+    [datasetId, spec.table],
+  );
+  const referred = useMemo(() => [...new Set(spec.columns.map((c) => c.refers_to).filter((t): t is string => !!t))], [spec]);
+  const options = useApi(async () => {
+    const out: Record<string, { value: string; label: string }[]> = {};
+    for (const t of referred) {
+      const data = unwrap(await api.GET("/datasets/{dataset_id}/tables/{table}", { params: { path: { dataset_id: datasetId, table: t } } }));
+      out[t] = data.map((r) => ({ value: String(r.row_key), label: `${r.row_key} ${String(r.name ?? r.trade_name ?? r.inn ?? r.title ?? "")}`.trim() }));
+    }
+    return out;
+  }, [datasetId, referred.join()]);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function remove(rowKey: string) {
+    const r = await api.DELETE("/datasets/{dataset_id}/tables/{table}/rows", {
+      params: { path: { dataset_id: datasetId, table: spec.table }, query: { row_key: rowKey, user } },
+    });
+    setMsg(r.error ? { ok: false, text: problem(r.error) } : { ok: true, text: `Deleted ${rowKey}.${cleared(r.data?.cleared_signoffs)}` });
+    rows.reload();
+    onChanged();
+  }
+
+  const shown = spec.columns.slice(0, 7);
+  return (
+    <div className="box panel">
+      <div className="row" style={{ alignItems: "baseline" }}>
+        <h2 style={{ margin: 0 }}>{spec.title}</h2>
+        <span className="small muted">{spec.purpose}</span>
+        {spec.table === "supply_links" && <Link className="small" href="/chain-constructor">Model supply chains in the constructor →</Link>}
+      </div>
+      {msg && <div className={`alert ${msg.ok ? "ok" : "error"}`} role="status" style={{ margin: 0 }}>{msg.text}</div>}
+      <Loading error={rows.error} loading={!rows.data} />
+      {rows.data && (
+        <div className="table-wrap fill" tabIndex={0} role="region" aria-label={`${spec.title} rows`}>
+          <table className="compact">
+            <thead>
+              <tr>
+                <th><span className="sr-only">Delete</span></th>
+                {shown.map((c) => <th key={c.name}>{c.name}</th>)}
+                {spec.columns.length > shown.length && <th>+{spec.columns.length - shown.length} more</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.data.length === 0 && (
+                <tr><td colSpan={shown.length + 2} className="muted">No rows yet. Add the first one below.</td></tr>
+              )}
+              {rows.data.map((r) => (
+                <tr key={String(r.row_key)}>
+                  <td>
+                    <button className="secondary" onClick={() => remove(String(r.row_key))} disabled={!user} aria-label={`Delete ${r.row_key}`}>Delete</button>
+                  </td>
+                  {shown.map((c) => <td key={c.name}>{String(r[c.name] ?? "")}</td>)}
+                  {spec.columns.length > shown.length && <td />}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <AddRow
+        spec={spec}
+        specs={specs}
+        options={options.data ?? {}}
+        onAdded={(text) => (setMsg({ ok: true, text }), rows.reload(), onChanged())}
+        onError={(text) => setMsg({ ok: false, text })}
+      />
+    </div>
+  );
+}
+
+function cleared(list?: { product_group_id?: unknown; section?: unknown }[]): string {
+  return list && list.length ? ` Sign-off cleared: ${list.map((c) => `${c.product_group_id} ${c.section}`).join(", ")}.` : "";
+}
+
+function AddRow({ spec, specs, options, onAdded, onError }: {
+  spec: TableSpec;
+  specs: TableSpec[];
+  options: Record<string, { value: string; label: string }[]>;
+  onAdded: (text: string) => void;
+  onError: (text: string) => void;
+}) {
+  const { datasetId, user } = useSettings();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const missing = spec.columns.filter((c) => c.key && !values[c.name]?.trim());
+
+  async function add() {
+    const r = await api.POST("/datasets/{dataset_id}/tables/{table}/rows", {
+      params: { path: { dataset_id: datasetId, table: spec.table } },
+      body: { values, user },
+    });
+    if (r.error || !r.data) return onError(problem(r.error));
+    setValues({});
+    onAdded(`Added ${r.data.row_key}. Scores are recalculated.${cleared(r.data.cleared_signoffs)}`);
+  }
+
+  return (
+    <form
+      className="addrow"
+      aria-label={`Add a row to ${spec.title}`}
+      onSubmit={(e) => { e.preventDefault(); add(); }}
+    >
+      <div className="small muted" style={{ gridColumn: "1 / -1" }}>
+        Add a row. Fields marked * identify the row and are required; hover a field for what it holds.
+      </div>
+      {spec.columns.map((c) => (
+        <Field key={c.name} column={c} value={values[c.name] ?? ""} options={c.refers_to ? (options[c.refers_to] ?? []) : undefined}
+          referredTitle={specs.find((s) => s.table === c.refers_to)?.title}
+          onChange={(v) => setValues((vs) => ({ ...vs, [c.name]: v }))} />
+      ))}
+      <div style={{ gridColumn: "1 / -1" }} className="row">
+        <button type="submit" disabled={!user || missing.length > 0}>Add row</button>
+        {missing.length > 0 && <span className="small muted">Still needed: {missing.map((c) => c.name).join(", ")}</span>}
+      </div>
+    </form>
+  );
+}
+
+/** The example in a help text ("..., e.g. DE; FR") to show inside an empty field. */
+function example(help: string): string {
+  const m = help.match(/e\.g\. ([^()]+?)(?: \(|$)/);
+  return m ? m[1] : "";
+}
+
+function Field({ column, value, options, referredTitle, onChange }: {
+  column: ColumnSpec;
+  value: string;
+  options?: { value: string; label: string }[];
+  referredTitle?: string;
+  onChange: (v: string) => void;
+}) {
+  const id = `f-${column.name}`;
+  const hint = [column.help, column.kind !== "text" ? `(${column.kind}${column.kind === "date" ? ", YYYY-MM-DD" : ""})` : ""].filter(Boolean).join(" ");
+  const label = <label htmlFor={id} className="small" title={hint}>{column.name}{column.key ? " *" : ""}</label>;
+  if (column.choices.length > 0 || options) {
+    const list = options ?? column.choices.map((c) => ({ value: c, label: c }));
+    return (
+      <div>
+        {label}
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} title={hint}>
+          <option value="">{options && list.length === 0 ? `(add ${referredTitle ?? "rows"} first)` : "—"}</option>
+          {list.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      </div>
+    );
+  }
+  return (
+    <div>
+      {label}
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} title={hint}
+        placeholder={column.kind === "date" ? "YYYY-MM-DD" : column.name === "month" ? "YYYY-MM" : example(column.help)}
+        inputMode={column.kind.includes("number") ? "decimal" : undefined} />
+    </div>
+  );
+}

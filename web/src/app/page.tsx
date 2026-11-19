@@ -1,5 +1,6 @@
 "use client";
 // Portfolio: every product group with its classes, review flag and open issues.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Info } from "@/components/Info";
@@ -32,7 +33,12 @@ export default function PortfolioPage() {
     <>
       <h1>Portfolio {data && <span className="small muted" style={{ fontWeight: 400 }}>{data.dataset_name} · assessed as of {data.as_of}</span>}</h1>
       <Loading error={error} loading={loading && !data} />
-      {data && (
+      {data && data.rows.length === 0 && (
+        <div className="alert warn">
+          This dataset has no product groups yet. Add them in <Link href="/company-data">Data and governance → Company data</Link>.
+        </div>
+      )}
+      {data && data.rows.length > 0 && (
         <>
           <div className="tiles">
             <Tile label="In scope" value={data.summary.in_scope} info="in_scope" />

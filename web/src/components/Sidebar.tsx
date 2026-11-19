@@ -11,7 +11,8 @@ import { useApi } from "@/lib/useApi";
 export function Sidebar() {
   const path = usePathname();
   const s = useSettings();
-  const datasets = useApi(async () => unwrap(await api.GET("/datasets")), []);
+  // Fetched again when the selected dataset changes, so a newly created dataset appears in the list.
+  const datasets = useApi(async () => unwrap(await api.GET("/datasets")), [s.datasetId]);
   return (
     <aside className="side">
       <div className="brand">SPP Navigator</div>

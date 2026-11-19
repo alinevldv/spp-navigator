@@ -250,6 +250,42 @@ class SignoffRequest(BaseModel):
     user: str
 
 
+class NewDatasetRequest(BaseModel):
+    name: str
+    user: str
+
+
+class ColumnSpec(BaseModel):
+    name: str
+    kind: str  # text, number, whole number, date, Y/N
+    key: bool  # identifies the row: required, and cannot be edited later
+    help: str
+    choices: list[str]  # fixed values; empty means free entry
+    refers_to: str | None  # table whose rows this column picks from
+
+
+class TableSpec(BaseModel):
+    table: str
+    title: str
+    stage: str
+    purpose: str
+    columns: list[ColumnSpec]
+
+
+class AddRowRequest(BaseModel):
+    values: dict[str, str]
+    user: str
+
+
+class AddRowResponse(BaseModel):
+    row_key: str
+    cleared_signoffs: list[dict[str, Any]]
+
+
+class DeleteRowResponse(BaseModel):
+    cleared_signoffs: list[dict[str, Any]]
+
+
 class EditRequest(BaseModel):
     table: str
     row_key: str

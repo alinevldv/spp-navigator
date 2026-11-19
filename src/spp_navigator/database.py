@@ -31,7 +31,15 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
-from .loaders import NOT_DATA, Dataset, convert_value, dataset_from_raw, read_csv_text, type_name
+from .loaders import (
+    NOT_DATA,
+    TABLE_COLUMNS,
+    Dataset,
+    convert_value,
+    dataset_from_raw,
+    read_csv_text,
+    type_name,
+)
 
 # The columns that identify a row in each table. Tables not listed use the row position.
 KEY_COLUMNS = {
@@ -58,6 +66,27 @@ KEY_COLUMNS = {
     "national_critical_lists": ("list_name", "atc"),
 }
 SIGNOFF_TABLE = "signoffs"  # stored in its own table, not as records
+
+# Rows other rows point to: (table, column) pairs that must not be left pointing at nothing when a
+# row is deleted. A product group is referred to by every table with a product_group_id column.
+REFERENCES = {
+    "product_groups": [
+        (t, "product_group_id")
+        for t, cols in TABLE_COLUMNS.items()
+        if "product_group_id" in cols and t not in ("product_groups", SIGNOFF_TABLE)
+    ],
+    "products": [("pack_sizes", "product_id")],
+    "sites": [
+        ("supply_links", "site_id"),
+        ("key_inputs", "supplier_site_id"),
+        ("site_aliases", "site_id"),
+        ("stock_positions", "location_site_id"),
+    ],
+    "legal_entities": [("products", "mah_entity_id")],
+    "procedures": [("management_measures", "procedure_id")],
+    "customers": [("sales_channels", "customer_id")],
+    "shortage_events": [("shortage_notifications", "event_id")],
+}
 
 
 class Base(DeclarativeBase):
@@ -404,6 +433,155 @@ def update_value(
         )
         cleared = _clear_signoffs(s, dataset_id, table, record.data, cfg, user, now)
     return EditResult(old, value, cleared)
+
+
+# ---- building a dataset in the app (PLAN.md step 28) ------------------------------------------
+
+
+def create_empty_dataset(engine: Engine, name: str, user: str) -> int:
+    """Create a new dataset with no rows, to be filled in the app. Returns its id."""
+    name = name.strip()
+    if not name:
+        raise ValueError("Give the dataset a name")
+    if not user.strip():
+        raise ValueError("Say who is creating the dataset")
+    with Session(engine) as s, s.begin():
+        if s.scalar(select(DatasetRecord).where(DatasetRecord.name == name)):
+            raise ValueError(f"A dataset named '{name}' already exists")
+        now = datetime.now()
+        dataset = DatasetRecord(name=name, imported_at=now, imported_by=user)
+        s.add(dataset)
+        s.flush()
+        s.add(ChangeRecord(dataset_id=dataset.id, changed_at=now, user=user, action="create", detail="empty"))
+        return dataset.id
+
+
+def add_row(
+    engine: Engine,
+    dataset_id: int,
+    table: str,
+    values: dict[str, str],
+    user: str,
+    cfg: dict,
+    now: datetime | None = None,
+) -> tuple[str, list[dict]]:
+    """Add one row to a table, log it and clear the sign-offs of the sections that use it.
+
+    Every value must be valid for its column (as in update_value); the identifying columns must be
+    filled in and must not repeat an existing row. Columns left out are stored empty.
+    Returns the new row's key and the sign-offs that were cleared.
+    """
+    if not user.strip():
+        raise ValueError("Say who is making the change")
+    if table not in TABLE_COLUMNS or table == SIGNOFF_TABLE:
+        raise KeyError(f"Unknown table '{table}'")
+    columns = TABLE_COLUMNS[table]
+    unknown = sorted(set(values) - set(columns))
+    if unknown:
+        raise KeyError(f"{table} has no column {', '.join(unknown)}")
+    row = {c: str(values.get(c, "") or "").strip() for c in columns}
+    for c, value in row.items():
+        try:
+            convert_value(c, value)
+        except ValueError as e:
+            raise ValueError(f"'{value}' is not a valid {type_name(c)} for {c}") from e
+    missing = [c for c in KEY_COLUMNS.get(table, ()) if not row[c]]
+    if missing:
+        raise ValueError(f"Fill in {', '.join(missing)}: it identifies the row")
+
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        if s.get(DatasetRecord, dataset_id) is None:
+            raise KeyError(f"Dataset {dataset_id} not found")
+        existing = s.scalars(
+            select(Record).where(Record.dataset_id == dataset_id, Record.table_name == table)
+        ).all()
+        position = max((r.position for r in existing), default=-1) + 1
+        key = _row_key(table, row, position)
+        if any(r.row_key == key for r in existing):
+            raise ValueError(f"{table} already has a row {key}")
+        s.add(Record(dataset_id=dataset_id, table_name=table, row_key=key, position=position, data=row))
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="add_row",
+                table_name=table,
+                row_key=key,
+                detail=_describe(row),
+            )
+        )
+        s.flush()
+        cleared = _clear_signoffs(s, dataset_id, table, row, cfg, user, now)
+    return key, cleared
+
+
+def delete_row(
+    engine: Engine,
+    dataset_id: int,
+    table: str,
+    row_key: str,
+    user: str,
+    cfg: dict,
+    now: datetime | None = None,
+) -> list[dict]:
+    """Delete one row, log what it held and clear the sign-offs of the sections that used it.
+
+    Refused while other rows still point to it (a site used in a supply chain, a group with
+    products, ...), so the data never refers to something that is gone. Returns cleared sign-offs.
+    """
+    if not user.strip():
+        raise ValueError("Say who is making the change")
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        record = s.scalar(
+            select(Record).where(
+                Record.dataset_id == dataset_id, Record.table_name == table, Record.row_key == row_key
+            )
+        )
+        if record is None:
+            raise KeyError(f"{table} row {row_key} not found")
+        users = _rows_pointing_to(s, dataset_id, table, record.data)
+        if users:
+            raise ValueError(f"{row_key} is still used in {', '.join(users)}; remove those rows first")
+        cleared = _clear_signoffs(s, dataset_id, table, dict(record.data), cfg, user, now)
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="delete_row",
+                table_name=table,
+                row_key=row_key,
+                detail=_describe(record.data),
+            )
+        )
+        s.delete(record)
+    return cleared
+
+
+def _rows_pointing_to(s: Session, dataset_id: int, table: str, row: dict) -> list[str]:
+    """'table (n rows)' for every table with rows that refer to this row."""
+    column = KEY_COLUMNS.get(table, ("",))[0]
+    target = row.get(column)
+    found = []
+    for other, other_column in REFERENCES.get(table, []):
+        n = sum(
+            1
+            for r in s.scalars(
+                select(Record).where(Record.dataset_id == dataset_id, Record.table_name == other)
+            )
+            if r.data.get(other_column) == target
+        )
+        if n:
+            found.append(f"{other} ({n} row{'s' if n > 1 else ''})")
+    return found
+
+
+def _describe(row: dict) -> str:
+    """A short text of a row's filled-in values, for the change history."""
+    return "; ".join(f"{k}={v}" for k, v in row.items() if v)[:500]
 
 
 def sign_off(

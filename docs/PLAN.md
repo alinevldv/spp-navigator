@@ -407,6 +407,23 @@ Asked by the owner (2026-11-19): model the supply chain of a product, activate o
 
 ---
 
+## ☑ Step 28: Build a new dataset in the app
+
+**Goal:** start a new company from nothing and enter its data in the web app, without preparing CSV files.
+
+Asked by the owner (2026-11-19): make it possible to create another dataset. Decided with the owner: start empty and build it in the app (not a copy of Alpenrose, not a CSV upload).
+
+- **New dataset:** a name and who creates it; it starts with every table empty and becomes the selected dataset.
+- **Company data sub-tab** (Data and governance): every table in fill-in order, in five stages (company and sites, products, supply chain, market and history, plan content), with its row count. Each table shows its rows and a form to add one: required identifier fields marked, a dropdown for fixed values (steps, measure codes, ESMP root causes and event statuses from SPP_REQUIREMENTS.md sections 6, 7 and 9, Y/N) and for links to other tables (a product's group, a supply link's site), and a plain description of every column. Supply chains can also be modelled in the constructor (step 27).
+- **Checks:** values are validated by column type as in editing; identifiers are required and may not repeat; a row that other rows still point to (a site in a supply chain, a group with products) cannot be deleted. Every added or deleted row is logged with who and when, and clears the sign-offs of the sections that use it.
+- Tables without rows are empty, not missing, so a half-built company is scored with what it has; the data quality and completeness checks show what is still missing.
+
+**Decisions:** the column list of each table is fixed in the code and checked against the Alpenrose files; values the rules depend on are dropdowns, other codes stay free text with a description.
+
+**Done when:** tests show an empty dataset scored with no groups and no errors, a small company built row by row scored (in scope, 10% EU share), wrong values and duplicate identifiers refused, deletion refused while a row is in use, sign-offs cleared by an added row; the browser test creates a dataset, adds a group and a product and sees it in the portfolio; the sub-tab fits one screen.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

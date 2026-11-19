@@ -20,6 +20,7 @@ const PAGES: [string, string][] = [
   ["/union-list", "Union list versions"],
   ["/data-quality", "Data quality"],
   ["/edit", "Edit data and sign off"],
+  ["/company-data", "Company data"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -69,7 +70,7 @@ test("plan form shows G04 at 95% with M-02 missing", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Cannot provide it? Justify instead" })).toBeVisible();
 });
 
-for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/what-if", "/chain-constructor"]) {
+for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/what-if", "/chain-constructor", "/company-data"]) {
   test(`${path} passes the accessibility check in dark mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(path);
@@ -102,4 +103,46 @@ test("constructor: remove S11 from G02, see SC-C1, spread the volume and apply",
     return main.scrollHeight - main.clientHeight;
   });
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("company data: create an empty dataset, add a group and a product, see it scored", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/company-data");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  await page.getByLabel("New dataset name").fill("E2E Testco");
+  await page.getByRole("button", { name: "Create empty dataset" }).click();
+  await expect(page.getByText(/Created "E2E Testco"/)).toBeVisible();
+  await expect(page.getByLabel("Dataset", { exact: true })).toHaveValue(/\d+/);
+  await expect(page.getByLabel("Dataset", { exact: true }).locator("option:checked")).toHaveText("E2E Testco");
+
+  const tables = page.getByRole("navigation", { name: "Tables" });
+  await tables.getByRole("button", { name: /Product groups/ }).click();
+  const form = page.getByRole("form", { name: "Add a row to Product groups" });
+  await expect(form.getByRole("button", { name: "Add row" })).toBeDisabled(); // the group ID is required
+  await form.getByLabel("product_group_id *").fill("Q01");
+  await form.getByLabel("inn").fill("Testolol");
+  await form.getByLabel("pharmaceutical_form").fill("Tablet");
+  await form.getByRole("button", { name: "Add row" }).click();
+  await expect(page.getByText("Added Q01.")).toBeVisible();
+
+  await tables.getByRole("button", { name: /^Products/ }).click();
+  const products = page.getByRole("form", { name: "Add a row to Products" });
+  await products.getByLabel("product_id *").fill("X1");
+  await products.getByLabel("product_group_id").selectOption("Q01"); // picked from the groups just added
+  await products.getByLabel("legal_status_by_country").fill("DE:Rx; FR:Rx");
+  await products.getByRole("button", { name: "Add row" }).click();
+  await expect(page.getByText("Added X1.")).toBeVisible();
+
+  // A wrong value is refused with the reason.
+  await tables.getByRole("button", { name: /Pack sizes/ }).click();
+  const packs = page.getByRole("form", { name: "Add a row to Pack sizes" });
+  await packs.getByLabel("product_id *").selectOption("X1");
+  await packs.getByLabel("country *").fill("DE");
+  await packs.getByLabel("pack_size *").fill("lots");
+  await packs.getByLabel("unit *").fill("tablets");
+  await packs.getByRole("button", { name: "Add row" }).click();
+  await expect(page.getByText(/'lots' is not a valid whole number/)).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("row", { name: /Q01 Testolol Tablet/ })).toBeVisible();
 });

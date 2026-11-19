@@ -9,6 +9,196 @@ from pathlib import Path
 # Files in a dataset folder that are not company data.
 NOT_DATA = {"expected_results"}  # the answer key: only tests read it
 
+# The columns of every table, in file order. A new, empty dataset starts with these headers
+# (PLAN.md step 28); tests check they match the Alpenrose files.
+TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
+    "crisis_list_info": (
+        "product_group_id",
+        "crisis_list",
+        "production_capacity",
+        "supply_capacity",
+        "alternative_fp_sites",
+        "alternative_api_sites",
+        "minimum_stock_level",
+    ),
+    "customers": (
+        "customer_id",
+        "name",
+        "type",
+        "country",
+        "contact_email",
+    ),
+    "data_gaps": (
+        "product_group_id",
+        "field_id",
+        "justification",
+        "qualitative_risk",
+    ),
+    "erp_material_map": (
+        "erp_material",
+        "erp_description",
+        "rim_product_code",
+    ),
+    "key_inputs": (
+        "product_group_id",
+        "material",
+        "input_type",
+        "supplier_site_id",
+        "single_source",
+    ),
+    "legal_entities": (
+        "entity_id",
+        "name",
+        "role",
+        "country",
+        "address",
+        "ispoc_name",
+        "ispoc_email",
+        "ispoc_phone",
+    ),
+    "management_measures": (
+        "product_group_id",
+        "measure_code",
+        "in_place",
+        "description",
+        "procedure_id",
+    ),
+    "market_volumes": (
+        "product_group_id",
+        "country",
+        "month",
+        "own_units",
+        "total_market_units",
+        "restricted_supply",
+        "source",
+    ),
+    "national_critical_lists": (
+        "list_name",
+        "country",
+        "version",
+        "atc",
+        "substance",
+        "routes",
+    ),
+    "pack_sizes": (
+        "product_id",
+        "country",
+        "pack_size",
+        "unit",
+    ),
+    "procedures": (
+        "procedure_id",
+        "title",
+        "doc_ref",
+        "scope",
+    ),
+    "product_groups": (
+        "product_group_id",
+        "inn",
+        "pharmaceutical_form",
+        "atc",
+        "routes",
+        "scenario",
+    ),
+    "products": (
+        "product_id",
+        "product_group_id",
+        "rim_product_code",
+        "trade_name",
+        "inn",
+        "atc",
+        "pharmaceutical_form",
+        "strength",
+        "routes",
+        "therapeutic_indication",
+        "ma_procedure",
+        "ma_numbers",
+        "member_states_involved",
+        "markets",
+        "legal_status_by_country",
+        "mah_entity_id",
+    ),
+    "sales_channels": (
+        "product_group_id",
+        "country",
+        "customer_id",
+        "share_of_country_volume_pct",
+        "contract_type",
+        "contract_end",
+        "penalty_clause",
+        "stock_obligation_months",
+    ),
+    "shortage_events": (
+        "event_id",
+        "product_group_id",
+        "start_date",
+        "end_date",
+        "status",
+        "root_cause_code",
+        "point_in_supply_chain_code",
+        "mitigation_codes",
+        "notes",
+    ),
+    "shortage_notifications": (
+        "notification_id",
+        "event_id",
+        "authority",
+        "country",
+        "notified_on",
+    ),
+    "signoffs": (
+        "product_group_id",
+        "section",
+        "owner_role",
+        "user",
+        "signed_at",
+    ),
+    "site_aliases": (
+        "site_id",
+        "alias",
+        "used_in",
+    ),
+    "sites": (
+        "site_id",
+        "name",
+        "city",
+        "country",
+        "role",
+        "relationship",
+        "gmp_status",
+    ),
+    "stock_positions": (
+        "product_group_id",
+        "location_site_id",
+        "as_of",
+        "on_hand_units",
+        "avg_monthly_demand_units",
+        "months_of_cover",
+        "safety_stock_target_months",
+    ),
+    "supply_links": (
+        "product_group_id",
+        "step_code",
+        "material",
+        "site_id",
+        "volume_share_pct",
+        "approval_status",
+        "active",
+        "activation_time_days",
+    ),
+    "vulnerabilities": (
+        "vulnerability_id",
+        "product_group_id",
+        "site_ref",
+        "step_code",
+        "type",
+        "description",
+        "identified_on",
+        "mitigation",
+        "status",
+    ),
+}
+
 # Column types. Every CSV uses the same column names for the same kind of value, so one map
 # covers all files. Columns not listed stay text (IDs, codes, names, 'YYYY-MM' months,
 # semicolon-separated lists). Codes such as ERP material numbers stay text on purpose so
@@ -110,6 +300,9 @@ def dataset_from_raw(raw: dict[str, list[dict[str, str]]]) -> Dataset:
     Converts types, resolves vulnerability sites and records data problems, exactly as load_dataset.
     """
     ds = Dataset()
+    # A table with no rows yet (a new dataset, or a file not supplied) is an empty list, so the
+    # rules see "nothing recorded" instead of failing on a missing table.
+    raw = {**{t: [] for t in TABLE_COLUMNS}, **raw}
     for table, rows in raw.items():
         # Line 1 is the header, so the first data row is line 2.
         ds.tables[table] = [
