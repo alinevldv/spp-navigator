@@ -1,0 +1,260 @@
+"""Request and response models. FastAPI turns these into the OpenAPI schema the web front end uses."""
+
+from datetime import date, datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+
+class Dataset(BaseModel):
+    id: int
+    name: str
+    imported_at: datetime
+    imported_by: str
+
+
+class Summary(BaseModel):
+    groups: int
+    in_scope: int
+    out_of_scope: int
+    HIGH: int
+    MEDIUM: int
+    LOW: int
+    needs_review: int
+    export_blocked: int
+
+
+class PortfolioRow(BaseModel):
+    group: str
+    inn: str
+    form: str
+    products: str
+    markets: list[str]
+    in_scope: bool
+    patient_impact: str
+    supply_risk: str
+    final_class: str
+    needs_review: bool
+    eu_share_pct: float | None
+    notifications: int | None
+    completeness_issues: int
+    data_gaps: int
+    scope_reason: str
+
+
+class Portfolio(BaseModel):
+    dataset_id: int
+    dataset_name: str
+    as_of: date
+    summary: Summary
+    countries: list[str]
+    rows: list[PortfolioRow]
+
+
+class WhyEntry(BaseModel):
+    rule: str
+    source: str
+    summary: str
+    inputs: dict[str, Any]
+
+
+class GroupResult(BaseModel):
+    product_group_id: str
+    inn: str
+    pharmaceutical_form: str
+    atc: str
+    routes: list[str]
+    product_ids: list[str]
+    in_scope: bool
+    scope_reason: str
+    rx_countries: list[str]
+    union_list_match: bool | None = None
+    pi1: str | None = None
+    pi2: str | None = None
+    pi3: str | None = None
+    eu_share_pct: float | None = None
+    max_country: str | None = None
+    max_country_share_pct: float | None = None
+    market_share_by_country: dict[str, float] = Field(default_factory=dict)
+    sc_c1: bool | None = None
+    sc_c2: bool | None = None
+    sc_c3: bool | None = None
+    sc_c4: bool | None = None
+    structural: bool | None = None
+    limited_vulnerabilities: bool | None = None
+    notification_count: int | None = None
+    sc_level: str | None = None
+    needs_review: bool = False
+    final_class: str | None = None
+    on_crisis_list: bool = False
+    completeness_issues: list[str] = Field(default_factory=list)
+    data_gaps: list[dict[str, Any]] = Field(default_factory=list)
+    why: dict[str, WhyEntry]
+
+
+class ProductDetails(BaseModel):
+    group: dict[str, Any]
+    products: list[dict[str, Any]]
+
+
+class Vulnerability(BaseModel):
+    vulnerability_id: str
+    type: str
+    description: str
+    mitigation: str
+    status: str
+
+
+class MapSite(BaseModel):
+    site_id: str
+    name: str
+    city: str
+    country: str
+    material: str
+    volume_share_pct: float | None
+    approval_status: str
+    active: bool | None
+    activation_time_days: int | None
+    single_source: bool | None = None
+    vulnerable: bool
+    vulnerabilities: list[Vulnerability]
+
+
+class MapStep(BaseModel):
+    step_code: str
+    step_name: str
+    sites: list[MapSite]
+
+
+class SupplyMap(BaseModel):
+    steps: list[MapStep]
+    unplaced_vulnerabilities: list[dict[str, Any]]
+
+
+class HistoryNotification(BaseModel):
+    country: str
+    counted: bool
+    reason: str
+
+
+class HistoryEvent(BaseModel):
+    event_id: str
+    start_date: date | None
+    end_date: date | None
+    status: str
+    root_cause_code: str
+    point_in_supply_chain_code: str
+    mitigation_codes: str
+    notes: str
+    duration_days: int | None
+    notifications: list[HistoryNotification]
+    counted_notifications: int
+    in_history_window: bool
+
+
+class SignoffStatus(BaseModel):
+    section: str
+    owner_role: str
+    signed: bool
+    user: str
+    signed_at: date | None
+
+
+class Blocker(BaseModel):
+    group: str
+    inn: str
+    final_class: str
+    missing: str
+
+
+class DataQuality(BaseModel):
+    load_issues: list[str]
+    export_blockers: list[Blocker]
+    data_gaps: list[dict[str, Any]]
+    signoffs: list[dict[str, Any]]
+
+
+class ExportCheck(BaseModel):
+    group_ids: list[str]
+    blockers: list[str]
+    shareable_groups: list[str]
+
+
+class ExportRequest(BaseModel):
+    group_ids: list[str]
+    format: Literal["docx", "pdf"] = "pdf"
+
+
+class WhatIfRequest(BaseModel):
+    site_id: str
+    months: float = Field(gt=0, le=60)
+
+
+class AffectedGroup(BaseModel):
+    group_id: str
+    inn: str
+    lost_share_pct: float
+    steps: list[str]
+    on_hand_units: int | None
+    monthly_demand_units: int | None
+    cover_months: float | None
+    gap_months: float
+    shortage_expected: bool
+    countries: list[str]
+    class_before: str
+    class_after: str
+    supply_before: str
+    supply_after: str
+
+
+class WhatIfResponse(BaseModel):
+    site_id: str
+    site_name: str
+    months: float
+    affected: list[AffectedGroup]
+    registered_only: list[str]
+    countries_at_risk: list[str]
+    tenders_at_risk: list[dict[str, Any]]
+
+
+class Trigger(BaseModel):
+    group_id: str
+    code: str
+    message: str
+
+
+class ReviewResponse(BaseModel):
+    compared_with: str
+    triggers: list[Trigger]
+
+
+class SignoffRequest(BaseModel):
+    group_id: str
+    section: str
+    user: str
+
+
+class EditRequest(BaseModel):
+    table: str
+    row_key: str
+    field: str
+    value: str
+    user: str
+
+
+class EditResponse(BaseModel):
+    old_value: str
+    new_value: str
+    cleared_signoffs: list[dict[str, Any]]
+
+
+class Change(BaseModel):
+    when: datetime
+    user: str
+    action: str
+    table: str
+    row: str
+    field: str
+    old: str
+    new: str
+    detail: str

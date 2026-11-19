@@ -1,0 +1,152 @@
+"""HTTP API (PLAN.md step 9), tested with FastAPI's test client on an in-memory database."""
+
+import pytest
+
+pytest.importorskip("fastapi", reason="install with pip install -e '.[api]'")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from api.main import create_app  # noqa: E402
+
+AS_OF = {"as_of": "2026-11-19"}
+
+
+@pytest.fixture(scope="module")
+def client():
+    return TestClient(create_app("sqlite://"))
+
+
+@pytest.fixture(scope="module")
+def dataset_id(client):
+    return client.get("/datasets").json()[0]["id"]
+
+
+def test_health_and_openapi(client):
+    assert client.get("/health").json() == {"status": "ok"}
+    schema = client.get("/openapi.json").json()
+    assert "/datasets/{dataset_id}/portfolio" in schema["paths"]
+    assert "PortfolioRow" in schema["components"]["schemas"]
+
+
+def test_portfolio_summary_and_filters(client, dataset_id):
+    p = client.get(f"/datasets/{dataset_id}/portfolio", params=AS_OF).json()
+    assert (p["summary"]["HIGH"], p["summary"]["MEDIUM"], p["summary"]["LOW"]) == (8, 8, 3)
+    assert len(p["rows"]) == 21 and "MT" in p["countries"]
+    high = client.get(f"/datasets/{dataset_id}/portfolio", params={**AS_OF, "final_class": ["HIGH"]}).json()
+    assert {r["final_class"] for r in high["rows"]} == {"HIGH"} and len(high["rows"]) == 8
+
+
+def test_group_result_with_why(client, dataset_id):
+    g = client.get(f"/datasets/{dataset_id}/groups/G01", params=AS_OF).json()
+    assert (g["pi3"], g["sc_level"], g["final_class"], g["notification_count"]) == ("HIGH", "HIGH", "HIGH", 7)
+    assert g["why"]["pi2"]["rule"] == "R-PI-2" and g["why"]["pi2"]["inputs"]["by_country"][
+        "PT"
+    ] == pytest.approx(55, abs=0.05)
+    out = client.get(f"/datasets/{dataset_id}/groups/G17", params=AS_OF).json()
+    assert out["in_scope"] is False and out["final_class"] is None
+
+
+def test_unknown_group_and_dataset_are_404(client, dataset_id):
+    assert client.get(f"/datasets/{dataset_id}/groups/G99").status_code == 404
+    assert client.get("/datasets/999/portfolio").status_code == 404
+
+
+def test_details_map_history(client, dataset_id):
+    d = client.get(f"/datasets/{dataset_id}/groups/G13/details").json()
+    assert len(d["products"]) == 2
+    m = client.get(f"/datasets/{dataset_id}/groups/G01/supply-map").json()
+    assert m["steps"][0]["sites"][0]["vulnerable"] is True
+    h = client.get(f"/datasets/{dataset_id}/groups/G01/shortage-history", params=AS_OF).json()
+    sh01 = next(e for e in h if e["event_id"] == "SH01")
+    assert sh01["counted_notifications"] == 4 and sh01["start_date"] == "2024-03-04"
+
+
+def test_data_quality(client, dataset_id):
+    q = client.get(f"/datasets/{dataset_id}/data-quality", params=AS_OF).json()
+    assert len(q["load_issues"]) == 2 and {b["group"] for b in q["export_blockers"]} == {"G04", "G15"}
+
+
+def test_export_pdf_and_docx(client, dataset_id):
+    r = client.post(
+        f"/datasets/{dataset_id}/export", params=AS_OF, json={"group_ids": ["G01"], "format": "pdf"}
+    )
+    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+    assert "SPP_G01" in r.headers["content-disposition"] and float(r.headers["x-export-seconds"]) < 30
+    r = client.post(
+        f"/datasets/{dataset_id}/export", params=AS_OF, json={"group_ids": ["G20"], "format": "docx"}
+    )
+    assert r.status_code == 200 and r.content[:2] == b"PK"  # a .docx is a zip file
+
+
+def test_TC21_export_blocked_returns_422_with_reasons(client, dataset_id):
+    r = client.post(f"/datasets/{dataset_id}/export", params=AS_OF, json={"group_ids": ["G04"]})
+    assert r.status_code == 422 and any("M-02" in b for b in r.json()["detail"]["blockers"])
+    check = client.get(f"/datasets/{dataset_id}/export-check", params={"group_ids": ["G05"]}).json()
+    assert check["blockers"] == [] and "G16" in check["shareable_groups"]
+
+
+def test_what_if_S05(client, dataset_id):
+    w = client.post(
+        f"/datasets/{dataset_id}/what-if", params=AS_OF, json={"site_id": "S05", "months": 6}
+    ).json()
+    assert [a["group_id"] for a in w["affected"]] == ["G04", "G12", "G13", "G15"]
+    assert next(a for a in w["affected"] if a["group_id"] == "G04")["shortage_expected"] is True
+    assert (
+        client.post(f"/datasets/{dataset_id}/what-if", json={"site_id": "S99", "months": 6}).status_code
+        == 404
+    )
+
+
+def test_review_demo(client, dataset_id):
+    r = client.get(f"/datasets/{dataset_id}/review", params=AS_OF).json()
+    assert {"SITE_ADDED", "NEW_SHORTAGE", "MARKET_SHARE"} <= {t["code"] for t in r["triggers"]}
+
+
+def test_edit_signoff_and_history(client, dataset_id):
+    rows = client.get(f"/datasets/{dataset_id}/tables/management_measures", params={"group_id": "G04"}).json()
+    m02 = next(r for r in rows if r["measure_code"] == "M-02")
+    bad = client.patch(
+        f"/datasets/{dataset_id}/records",
+        json={
+            "table": "management_measures",
+            "row_key": m02["row_key"],
+            "field": "in_place",
+            "value": "maybe",
+            "user": "API test",
+        },
+    )
+    assert bad.status_code == 422
+    ok = client.patch(
+        f"/datasets/{dataset_id}/records",
+        json={
+            "table": "management_measures",
+            "row_key": m02["row_key"],
+            "field": "procedure_id",
+            "value": "PR01",
+            "user": "API test",
+        },
+    )
+    assert ok.status_code == 200 and ok.json()["new_value"] == "PR01"
+    assert client.get(f"/datasets/{dataset_id}/groups/G04", params=AS_OF).json()["completeness_issues"] == []
+
+    signed = client.post(
+        f"/datasets/{dataset_id}/signoffs",
+        json={"group_id": "G04", "section": "Management measures", "user": "API test"},
+    )
+    assert signed.status_code == 201
+    status = client.get(f"/datasets/{dataset_id}/groups/G04/signoffs").json()
+    assert next(s for s in status if s["section"] == "Management measures")["signed"]
+    actions = [c["action"] for c in client.get(f"/datasets/{dataset_id}/changes").json()]
+    assert actions[:2] == ["sign_off", "edit"]
+
+
+def test_streamlit_api_client_reads_the_same_portfolio(client):
+    import sys
+    from datetime import date
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+    from api_client import fetch_portfolio
+
+    # FastAPI's TestClient is an httpx client, so it stands in for the real server here.
+    p = fetch_portfolio(client, "Alpenrose Pharma (fictional)", date(2026, 11, 19))
+    assert p["summary"]["in_scope"] == 19 and len(p["rows"]) == 21

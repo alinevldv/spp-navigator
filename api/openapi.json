@@ -1,0 +1,2464 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SPP Navigator API",
+    "description": "EU Shortage Prevention Plans scored with EMA's rules (EMA/160238/2026). Fictional data. Not for regulatory use.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets": {
+      "get": {
+        "summary": "Datasets",
+        "operationId": "datasets_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Dataset"
+                  },
+                  "type": "array",
+                  "title": "Response Datasets Datasets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/portfolio": {
+      "get": {
+        "summary": "Portfolio",
+        "operationId": "portfolio_datasets__dataset_id__portfolio_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          },
+          {
+            "name": "final_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keep only these classes",
+              "title": "Final Class"
+            },
+            "description": "Keep only these classes"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keep only groups marketed here",
+              "title": "Country"
+            },
+            "description": "Keep only groups marketed here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portfolio"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}": {
+      "get": {
+        "summary": "Group",
+        "operationId": "group_datasets__dataset_id__groups__gid__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}/details": {
+      "get": {
+        "summary": "Details",
+        "operationId": "details_datasets__dataset_id__groups__gid__details_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}/supply-map": {
+      "get": {
+        "summary": "Map ",
+        "operationId": "map__datasets__dataset_id__groups__gid__supply_map_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyMap"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}/shortage-history": {
+      "get": {
+        "summary": "History",
+        "operationId": "history_datasets__dataset_id__groups__gid__shortage_history_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryEvent"
+                  },
+                  "title": "Response History Datasets  Dataset Id  Groups  Gid  Shortage History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/groups/{gid}/signoffs": {
+      "get": {
+        "summary": "Group Signoffs",
+        "operationId": "group_signoffs_datasets__dataset_id__groups__gid__signoffs_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SignoffStatus"
+                  },
+                  "title": "Response Group Signoffs Datasets  Dataset Id  Groups  Gid  Signoffs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/data-quality": {
+      "get": {
+        "summary": "Data Quality",
+        "operationId": "data_quality_datasets__dataset_id__data_quality_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataQuality"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/export-check": {
+      "get": {
+        "summary": "Export Check",
+        "operationId": "export_check_datasets__dataset_id__export_check_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "group_ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Group Ids"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportCheck"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/export": {
+      "post": {
+        "summary": "Export",
+        "description": "The SPP as a file. Refused with 422 and the list of blockers if it is incomplete (R-G-8).",
+        "operationId": "export_datasets__dataset_id__export_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "422": {
+            "description": "Export blocked"
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/what-if": {
+      "post": {
+        "summary": "What If",
+        "operationId": "what_if_datasets__dataset_id__what_if_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/review": {
+      "get": {
+        "summary": "Review",
+        "description": "R-G-7. Plans to update between an older version (previous_id) and this dataset. Without\nprevious_id, compares this dataset with a fictional changed copy of it (demo).",
+        "operationId": "review_datasets__dataset_id__review_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "previous_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Older version to compare with; omit for the demo",
+              "title": "Previous Id"
+            },
+            "description": "Older version to compare with; omit for the demo"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/tables": {
+      "get": {
+        "summary": "Tables",
+        "operationId": "tables_datasets__dataset_id__tables_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Tables Datasets  Dataset Id  Tables Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/tables/{table}": {
+      "get": {
+        "summary": "Table Rows",
+        "operationId": "table_rows_datasets__dataset_id__tables__table__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Table"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Table Rows Datasets  Dataset Id  Tables  Table  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/records": {
+      "patch": {
+        "summary": "Edit",
+        "operationId": "edit_datasets__dataset_id__records_patch",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/signoffs": {
+      "post": {
+        "summary": "Add Signoff",
+        "operationId": "add_signoff_datasets__dataset_id__signoffs_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignoffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Add Signoff Datasets  Dataset Id  Signoffs Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/changes": {
+      "get": {
+        "summary": "Changes",
+        "operationId": "changes_datasets__dataset_id__changes_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Change"
+                  },
+                  "title": "Response Changes Datasets  Dataset Id  Changes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AffectedGroup": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "lost_share_pct": {
+            "type": "number",
+            "title": "Lost Share Pct"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "on_hand_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Hand Units"
+          },
+          "monthly_demand_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Demand Units"
+          },
+          "cover_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Months"
+          },
+          "gap_months": {
+            "type": "number",
+            "title": "Gap Months"
+          },
+          "shortage_expected": {
+            "type": "boolean",
+            "title": "Shortage Expected"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries"
+          },
+          "class_before": {
+            "type": "string",
+            "title": "Class Before"
+          },
+          "class_after": {
+            "type": "string",
+            "title": "Class After"
+          },
+          "supply_before": {
+            "type": "string",
+            "title": "Supply Before"
+          },
+          "supply_after": {
+            "type": "string",
+            "title": "Supply After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "inn",
+          "lost_share_pct",
+          "steps",
+          "on_hand_units",
+          "monthly_demand_units",
+          "cover_months",
+          "gap_months",
+          "shortage_expected",
+          "countries",
+          "class_before",
+          "class_after",
+          "supply_before",
+          "supply_after"
+        ],
+        "title": "AffectedGroup"
+      },
+      "Blocker": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "missing": {
+            "type": "string",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "inn",
+          "final_class",
+          "missing"
+        ],
+        "title": "Blocker"
+      },
+      "Change": {
+        "properties": {
+          "when": {
+            "type": "string",
+            "format": "date-time",
+            "title": "When"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "table": {
+            "type": "string",
+            "title": "Table"
+          },
+          "row": {
+            "type": "string",
+            "title": "Row"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old": {
+            "type": "string",
+            "title": "Old"
+          },
+          "new": {
+            "type": "string",
+            "title": "New"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "when",
+          "user",
+          "action",
+          "table",
+          "row",
+          "field",
+          "old",
+          "new",
+          "detail"
+        ],
+        "title": "Change"
+      },
+      "DataQuality": {
+        "properties": {
+          "load_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Load Issues"
+          },
+          "export_blockers": {
+            "items": {
+              "$ref": "#/components/schemas/Blocker"
+            },
+            "type": "array",
+            "title": "Export Blockers"
+          },
+          "data_gaps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Data Gaps"
+          },
+          "signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "load_issues",
+          "export_blockers",
+          "data_gaps",
+          "signoffs"
+        ],
+        "title": "DataQuality"
+      },
+      "Dataset": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "imported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Imported At"
+          },
+          "imported_by": {
+            "type": "string",
+            "title": "Imported By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "imported_at",
+          "imported_by"
+        ],
+        "title": "Dataset"
+      },
+      "EditRequest": {
+        "properties": {
+          "table": {
+            "type": "string",
+            "title": "Table"
+          },
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "table",
+          "row_key",
+          "field",
+          "value",
+          "user"
+        ],
+        "title": "EditRequest"
+      },
+      "EditResponse": {
+        "properties": {
+          "old_value": {
+            "type": "string",
+            "title": "Old Value"
+          },
+          "new_value": {
+            "type": "string",
+            "title": "New Value"
+          },
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_value",
+          "new_value",
+          "cleared_signoffs"
+        ],
+        "title": "EditResponse"
+      },
+      "ExportCheck": {
+        "properties": {
+          "group_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Group Ids"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "shareable_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Shareable Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_ids",
+          "blockers",
+          "shareable_groups"
+        ],
+        "title": "ExportCheck"
+      },
+      "ExportRequest": {
+        "properties": {
+          "group_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Group Ids"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "docx",
+              "pdf"
+            ],
+            "title": "Format",
+            "default": "pdf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_ids"
+        ],
+        "title": "ExportRequest"
+      },
+      "GroupResult": {
+        "properties": {
+          "product_group_id": {
+            "type": "string",
+            "title": "Product Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "pharmaceutical_form": {
+            "type": "string",
+            "title": "Pharmaceutical Form"
+          },
+          "atc": {
+            "type": "string",
+            "title": "Atc"
+          },
+          "routes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
+          "product_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Product Ids"
+          },
+          "in_scope": {
+            "type": "boolean",
+            "title": "In Scope"
+          },
+          "scope_reason": {
+            "type": "string",
+            "title": "Scope Reason"
+          },
+          "rx_countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rx Countries"
+          },
+          "union_list_match": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Union List Match"
+          },
+          "pi1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pi1"
+          },
+          "pi2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pi2"
+          },
+          "pi3": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pi3"
+          },
+          "eu_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eu Share Pct"
+          },
+          "max_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Country"
+          },
+          "max_country_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Country Share Pct"
+          },
+          "market_share_by_country": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Market Share By Country"
+          },
+          "sc_c1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sc C1"
+          },
+          "sc_c2": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sc C2"
+          },
+          "sc_c3": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sc C3"
+          },
+          "sc_c4": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sc C4"
+          },
+          "structural": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structural"
+          },
+          "limited_vulnerabilities": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limited Vulnerabilities"
+          },
+          "notification_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notification Count"
+          },
+          "sc_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sc Level"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
+          "final_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Class"
+          },
+          "on_crisis_list": {
+            "type": "boolean",
+            "title": "On Crisis List",
+            "default": false
+          },
+          "completeness_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Completeness Issues"
+          },
+          "data_gaps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Data Gaps"
+          },
+          "why": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WhyEntry"
+            },
+            "type": "object",
+            "title": "Why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_group_id",
+          "inn",
+          "pharmaceutical_form",
+          "atc",
+          "routes",
+          "product_ids",
+          "in_scope",
+          "scope_reason",
+          "rx_countries",
+          "why"
+        ],
+        "title": "GroupResult"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryEvent": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "root_cause_code": {
+            "type": "string",
+            "title": "Root Cause Code"
+          },
+          "point_in_supply_chain_code": {
+            "type": "string",
+            "title": "Point In Supply Chain Code"
+          },
+          "mitigation_codes": {
+            "type": "string",
+            "title": "Mitigation Codes"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "duration_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Days"
+          },
+          "notifications": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryNotification"
+            },
+            "type": "array",
+            "title": "Notifications"
+          },
+          "counted_notifications": {
+            "type": "integer",
+            "title": "Counted Notifications"
+          },
+          "in_history_window": {
+            "type": "boolean",
+            "title": "In History Window"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "start_date",
+          "end_date",
+          "status",
+          "root_cause_code",
+          "point_in_supply_chain_code",
+          "mitigation_codes",
+          "notes",
+          "duration_days",
+          "notifications",
+          "counted_notifications",
+          "in_history_window"
+        ],
+        "title": "HistoryEvent"
+      },
+      "HistoryNotification": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "counted": {
+            "type": "boolean",
+            "title": "Counted"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "country",
+          "counted",
+          "reason"
+        ],
+        "title": "HistoryNotification"
+      },
+      "MapSite": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "volume_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Share Pct"
+          },
+          "approval_status": {
+            "type": "string",
+            "title": "Approval Status"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "activation_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Time Days"
+          },
+          "single_source": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Source"
+          },
+          "vulnerable": {
+            "type": "boolean",
+            "title": "Vulnerable"
+          },
+          "vulnerabilities": {
+            "items": {
+              "$ref": "#/components/schemas/Vulnerability"
+            },
+            "type": "array",
+            "title": "Vulnerabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "city",
+          "country",
+          "material",
+          "volume_share_pct",
+          "approval_status",
+          "active",
+          "activation_time_days",
+          "vulnerable",
+          "vulnerabilities"
+        ],
+        "title": "MapSite"
+      },
+      "MapStep": {
+        "properties": {
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "step_name": {
+            "type": "string",
+            "title": "Step Name"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/MapSite"
+            },
+            "type": "array",
+            "title": "Sites"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_code",
+          "step_name",
+          "sites"
+        ],
+        "title": "MapStep"
+      },
+      "Portfolio": {
+        "properties": {
+          "dataset_id": {
+            "type": "integer",
+            "title": "Dataset Id"
+          },
+          "dataset_name": {
+            "type": "string",
+            "title": "Dataset Name"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "dataset_name",
+          "as_of",
+          "summary",
+          "countries",
+          "rows"
+        ],
+        "title": "Portfolio"
+      },
+      "PortfolioRow": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "form": {
+            "type": "string",
+            "title": "Form"
+          },
+          "products": {
+            "type": "string",
+            "title": "Products"
+          },
+          "markets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Markets"
+          },
+          "in_scope": {
+            "type": "boolean",
+            "title": "In Scope"
+          },
+          "patient_impact": {
+            "type": "string",
+            "title": "Patient Impact"
+          },
+          "supply_risk": {
+            "type": "string",
+            "title": "Supply Risk"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review"
+          },
+          "eu_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eu Share Pct"
+          },
+          "notifications": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notifications"
+          },
+          "completeness_issues": {
+            "type": "integer",
+            "title": "Completeness Issues"
+          },
+          "data_gaps": {
+            "type": "integer",
+            "title": "Data Gaps"
+          },
+          "scope_reason": {
+            "type": "string",
+            "title": "Scope Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "inn",
+          "form",
+          "products",
+          "markets",
+          "in_scope",
+          "patient_impact",
+          "supply_risk",
+          "final_class",
+          "needs_review",
+          "eu_share_pct",
+          "notifications",
+          "completeness_issues",
+          "data_gaps",
+          "scope_reason"
+        ],
+        "title": "PortfolioRow"
+      },
+      "ProductDetails": {
+        "properties": {
+          "group": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Group"
+          },
+          "products": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "products"
+        ],
+        "title": "ProductDetails"
+      },
+      "ReviewResponse": {
+        "properties": {
+          "compared_with": {
+            "type": "string",
+            "title": "Compared With"
+          },
+          "triggers": {
+            "items": {
+              "$ref": "#/components/schemas/Trigger"
+            },
+            "type": "array",
+            "title": "Triggers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "compared_with",
+          "triggers"
+        ],
+        "title": "ReviewResponse"
+      },
+      "SignoffRequest": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "section",
+          "user"
+        ],
+        "title": "SignoffRequest"
+      },
+      "SignoffStatus": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "owner_role": {
+            "type": "string",
+            "title": "Owner Role"
+          },
+          "signed": {
+            "type": "boolean",
+            "title": "Signed"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section",
+          "owner_role",
+          "signed",
+          "user",
+          "signed_at"
+        ],
+        "title": "SignoffStatus"
+      },
+      "Summary": {
+        "properties": {
+          "groups": {
+            "type": "integer",
+            "title": "Groups"
+          },
+          "in_scope": {
+            "type": "integer",
+            "title": "In Scope"
+          },
+          "out_of_scope": {
+            "type": "integer",
+            "title": "Out Of Scope"
+          },
+          "HIGH": {
+            "type": "integer",
+            "title": "High"
+          },
+          "MEDIUM": {
+            "type": "integer",
+            "title": "Medium"
+          },
+          "LOW": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "needs_review": {
+            "type": "integer",
+            "title": "Needs Review"
+          },
+          "export_blocked": {
+            "type": "integer",
+            "title": "Export Blocked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "groups",
+          "in_scope",
+          "out_of_scope",
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "needs_review",
+          "export_blocked"
+        ],
+        "title": "Summary"
+      },
+      "SupplyMap": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/MapStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "unplaced_vulnerabilities": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Unplaced Vulnerabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "steps",
+          "unplaced_vulnerabilities"
+        ],
+        "title": "SupplyMap"
+      },
+      "Trigger": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "code",
+          "message"
+        ],
+        "title": "Trigger"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vulnerability": {
+        "properties": {
+          "vulnerability_id": {
+            "type": "string",
+            "title": "Vulnerability Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "mitigation": {
+            "type": "string",
+            "title": "Mitigation"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vulnerability_id",
+          "type",
+          "description",
+          "mitigation",
+          "status"
+        ],
+        "title": "Vulnerability"
+      },
+      "WhatIfRequest": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "months": {
+            "type": "number",
+            "maximum": 60.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "months"
+        ],
+        "title": "WhatIfRequest"
+      },
+      "WhatIfResponse": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "site_name": {
+            "type": "string",
+            "title": "Site Name"
+          },
+          "months": {
+            "type": "number",
+            "title": "Months"
+          },
+          "affected": {
+            "items": {
+              "$ref": "#/components/schemas/AffectedGroup"
+            },
+            "type": "array",
+            "title": "Affected"
+          },
+          "registered_only": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Registered Only"
+          },
+          "countries_at_risk": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries At Risk"
+          },
+          "tenders_at_risk": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tenders At Risk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "site_name",
+          "months",
+          "affected",
+          "registered_only",
+          "countries_at_risk",
+          "tenders_at_risk"
+        ],
+        "title": "WhatIfResponse"
+      },
+      "WhyEntry": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule",
+          "source",
+          "summary",
+          "inputs"
+        ],
+        "title": "WhyEntry"
+      }
+    }
+  }
+}

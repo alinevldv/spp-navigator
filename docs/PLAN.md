@@ -124,7 +124,7 @@ Progress: README, screenshots, sample export, banner and deployment files (`requ
 
 ---
 
-## ☐ Step 9: API (phase B)
+## ☑ Step 9: API (phase B)
 
 **Goal:** expose the engine to any front end.
 

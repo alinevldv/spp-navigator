@@ -56,6 +56,18 @@ streamlit run app/streamlit_app.py
 
 The app creates `spp_navigator.sqlite` in the project folder and imports Alpenrose on first start. Set `SPP_DB_URL` to use another database (for example `postgresql+psycopg://…`). To try another company, import CSV files with the same names and columns as `data/alpenrose/` from the sidebar.
 
+## The API
+
+The same engine is available over HTTP (FastAPI), for the TypeScript front end or any other client:
+
+```bash
+pip install -e ".[api]"
+uvicorn api.main:create_app --factory --reload      # docs at http://localhost:8000/docs
+python -m api.export_openapi                        # refresh api/openapi.json after changing the API
+```
+
+Endpoints cover the portfolio, product detail with the "why", supply map, shortage history, data quality, export (file, or 422 with the blockers), what-if, review triggers, edits, sign-offs and the change history. Set `SPP_API_URL=http://localhost:8000` before starting Streamlit to make its portfolio page read through the API.
+
 ## Deploying (Streamlit Community Cloud)
 
 1. Push this repository to GitHub.

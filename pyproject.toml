@@ -17,6 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 app = ["streamlit>=1.40", "pandas>=2.2"]
 export = ["python-docx>=1.1", "reportlab>=4.0", "pillow>=10.1"]
+api = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
@@ -24,7 +25,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests"]
+pythonpath = ["src", "tests", "."]
 
 [tool.ruff]
 line-length = 110
@@ -32,3 +33,7 @@ extend-exclude = ["data"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares request inputs as Depends(...) / Query(...) defaults; that is its intended style.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

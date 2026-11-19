@@ -2,16 +2,26 @@
 
 import pandas as pd
 import streamlit as st
+from api_client import api_url, client, fetch_portfolio
 from ui import style_levels
 
 from spp_navigator.views import filter_rows, portfolio_countries, portfolio_rows, summary_counts
 
 data = st.session_state["data"]
-rows = portfolio_rows(data.results, data.ds)
-counts = summary_counts(rows)
+source = api_url()
+if source:  # optional: read through the HTTP API (PLAN.md step 9)
+    with client(source) as http:
+        remote = fetch_portfolio(http, data.name, data.as_of)
+    rows, counts = remote["rows"], remote["summary"]
+else:
+    rows = portfolio_rows(data.results, data.ds)
+    counts = summary_counts(rows)
 
 st.title("Portfolio")
-st.caption(f"{data.name} · assessed as of {data.as_of.isoformat()}")
+st.caption(
+    f"{data.name} · assessed as of {data.as_of.isoformat()}"
+    + (f" · data from the API at {source}" if source else "")
+)
 
 tiles = st.columns(7)
 for col, (label, key, help_text) in zip(

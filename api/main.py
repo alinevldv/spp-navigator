@@ -1,0 +1,310 @@
+"""FastAPI service over the SPP Navigator engine (PLAN.md step 9). Interface layer: no business logic.
+
+Run locally:  uvicorn api.main:create_app --factory --reload   (schema at /openapi.json, docs at /docs)
+Settings (environment): SPP_DB_URL (database, default a SQLite file in the project folder),
+SPP_CORS_ORIGINS (comma-separated web origins allowed to call the API, default http://localhost:3000).
+"""
+
+import os
+from dataclasses import asdict, is_dataclass
+from datetime import date
+from enum import Enum
+from pathlib import Path
+from typing import Any
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+
+from spp_navigator.config import load_config
+from spp_navigator.database import (
+    change_history,
+    connect,
+    dataset_id_by_name,
+    dataset_version,
+    import_csv_folder,
+    list_datasets,
+    load_from_db,
+    rows_for_editing,
+    sign_off,
+    stored_tables,
+    update_value,
+)
+from spp_navigator.export import export_spp
+from spp_navigator.loaders import Dataset
+from spp_navigator.pipeline import assess_dataset
+from spp_navigator.reference import UnionList, load_union_list_details
+from spp_navigator.review import demo_new_version, review_triggers
+from spp_navigator.spp_document import export_blockers, shareable_groups
+from spp_navigator.views import (
+    filter_rows,
+    portfolio_countries,
+    portfolio_rows,
+    product_details,
+    shortage_history,
+    signoff_overview,
+    signoff_status,
+    summary_counts,
+    supply_map,
+)
+from spp_navigator.whatif import site_stops
+
+from . import schemas
+
+ROOT = Path(__file__).resolve().parents[1]
+ALPENROSE_NAME = "Alpenrose Pharma (fictional)"
+DEMO_AS_OF = date(2026, 11, 19)  # the as-of date the Alpenrose answer key assumes
+MIME = {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "pdf": "application/pdf",
+}
+
+
+class Engine:
+    """Everything the endpoints share: database, rules, Union list, and a small results cache."""
+
+    def __init__(self, db_url: str) -> None:
+        self.db = connect(db_url)
+        if dataset_id_by_name(self.db, ALPENROSE_NAME) is None:
+            import_csv_folder(self.db, ALPENROSE_NAME, ROOT / "data" / "alpenrose", user="first start")
+        self.cfg = load_config(ROOT / "config" / "rules.yaml")
+        self.union_list: UnionList = load_union_list_details(
+            ROOT / "docs" / "sources" / "union-list-critical-medicines-en.xlsx"
+        )
+        self._cache: dict[tuple[int, int, date], tuple[Dataset, dict]] = {}
+
+    def assessed(self, dataset_id: int, as_of: date) -> tuple[Dataset, dict[str, dict]]:
+        """The dataset and its assessment; cached until the dataset changes (its version grows)."""
+        if dataset_id not in {d["id"] for d in list_datasets(self.db)}:
+            raise HTTPException(404, f"Dataset {dataset_id} not found")
+        key = (dataset_id, dataset_version(self.db, dataset_id), as_of)
+        if key not in self._cache:
+            if len(self._cache) > 16:
+                self._cache.clear()
+            ds = load_from_db(self.db, dataset_id)
+            self._cache[key] = (ds, assess_dataset(ds, self.union_list, self.cfg, as_of))
+        return self._cache[key]
+
+
+def create_app(db_url: str | None = None) -> FastAPI:
+    """Build the API. Tests pass 'sqlite://' for a throwaway in-memory database."""
+    url = db_url or os.environ.get("SPP_DB_URL", f"sqlite:///{ROOT / 'spp_navigator.sqlite'}")
+    app = FastAPI(
+        title="SPP Navigator API",
+        version="0.1.0",
+        description="EU Shortage Prevention Plans scored with EMA's rules (EMA/160238/2026). "
+        "Fictional data. Not for regulatory use.",
+    )
+    origins = os.environ.get("SPP_CORS_ORIGINS", "http://localhost:3000").split(",")
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
+    app.state.engine = Engine(url)
+
+    def engine(request: Request) -> Engine:
+        return request.app.state.engine
+
+    def group_or_404(results: dict, gid: str) -> dict:
+        if gid not in results:
+            raise HTTPException(404, f"Product group {gid} not found")
+        return results[gid]
+
+    AsOf = Query(DEMO_AS_OF, description="Assessment date (YYYY-MM-DD)")
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/datasets", response_model=list[schemas.Dataset])
+    def datasets(e: Engine = Depends(engine)):
+        return list_datasets(e.db)
+
+    @app.get("/datasets/{dataset_id}/portfolio", response_model=schemas.Portfolio)
+    def portfolio(
+        dataset_id: int,
+        as_of: date = AsOf,
+        final_class: list[str] | None = Query(None, description="Keep only these classes"),
+        country: str | None = Query(None, description="Keep only groups marketed here"),
+        e: Engine = Depends(engine),
+    ):
+        ds, results = e.assessed(dataset_id, as_of)
+        rows = portfolio_rows(results, ds)
+        name = next(d["name"] for d in list_datasets(e.db) if d["id"] == dataset_id)
+        return {
+            "dataset_id": dataset_id,
+            "dataset_name": name,
+            "as_of": as_of,
+            "summary": summary_counts(rows),
+            "countries": portfolio_countries(rows),
+            "rows": filter_rows(rows, set(final_class or []), country),
+        }
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}", response_model=schemas.GroupResult)
+    def group(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        _, results = e.assessed(dataset_id, as_of)
+        return jsonable(group_or_404(results, gid))
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/details", response_model=schemas.ProductDetails)
+    def details(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        return jsonable(product_details(ds, gid))
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/supply-map", response_model=schemas.SupplyMap)
+    def map_(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        return jsonable(supply_map(ds, gid))
+
+    @app.get(
+        "/datasets/{dataset_id}/groups/{gid}/shortage-history", response_model=list[schemas.HistoryEvent]
+    )
+    def history(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        return jsonable(shortage_history(ds, gid, as_of, e.cfg))
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/signoffs", response_model=list[schemas.SignoffStatus])
+    def group_signoffs(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        return signoff_status(ds, e.cfg, gid)
+
+    @app.get("/datasets/{dataset_id}/data-quality", response_model=schemas.DataQuality)
+    def data_quality(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        ds, results = e.assessed(dataset_id, as_of)
+        blockers = [
+            {"group": gid, "inn": r["inn"], "final_class": r["final_class"].value, "missing": issue}
+            for gid, r in results.items()
+            if r["in_scope"]
+            for issue in r["completeness_issues"]
+        ]
+        return {
+            "load_issues": ds.issues,
+            "export_blockers": blockers,
+            "data_gaps": jsonable(ds.tables.get("data_gaps", [])),
+            "signoffs": signoff_overview(ds, e.cfg, results),
+        }
+
+    @app.get("/datasets/{dataset_id}/export-check", response_model=schemas.ExportCheck)
+    def export_check(
+        dataset_id: int, group_ids: list[str] = Query(...), as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        ds, results = e.assessed(dataset_id, as_of)
+        first = group_or_404(results, group_ids[0])
+        return {
+            "group_ids": group_ids,
+            "blockers": export_blockers(group_ids, ds, results),
+            "shareable_groups": shareable_groups(group_ids[0], ds, results) if first["in_scope"] else [],
+        }
+
+    @app.post(
+        "/datasets/{dataset_id}/export",
+        responses={
+            200: {"content": {MIME["pdf"]: {}, MIME["docx"]: {}}},
+            422: {"description": "Export blocked"},
+        },
+        response_class=Response,
+    )
+    def export(dataset_id: int, body: schemas.ExportRequest, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """The SPP as a file. Refused with 422 and the list of blockers if it is incomplete (R-G-8)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        result = export_spp(body.group_ids, ds, results, e.cfg, as_of, formats=(body.format,))
+        if not result.ok:
+            raise HTTPException(422, {"message": "Export blocked", "blockers": result.blockers})
+        content = result.pdf if body.format == "pdf" else result.docx
+        return Response(
+            content,
+            media_type=MIME[body.format],
+            headers={
+                "Content-Disposition": f'attachment; filename="{result.file_stem}.{body.format}"',
+                "X-Export-Seconds": f"{result.seconds:.3f}",
+                "Access-Control-Expose-Headers": "Content-Disposition, X-Export-Seconds",
+            },
+        )
+
+    @app.post("/datasets/{dataset_id}/what-if", response_model=schemas.WhatIfResponse)
+    def what_if(
+        dataset_id: int, body: schemas.WhatIfRequest, as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        ds, results = e.assessed(dataset_id, as_of)
+        if body.site_id not in {s["site_id"] for s in ds.tables.get("sites", [])}:
+            raise HTTPException(404, f"Site {body.site_id} not found")
+        w = site_stops(ds, results, e.union_list, e.cfg, as_of, body.site_id, body.months)
+        out = jsonable(w)
+        for a, src in zip(out["affected"], w.affected, strict=True):
+            a["shortage_expected"] = src.shortage_expected
+        return out
+
+    @app.get("/datasets/{dataset_id}/review", response_model=schemas.ReviewResponse)
+    def review(
+        dataset_id: int,
+        previous_id: int | None = Query(None, description="Older version to compare with; omit for the demo"),
+        as_of: date = AsOf,
+        e: Engine = Depends(engine),
+    ):
+        """R-G-7. Plans to update between an older version (previous_id) and this dataset. Without
+        previous_id, compares this dataset with a fictional changed copy of it (demo)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        if previous_id is None:
+            old_ds, old_results, new_ds = ds, results, demo_new_version(ds)
+            new_results = assess_dataset(new_ds, e.union_list, e.cfg, as_of)
+            label = "demo changes (fictional)"
+        else:
+            old_ds, old_results = e.assessed(previous_id, as_of)
+            new_ds, new_results = ds, results
+            label = f"dataset {previous_id}"
+        found = review_triggers(old_ds, old_results, new_ds, new_results, e.cfg)
+        return {
+            "compared_with": label,
+            "triggers": [
+                {"group_id": g, "code": t.code, "message": t.message} for g, ts in found.items() for t in ts
+            ],
+        }
+
+    @app.get("/datasets/{dataset_id}/tables", response_model=list[str])
+    def tables(dataset_id: int, e: Engine = Depends(engine)):
+        return stored_tables(e.db, dataset_id)
+
+    @app.get("/datasets/{dataset_id}/tables/{table}", response_model=list[dict[str, Any]])
+    def table_rows(dataset_id: int, table: str, group_id: str | None = None, e: Engine = Depends(engine)):
+        return rows_for_editing(e.db, dataset_id, table, group_id)
+
+    @app.patch("/datasets/{dataset_id}/records", response_model=schemas.EditResponse)
+    def edit(dataset_id: int, body: schemas.EditRequest, e: Engine = Depends(engine)):
+        try:
+            result = update_value(
+                e.db, dataset_id, body.table, body.row_key, body.field, body.value, body.user, e.cfg
+            )
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err)) from err
+        return asdict(result)
+
+    @app.post("/datasets/{dataset_id}/signoffs", status_code=201)
+    def add_signoff(
+        dataset_id: int, body: schemas.SignoffRequest, e: Engine = Depends(engine)
+    ) -> dict[str, str]:
+        try:
+            sign_off(e.db, dataset_id, body.group_id, body.section, body.user, e.cfg)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        return {"status": "signed"}
+
+    @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
+    def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):
+        return change_history(e.db, dataset_id, limit)
+
+    return app
+
+
+def jsonable(value: Any) -> Any:
+    """Plain JSON-ready values: levels as their names, dates as dates, dataclasses as dicts."""
+    if isinstance(value, Enum):
+        return value.value
+    if is_dataclass(value) and not isinstance(value, type):
+        return jsonable(asdict(value))
+    if isinstance(value, dict):
+        return {k: jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [jsonable(v) for v in value]
+    return value
