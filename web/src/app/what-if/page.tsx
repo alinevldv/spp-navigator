@@ -1,7 +1,7 @@
 "use client";
 // What-if: a site stops for N months; and review triggers (R-G-7).
 import { Info } from "@/components/Info";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DataTable, Loading, Tabs, Tile } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
@@ -21,6 +21,11 @@ export default function WhatIfPage() {
 function WhatIf() {
   const { datasetId, asOf } = useSettings();
   const [site, setSite] = useState("S05");
+  useEffect(() => {
+    // "Stop this site…" links from the dependencies page pass ?site=S16
+    const preset = new URLSearchParams(window.location.search).get("site");
+    if (preset) setSite(preset);
+  }, []);
   const [months, setMonths] = useState(6);
   const sites = useApi(
     async () => unwrap(await api.GET("/datasets/{dataset_id}/tables/{table}", { params: { path: { dataset_id: datasetId, table: "sites" } } })),

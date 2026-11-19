@@ -420,6 +420,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dependencies
+         * @description Sites ranked by how much the portfolio depends on them (single points of failure, step 15).
+         */
+        get: operations["dependencies_datasets__dataset_id__dependencies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -946,6 +966,42 @@ export interface components {
             user: string;
             /** Signed At */
             signed_at: string | null;
+        };
+        /** SiteDependencies */
+        SiteDependencies: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** City */
+            city: string;
+            /** Country */
+            country: string;
+            /** Groups */
+            groups: string[];
+            /** Single Point Groups */
+            single_point_groups: string[];
+            /** High Single Point Groups */
+            high_single_point_groups: string[];
+            /** Dependencies */
+            dependencies: components["schemas"]["SiteDependency"][];
+        };
+        /** SiteDependency */
+        SiteDependency: {
+            /** Group Id */
+            group_id: string;
+            /** Final Class */
+            final_class: string;
+            /** Step Code */
+            step_code: string;
+            /** Material */
+            material: string;
+            /** Volume Share Pct */
+            volume_share_pct: number | null;
+            /** Alternatives */
+            alternatives: string[];
+            /** Single Point */
+            single_point: boolean;
         };
         /** Summary */
         Summary: {
@@ -1831,6 +1887,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SensitivityChange"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dependencies_datasets__dataset_id__dependencies_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDependencies"][];
                 };
             };
             /** @description Validation Error */

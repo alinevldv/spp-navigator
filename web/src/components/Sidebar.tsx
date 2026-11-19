@@ -8,6 +8,7 @@ import { useApi } from "@/lib/useApi";
 const LINKS = [
   ["/", "Portfolio"],
   ["/supply-map", "Supply chain map"],
+  ["/dependencies", "Single points of failure"],
   ["/plan", "Fill in the plan"],
   ["/export", "Export SPP"],
   ["/what-if", "What-if and review"],

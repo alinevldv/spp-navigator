@@ -222,7 +222,7 @@ Progress: CI workflow written and every job's commands pass locally; it runs on 
 
 ---
 
-## ☐ Step 15: Single points of failure
+## ☑ Step 15: Single points of failure
 
 **Goal:** rank the sites and suppliers the portfolio depends on most.
 

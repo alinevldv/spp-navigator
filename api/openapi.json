@@ -1336,6 +1336,63 @@
         }
       }
     },
+    "/datasets/{dataset_id}/dependencies": {
+      "get": {
+        "summary": "Dependencies",
+        "description": "Sites ranked by how much the portfolio depends on them (single points of failure, step 15).",
+        "operationId": "dependencies_datasets__dataset_id__dependencies_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteDependencies"
+                  },
+                  "title": "Response Dependencies Datasets  Dataset Id  Dependencies Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -2891,6 +2948,119 @@
           "signed_at"
         ],
         "title": "SignoffStatus"
+      },
+      "SiteDependencies": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "single_point_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Single Point Groups"
+          },
+          "high_single_point_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "High Single Point Groups"
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/SiteDependency"
+            },
+            "type": "array",
+            "title": "Dependencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "city",
+          "country",
+          "groups",
+          "single_point_groups",
+          "high_single_point_groups",
+          "dependencies"
+        ],
+        "title": "SiteDependencies"
+      },
+      "SiteDependency": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "volume_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Share Pct"
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "single_point": {
+            "type": "boolean",
+            "title": "Single Point"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "final_class",
+          "step_code",
+          "material",
+          "volume_share_pct",
+          "alternatives",
+          "single_point"
+        ],
+        "title": "SiteDependency"
       },
       "Summary": {
         "properties": {

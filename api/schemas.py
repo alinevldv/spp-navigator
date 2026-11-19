@@ -326,3 +326,24 @@ class SensitivityChange(BaseModel):
     final_after: str
     near: bool
     changes_final: bool
+
+
+class SiteDependency(BaseModel):
+    group_id: str
+    final_class: str
+    step_code: str
+    material: str
+    volume_share_pct: float | None
+    alternatives: list[str]
+    single_point: bool
+
+
+class SiteDependencies(BaseModel):
+    site_id: str
+    name: str
+    city: str
+    country: str
+    groups: list[str]
+    single_point_groups: list[str]
+    high_single_point_groups: list[str]
+    dependencies: list[SiteDependency]

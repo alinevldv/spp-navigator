@@ -218,3 +218,9 @@ def test_risk_matrix_and_sensitivity_endpoints(client, dataset_id):
         r["group"]: r for r in client.get(f"/datasets/{dataset_id}/portfolio", params=AS_OF).json()["rows"]
     }
     assert rows["G05"]["near_threshold"] and not rows["G01"]["near_threshold"]
+
+
+def test_dependencies_endpoint(client, dataset_id):
+    ranked = client.get(f"/datasets/{dataset_id}/dependencies", params=AS_OF).json()
+    s11 = next(s for s in ranked if s["site_id"] == "S11")
+    assert s11["single_point_groups"] == ["G01"] and s11["groups"] == ["G01", "G02"]

@@ -35,6 +35,7 @@ from spp_navigator.database import (
     update_value,
 )
 from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
+from spp_navigator.dependencies import site_dependencies
 from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
@@ -374,6 +375,20 @@ def create_app(db_url: str | None = None) -> FastAPI:
         return [
             {**asdict(c), "changes_final": c.changes_final}
             for c in sensitivity(group_or_404(results, gid), e.cfg)
+        ]
+
+    @app.get("/datasets/{dataset_id}/dependencies", response_model=list[schemas.SiteDependencies])
+    def dependencies(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Sites ranked by how much the portfolio depends on them (single points of failure, step 15)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        return [
+            {
+                **asdict(sd),
+                "groups": sd.groups,
+                "single_point_groups": sd.single_point_groups,
+                "high_single_point_groups": sd.high_single_point_groups,
+            }
+            for sd in site_dependencies(ds, results, e.cfg)
         ]
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])

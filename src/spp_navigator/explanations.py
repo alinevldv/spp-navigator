@@ -251,6 +251,20 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "production volume, and the vulnerabilities and dependencies of each site.",
             f"SC-MAP, {S2} 2(b)(i)",
         ),
+        "single_point": e(
+            "Single point of failure",
+            "If this site stops, the product loses that step completely: there is no other approved or submitted "
+            "site for the same step and material (an inactive backup counts as an alternative, as in SC-C1), or "
+            "the site is the only qualified supplier of a key input.",
+            "R-SC-1 site counting; company analysis",
+        ),
+        "dependency_rank": e(
+            "Dependency ranking",
+            "Sites ordered by the number of HIGH products for which they are a single point of failure, then by "
+            "all products for which they are one, then by how many products they serve. The top sites are where "
+            "a disruption would hurt most.",
+            "Company analysis (no EMA rule)",
+        ),
         "map_vulnerable": e(
             "Red border",
             "The site has an open vulnerability without mitigation (SC-C4).",
