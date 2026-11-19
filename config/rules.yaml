@@ -66,3 +66,6 @@ early_warning:                      # stock early warning (company policy, step 
 review_calendar:                    # plan review schedule (company policy, step 21; R-G-6, R-G-7)
   interval_months: 12               # review each plan at least yearly (with the product quality review)
   due_soon_days: 30
+
+requests:                           # authority requests (R-G-2, R-G-3)
+  deadline_days: 2                  # R-G-3: two days to submit after a request (calendar days)

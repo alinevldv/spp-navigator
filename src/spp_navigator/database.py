@@ -140,6 +140,22 @@ class PlanVersionRecord(Base):
     docx: Mapped[bytes] = mapped_column(LargeBinary)
 
 
+class RequestRecord(Base):
+    """An authority's request for an SPP (R-G-2) and what happened to it (step 22)."""
+
+    __tablename__ = "requests"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    authority: Mapped[str] = mapped_column(String(200))
+    country: Mapped[str] = mapped_column(String(10))
+    group_ids: Mapped[str] = mapped_column(String(500))
+    received_at: Mapped[datetime] = mapped_column(DateTime)
+    logged_by: Mapped[str] = mapped_column(String(200))
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    submitted_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    plan_version_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -670,3 +686,89 @@ def plan_version_file(engine: Engine, version_id: int, fmt: str) -> tuple[bytes,
             return None
         stem = f"SPP_{r.group_ids.replace(',', '_')}_v{r.id}_{r.created_at.date().isoformat()}"
         return (r.pdf if fmt == "pdf" else r.docx), stem
+
+
+# ---- authority requests (step 22) ---------------------------------------------------------------
+
+
+def create_request(
+    engine: Engine,
+    dataset_id: int,
+    authority: str,
+    country: str,
+    group_ids: list[str],
+    received_at: datetime,
+    user: str,
+) -> int:
+    """Log an authority's request for an SPP (R-G-2). Returns its id."""
+    with Session(engine) as s, s.begin():
+        r = RequestRecord(
+            dataset_id=dataset_id,
+            authority=authority.strip(),
+            country=country.strip().upper(),
+            group_ids=",".join(group_ids),
+            received_at=received_at,
+            logged_by=user.strip(),
+        )
+        s.add(r)
+        s.flush()
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=datetime.now(),
+                user=user.strip(),
+                action="request_logged",
+                detail=f"request {r.id} from {authority} ({country}) for {', '.join(group_ids)}",
+            )
+        )
+        return r.id
+
+
+def list_requests(engine: Engine, dataset_id: int) -> list[dict]:
+    """All requests, newest first."""
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(RequestRecord)
+            .where(RequestRecord.dataset_id == dataset_id)
+            .order_by(RequestRecord.id.desc())
+        )
+        return [
+            {
+                "id": r.id,
+                "authority": r.authority,
+                "country": r.country,
+                "group_ids": r.group_ids.split(","),
+                "received_at": r.received_at,
+                "logged_by": r.logged_by,
+                "submitted_at": r.submitted_at,
+                "submitted_by": r.submitted_by,
+                "plan_version_id": r.plan_version_id,
+            }
+            for r in rows
+        ]
+
+
+def mark_submitted(
+    engine: Engine,
+    dataset_id: int,
+    request_id: int,
+    plan_version_id: int,
+    user: str,
+    now: datetime | None = None,
+) -> None:
+    """Record that the plan for a request was sent, linked to the stored plan version."""
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        r = s.get(RequestRecord, request_id)
+        if r is None or r.dataset_id != dataset_id:
+            raise KeyError(f"Request {request_id} not found")
+        r.submitted_at, r.submitted_by, r.plan_version_id = now, user.strip(), plan_version_id
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user.strip(),
+                action="request_submitted",
+                detail=f"request {request_id} answered with plan version {plan_version_id}",
+            )
+        )

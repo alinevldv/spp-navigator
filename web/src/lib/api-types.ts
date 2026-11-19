@@ -618,6 +618,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Requests
+         * @description Every request with its deadline, time left and checklist.
+         */
+        get: operations["requests_datasets__dataset_id__requests_get"];
+        put?: never;
+        /**
+         * New Request
+         * @description Log an authority's request for an SPP (R-G-2); the two-day deadline starts (R-G-3).
+         */
+        post: operations["new_request_datasets__dataset_id__requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/requests/{rid}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Request
+         * @description Export the plan, keep it as a version linked to the request, and record it as sent.
+         */
+        post: operations["submit_request_datasets__dataset_id__requests__rid__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -728,6 +772,22 @@ export interface components {
             new: string;
             /** Detail */
             detail: string;
+        };
+        /** ChecklistItem */
+        ChecklistItem: {
+            /** Group Id */
+            group_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "blocker" | "review" | "sign-off";
+            /** Text */
+            text: string;
+            /** Owner Role */
+            owner_role: string;
+            /** Blocking */
+            blocking: boolean;
         };
         /** CountryProduct */
         CountryProduct: {
@@ -1054,6 +1114,19 @@ export interface components {
             /** Sites */
             sites: components["schemas"]["MapSite"][];
         };
+        /** NewRequest */
+        NewRequest: {
+            /** Authority */
+            authority: string;
+            /** Country */
+            country: string;
+            /** Group Ids */
+            group_ids: string[];
+            /** User */
+            user: string;
+            /** Received At */
+            received_at?: string | null;
+        };
         /** NewVersionRequest */
         NewVersionRequest: {
             /** User */
@@ -1292,6 +1365,48 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** RequestOut */
+        RequestOut: {
+            /** Id */
+            id: number;
+            /** Authority */
+            authority: string;
+            /** Country */
+            country: string;
+            /** Group Ids */
+            group_ids: string[];
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /** Hours Left */
+            hours_left: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "submitted" | "submitted late";
+            /** Logged By */
+            logged_by: string;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Submitted By */
+            submitted_by: string | null;
+            /** Plan Version Id */
+            plan_version_id: number | null;
+            /** Blockers */
+            blockers: number;
+            /** Todos */
+            todos: number;
+            /** Checklist */
+            checklist: components["schemas"]["ChecklistItem"][];
+        };
         /** ReviewDecisionRequest */
         ReviewDecisionRequest: {
             /**
@@ -1430,6 +1545,11 @@ export interface components {
             seasonal_factors: {
                 [key: string]: number;
             };
+        };
+        /** SubmitRequest */
+        SubmitRequest: {
+            /** User */
+            user: string;
         };
         /** Summary */
         Summary: {
@@ -2746,6 +2866,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarEntry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    requests_datasets__dataset_id__requests_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_request_datasets__dataset_id__requests_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_request_datasets__dataset_id__requests__rid__submit_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                rid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number | string;
+                    };
                 };
             };
             /** @description Validation Error */

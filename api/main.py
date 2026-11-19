@@ -7,7 +7,7 @@ SPP_CORS_ORIGINS (comma-separated web origins allowed to call the API, default h
 
 import os
 from dataclasses import asdict, is_dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Literal
@@ -22,13 +22,16 @@ from spp_navigator.country_view import country_view
 from spp_navigator.database import (
     change_history,
     connect,
+    create_request,
     dataset_id_by_name,
     dataset_version,
     import_csv_folder,
     latest_review_decisions,
     list_datasets,
     list_plan_versions,
+    list_requests,
     load_from_db,
+    mark_submitted,
     plan_version_file,
     record_review_decision,
     rows_for_editing,
@@ -49,6 +52,7 @@ from spp_navigator.plan_versions import compare_snapshots, plan_snapshot, review
 from spp_navigator.procedures import groups_citing, next_doc_ref, procedure_library
 from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
+from spp_navigator.requests_workflow import can_submit, checklist, deadline, hours_left
 from spp_navigator.review import demo_new_version, review_triggers
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
@@ -550,6 +554,96 @@ def create_app(db_url: str | None = None) -> FastAPI:
             asdict(c)
             for c in review_calendar(results, list_plan_versions(e.db, dataset_id), current, as_of, e.cfg)
         ]
+
+    def request_out(req: dict, ds: Dataset, results: dict, now: datetime) -> dict:
+        cfg = app.state.engine.cfg
+        due = deadline(req["received_at"], cfg)
+        items = checklist(ds, results, req["group_ids"], cfg)
+        if req["submitted_at"]:
+            status = "submitted" if req["submitted_at"] <= due else "submitted late"
+        else:
+            status = "open" if now <= due else "overdue"
+        return {
+            **req,
+            "deadline": due,
+            "hours_left": round(hours_left(due, now), 1),
+            "status": status,
+            "blockers": sum(i.blocking for i in items),
+            "todos": sum(not i.blocking for i in items),
+            "checklist": [asdict(i) for i in items],
+        }
+
+    @app.post("/datasets/{dataset_id}/requests", status_code=201)
+    def new_request(
+        dataset_id: int, body: schemas.NewRequest, as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        """Log an authority's request for an SPP (R-G-2); the two-day deadline starts (R-G-3)."""
+        _, results = e.assessed(dataset_id, as_of)
+        unknown = [g for g in body.group_ids if g not in results]
+        if unknown or not body.group_ids:
+            raise HTTPException(422, f"Unknown product group(s): {', '.join(unknown) or 'none given'}")
+        if not body.user.strip() or not body.authority.strip():
+            raise HTTPException(422, "Give the authority and who is logging the request")
+        rid = create_request(
+            e.db,
+            dataset_id,
+            body.authority,
+            body.country,
+            body.group_ids,
+            body.received_at or datetime.now(),
+            body.user,
+        )
+        return {"id": rid}
+
+    @app.get("/datasets/{dataset_id}/requests", response_model=list[schemas.RequestOut])
+    def requests(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Every request with its deadline, time left and checklist."""
+        ds, results = e.assessed(dataset_id, as_of)
+        now = datetime.now()
+        return [request_out(r, ds, results, now) for r in list_requests(e.db, dataset_id)]
+
+    @app.post("/datasets/{dataset_id}/requests/{rid}/submit")
+    def submit_request(
+        dataset_id: int,
+        rid: int,
+        body: schemas.SubmitRequest,
+        as_of: date = AsOf,
+        e: Engine = Depends(engine),
+    ) -> dict[str, int | str]:
+        """Export the plan, keep it as a version linked to the request, and record it as sent."""
+        req = next((r for r in list_requests(e.db, dataset_id) if r["id"] == rid), None)
+        if req is None:
+            raise HTTPException(404, f"Request {rid} not found")
+        if req["submitted_at"]:
+            raise HTTPException(
+                409, f"Request {rid} was already answered with plan version {req['plan_version_id']}"
+            )
+        if not body.user.strip():
+            raise HTTPException(422, "Say who is submitting")
+        ds, results = e.assessed(dataset_id, as_of)
+        items = checklist(ds, results, req["group_ids"], e.cfg)
+        if not can_submit(items):
+            raise HTTPException(
+                422,
+                {
+                    "message": "Export blocked",
+                    "blockers": [f"{i.group_id}: {i.text}" for i in items if i.blocking],
+                },
+            )
+        result = export_spp(req["group_ids"], ds, results, e.cfg, as_of)
+        vid = save_plan_version(
+            e.db,
+            dataset_id,
+            req["group_ids"],
+            body.user,
+            "request",
+            as_of,
+            plan_snapshot(ds, results, req["group_ids"]),
+            result.pdf,
+            result.docx,
+        )
+        mark_submitted(e.db, dataset_id, rid, vid, body.user)
+        return {"status": "submitted", "plan_version_id": vid}
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

@@ -414,6 +414,20 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "is due now.",
             f"R-G-6, R-G-7, {S1} §1.3; interval is company policy",
         ),
+        "requests": e(
+            "Authority requests",
+            "An SPP is sent only when an authority asks (a national authority, EMA or the Commission). From the "
+            f"moment a request is received the company has {cfg.get('requests', {}).get('deadline_days', 2)} days. "
+            "The checklist shows what blocks the export and what each team still has to do.",
+            f"R-G-2, R-G-3, {S1} §1.2",
+        ),
+        "checklist": e(
+            "Request checklist",
+            "Blockers (red) stop the plan from being exported: required information that is missing and not "
+            "justified. To-dos (amber) are open reviews and missing sign-offs: the plan can still go out on time, "
+            "and they are recorded with it. Each item names the team that owns it.",
+            "R-G-8, R-MM-1; company policy for to-dos",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

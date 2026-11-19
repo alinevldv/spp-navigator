@@ -507,3 +507,41 @@ class CalendarEntry(BaseModel):
     next_review: date | None
     status: str
     changes: int
+
+
+class NewRequest(BaseModel):
+    authority: str
+    country: str
+    group_ids: list[str]
+    user: str
+    received_at: datetime | None = None  # default: now
+
+
+class ChecklistItem(BaseModel):
+    group_id: str
+    kind: Literal["blocker", "review", "sign-off"]
+    text: str
+    owner_role: str
+    blocking: bool
+
+
+class RequestOut(BaseModel):
+    id: int
+    authority: str
+    country: str
+    group_ids: list[str]
+    received_at: datetime
+    deadline: datetime
+    hours_left: float
+    status: Literal["open", "overdue", "submitted", "submitted late"]
+    logged_by: str
+    submitted_at: datetime | None
+    submitted_by: str | None
+    plan_version_id: int | None
+    blockers: int
+    todos: int
+    checklist: list[ChecklistItem]
+
+
+class SubmitRequest(BaseModel):
+    user: str

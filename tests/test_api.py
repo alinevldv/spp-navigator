@@ -285,3 +285,41 @@ def test_plan_version_endpoints():
     assert c.get(f"/datasets/{ds_id}/plan-versions/compare", params={**AS_OF, "a": vid}).json() == []
     cal = {e["group_id"]: e for e in c.get(f"/datasets/{ds_id}/review-calendar", params=AS_OF).json()}
     assert cal["G01"]["last_plan_id"] == vid and cal["G02"]["status"] == "no plan stored"
+
+
+def test_R_G_2_request_blocked_until_fixed_then_submitted_and_stored():
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    rid = c.post(
+        f"/datasets/{ds_id}/requests",
+        json={"authority": "BfArM", "country": "de", "group_ids": ["G04"], "user": "RA"},
+    ).json()["id"]
+    req = next(r for r in c.get(f"/datasets/{ds_id}/requests", params=AS_OF).json() if r["id"] == rid)
+    assert req["status"] == "open" and req["blockers"] == 1 and 47 < req["hours_left"] <= 48
+    blocked = c.post(f"/datasets/{ds_id}/requests/{rid}/submit", params=AS_OF, json={"user": "RA"})
+    assert blocked.status_code == 422 and "M-02" in blocked.json()["detail"]["blockers"][0]
+    row = next(
+        r
+        for r in c.get(f"/datasets/{ds_id}/tables/management_measures", params={"group_id": "G04"}).json()
+        if r["measure_code"] == "M-02"
+    )
+    c.patch(
+        f"/datasets/{ds_id}/records",
+        json={
+            "table": "management_measures",
+            "row_key": row["row_key"],
+            "field": "procedure_id",
+            "value": "PR01",
+            "user": "QA",
+        },
+    )
+    done = c.post(f"/datasets/{ds_id}/requests/{rid}/submit", params=AS_OF, json={"user": "RA"})
+    assert done.status_code == 200
+    vid = done.json()["plan_version_id"]
+    req = next(r for r in c.get(f"/datasets/{ds_id}/requests", params=AS_OF).json() if r["id"] == rid)
+    assert req["status"] == "submitted" and req["plan_version_id"] == vid and req["country"] == "DE"
+    assert c.get(f"/plan-versions/{vid}/file").content.startswith(b"%PDF")
+    assert (
+        c.post(f"/datasets/{ds_id}/requests/{rid}/submit", params=AS_OF, json={"user": "RA"}).status_code
+        == 409
+    )

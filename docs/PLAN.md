@@ -309,7 +309,7 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 
 ---
 
-## ☐ Step 22: "Request received" workflow
+## ☑ Step 22: "Request received" workflow
 
 **Goal:** the process the regulation requires, from an authority's request to the submitted plan.
 
@@ -321,6 +321,8 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 **Decisions:** the deadline is two calendar days from receipt (R-G-3 says "two days"; weekends are not excluded unless the owner decides otherwise).
 
 **Done when:** tests cover a request for G04 that stays blocked until M-02 is fixed, then submits and is stored.
+
+Decision taken: open reviews and missing sign-offs are listed as to-dos for their owners but do not block a submission (only export blockers do), so the plan can go out within the two days.
 
 ---
 
