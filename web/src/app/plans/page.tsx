@@ -28,7 +28,7 @@ export default function PlansPage() {
       <h2>Review calendar<Info k="review_calendar" /></h2>
       <Loading error={cal.error} loading={cal.loading && !cal.data} />
       {cal.data && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
           <table>
             <thead>
               <tr><th>Product</th><th>Final class</th><th>Status</th><th>Last plan</th><th>Next review</th><th className="num">Changes since</th></tr>

@@ -43,7 +43,7 @@ export default function CountryPage() {
             <Tile label="Shortages notified here" value={v.data.shortages.length} info="notifications" />
           </div>
           <h2>Products</h2>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead>
                 <tr>

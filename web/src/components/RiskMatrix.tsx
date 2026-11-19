@@ -20,7 +20,7 @@ export function RiskMatrix({
   onSelect: (cell: string | null, groups: string[]) => void;
 }) {
   return (
-    <div className="matrix" role="grid" aria-label="Risk matrix">
+    <div className="matrix" role="group" aria-label="Risk matrix: patient impact by supply chain risk">
       <div className="matrix-corner small muted">Patient impact ↓ · Supply risk →<Info k="risk_matrix" /></div>
       {LEVELS.map((sc) => <div key={sc} className="matrix-head">{sc}</div>)}
       {LEVELS.map((pi) => [

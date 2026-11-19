@@ -26,7 +26,7 @@ export default function DependenciesPage() {
       {d.data && (
         <>
           <Network sites={d.data} selected={selected} onSelect={setSelected} />
-          <div className="table-wrap" style={{ marginTop: 14 }}>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table" style={{ marginTop: 14 }}>
             <table>
               <thead>
                 <tr>
@@ -62,7 +62,7 @@ function SiteDetail({ site }: { site: Site }) {
   return (
     <div className="panel" style={{ marginTop: 14 }}>
       <h3 style={{ marginTop: 0 }}>{site.site_id} {site.name} · {site.city}, {site.country}</h3>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Product</th><th>Final class</th><th>Step</th><th>Material</th><th className="num">Share</th><th>Alternatives</th></tr></thead>
           <tbody>

@@ -337,7 +337,7 @@ Decision taken: open reviews and missing sign-offs are listed as to-dos for thei
 
 ---
 
-## ☐ Step 24: Hardening, then publish
+## ◐ Step 24: Hardening, then publish
 
 **Goal:** confidence before the public link.
 
@@ -347,6 +347,8 @@ Decision taken: open reviews and missing sign-offs are listed as to-dos for thei
 - Then finish steps 8 and 10: deploy, add the links to the README.
 
 **Done when:** all of the above pass in CI and the public links work.
+
+Progress: hardening done and passing locally: 7 property-based boundary tests (Hypothesis), 24 browser tests (Playwright) over every web page, axe accessibility check (WCAG 2 AA) in light and dark mode; fixes made for contrast, keyboard access to scrollable tables, the risk-matrix ARIA role, and the "i" closing on click. All added to CI. Remaining: push (CI then runs on GitHub) and publish, which the owner has put on hold.
 
 ---
 

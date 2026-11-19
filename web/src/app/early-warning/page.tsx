@@ -31,7 +31,7 @@ export default function EarlyWarningPage() {
             <Tile label="Tenders renewing within 12 months" value={w.data.tenders.filter((t) => t.renews_within_12_months).length} />
           </div>
           <h2>Stock<Info k="stock_warning" /></h2>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead>
                 <tr>
@@ -56,7 +56,7 @@ export default function EarlyWarningPage() {
           </div>
           <h2>Tender contracts<Info k="stock_obligation" /></h2>
           <label className="small"><input type="checkbox" checked={shortOnly} onChange={(e) => setShortOnly(e.target.checked)} /> Only contracts short of their stock obligation</label>
-          <div className="table-wrap" style={{ marginTop: 6 }}>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table" style={{ marginTop: 6 }}>
             <table>
               <thead>
                 <tr>

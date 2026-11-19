@@ -25,6 +25,20 @@ When a regulator asks for a plan, the company has two days to send it. The data 
 4. **Exports the plan** as Word and PDF, following EMA's template section by section, with the supply chain map and 3 years of shortage history.
 5. **Keeps plans current:** compares two data versions and flags the plans that need updating (R-G-7), and runs "site X stops for N months" scenarios with months of stock cover and tender contracts at risk.
 
+In the web app (the main interface) it also:
+
+- **Runs the request process (R-G-2, R-G-3):** log an authority's request, watch the two-day clock, work a checklist where every item names its owning team, and submit; the plan is stored as a version linked to the request.
+- **Guides owners through the plan** section by section, with a completeness meter and a "justify instead" form for data that cannot be provided (R-G-8).
+- **Records reviewer decisions** on the one case EMA's text does not define (Q2); a decision reopens when its data changes.
+- **Shows the portfolio as a risk matrix** and flags products near a threshold, found by rerunning EMA's rules on slightly changed numbers.
+- **Ranks single points of failure** across the portfolio (S16, an API supplier, comes first in Alpenrose) and runs what-ifs for a site, a whole country or a demand surge.
+- **Warns early (M-02):** stock below target with a seasonal outlook, and tender contracts whose stock obligation is not met.
+- **Lists recovery options** per product (inactive and submitted sites with activation times, alternatives the company named, measures that ended past shortages).
+- **Gives a country view** for authorities that ask per Member State.
+- **Keeps every plan version** with what it rested on, compares versions, and schedules reviews (R-G-6, R-G-7).
+- **Manages company procedures** (a new SOP version flags every plan citing it) and **new Union list versions** (shows the impact before activating).
+- **Exports in batch** (a zip per class or country; blocked products listed with reasons).
+
 ## A 3-minute demo
 
 1. **Portfolio (30 s).** 21 product families: 8 HIGH, 8 MEDIUM, 3 LOW, 2 out of scope. One needs review, two cannot be exported yet. Filter on Malta: Levothyroxine has 0.8% EU share but 70% in Malta, so it is MEDIUM.
@@ -45,7 +59,9 @@ When a regulator asks for a plan, the company has two days to send it. The data 
   - **application** (`pipeline.py`, `views.py`, `spp_document.py`, `export.py`, `review.py`, `whatif.py`): combines data and rules; every number the interface shows comes from here.
   - **interface**: Streamlit pages (`app/`), the HTTP API (`api/`) and the Next.js front end (`web/`), all display-only.
 - `data/alpenrose/`: a fictional company with 21 product families, 32 sites, 50 customers, 15 planted data traps, and an answer key generated independently of the app.
-- `tests/`: 230 Python tests. Every rule and worked test case from the specification, the end-to-end answer key for all 21 groups, export structure and gate, database sign-off reset, and smoke tests of every page.
+- `tests/`: 312 Python tests. Every rule and worked test case from the specification, the end-to-end answer key for all 21 groups, property-based boundary tests that try thousands of inputs around every threshold, export structure and gate, database sign-off reset, every phase C feature, and smoke tests of every Streamlit page.
+- `web/e2e/`: 24 browser tests (Playwright) that click through every page of the web app and run an accessibility check (axe, WCAG 2 AA) in light and dark mode. `npm run e2e` in `web/`.
+- CI (GitHub Actions) runs all of it on every push.
 
 ## Run it locally
 

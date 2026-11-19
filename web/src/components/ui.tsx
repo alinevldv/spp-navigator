@@ -48,7 +48,7 @@ export function DataTable({
   if (!rows.length) return <p className="muted">Nothing to show.</p>;
   const cols = columns ?? Object.keys(rows[0]);
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
       <table>
         <thead>
           <tr>{cols.map((c) => <th key={c}>{c}{info[c] && <Info k={info[c]} />}</th>)}</tr>

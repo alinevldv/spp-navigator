@@ -62,7 +62,7 @@ export default function PortfolioPage() {
               {data.countries.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead>
                 <tr>

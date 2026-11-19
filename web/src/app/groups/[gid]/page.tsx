@@ -180,7 +180,7 @@ function PatientImpact({ r }: { r: GroupResult }) {
           EU share {r.eu_share_pct?.toFixed(1)}%<Info k="eu_share" /> · highest country {r.max_country}{" "}
           {r.max_country_share_pct?.toFixed(1)}%<Info k="max_country_share" />
         </div>
-        <div className="table-wrap" style={{ maxWidth: 360, maxHeight: 220, overflowY: "auto", marginTop: 6 }}>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table" style={{ maxWidth: 360, maxHeight: 220, overflowY: "auto", marginTop: 6 }}>
           <table>
             <thead><tr><th>Country</th><th className="num">Share %</th></tr></thead>
             <tbody>{shares.map(([c, s]) => <tr key={c}><td>{c}</td><td className="num">{s.toFixed(1)}</td></tr>)}</tbody>

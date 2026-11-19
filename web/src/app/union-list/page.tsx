@@ -44,7 +44,7 @@ export default function UnionListPage() {
       {msg && <div className="alert ok">{msg}</div>}
       <Loading error={versions.error} loading={versions.loading && !versions.data} />
       {versions.data && versions.data.length > 0 && (
-        <div className="table-wrap" style={{ marginTop: 12 }}>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table" style={{ marginTop: 12 }}>
           <table>
             <thead><tr><th>Version</th><th>Reference</th><th>Published</th><th className="num">Entries</th><th>Uploaded</th><th>Status</th><th /></tr></thead>
             <tbody>

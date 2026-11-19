@@ -35,7 +35,7 @@ export function Info({ k }: { k: string }) {
         aria-label={e ? `About ${e.title}` : "About this"}
         aria-describedby={open ? id : undefined}
         aria-expanded={open}
-        onClick={(ev) => (ev.stopPropagation(), open ? setOpen(false) : show())}
+        onClick={(ev) => (ev.stopPropagation(), show())}
         onFocus={show}
         onBlur={() => setOpen(false)}
       >
