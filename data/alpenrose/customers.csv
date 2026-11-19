@@ -1,0 +1,51 @@
+customer_id,name,type,country,contact_email
+C01,Medivert Pharmagroßhandel GmbH,wholesaler,DE,supply.c01@customer.example
+C02,Klinikverbund Nord Einkaufsgemeinschaft,hospital tender body,DE,supply.c02@customer.example
+C03,Apotheken-Kooperation Rheinland eG,pharmacy chain,DE,supply.c03@customer.example
+C04,Bundesreserve Arzneimittel (fictional agency),national stockpile,DE,stockpile.c04@gov.example
+C05,Répartition Pharma Rhône SA,wholesaler,FR,supply.c05@customer.example
+C06,Groupement Hospitalier Achats Sud-Est,hospital tender body,FR,supply.c06@customer.example
+C07,Pharmacies Unies de France,pharmacy chain,FR,supply.c07@customer.example
+C08,Réserve nationale de produits de santé (fictional agency),national stockpile,FR,stockpile.c08@gov.example
+C09,Farmacentro Distribuzione S.p.A.,wholesaler,IT,supply.c09@customer.example
+C10,Consorzio Regionale Acquisti Sanitari Lombardia-Veneto,hospital tender body,IT,supply.c10@customer.example
+C11,Farmacie Insieme S.c.r.l.,pharmacy chain,IT,supply.c11@customer.example
+C12,Distribuidora Farmacéutica Ibérica S.A.,wholesaler,ES,supply.c12@customer.example
+C13,Plataforma de Compras Hospitalarias del Ebro,hospital tender body,ES,supply.c13@customer.example
+C14,Red de Farmacias Levante,pharmacy chain,ES,supply.c14@customer.example
+C15,Medikor Hurtownia Sp. z o.o.,wholesaler,PL,supply.c15@customer.example
+C16,Szpitalna Grupa Zakupowa Mazowsze,hospital tender body,PL,supply.c16@customer.example
+C17,Apteki Rodzinne Sp. z o.o.,pharmacy chain,PL,supply.c17@customer.example
+C18,Polder Pharma Groothandel B.V.,wholesaler,NL,supply.c18@customer.example
+C19,Ziekenhuis Inkoop Combinatie Randstad,hospital tender body,NL,supply.c19@customer.example
+C20,Gezondheidsapotheken Nederland B.V.,pharmacy chain,NL,supply.c20@customer.example
+C21,Meuse Pharma Distribution NV,wholesaler,BE,supply.c21@customer.example
+C22,Hospital Procurement Alliance Flanders-Brussels,hospital tender body,BE,supply.c22@customer.example
+C23,Pharma Coop Wallonie,pharmacy chain,BE,supply.c23@customer.example
+C24,Svea Läkemedelsdistribution AB,wholesaler,SE,supply.c24@customer.example
+C25,Regionernas Upphandlingssamverkan Syd,hospital tender body,SE,supply.c25@customer.example
+C26,Apoteksgruppen Norrsken AB,pharmacy chain,SE,supply.c26@customer.example
+C27,Alpenländische Arzneimittel Großhandel GmbH,wholesaler,AT,supply.c27@customer.example
+C28,Spitalseinkauf Ostösterreich,hospital tender body,AT,supply.c28@customer.example
+C29,Apothekenring Alpen GmbH,pharmacy chain,AT,supply.c29@customer.example
+C30,Vltava Farmaceutická Distribuce a.s.,wholesaler,CZ,supply.c30@customer.example
+C31,Nemocniční nákupní aliance Morava,hospital tender body,CZ,supply.c31@customer.example
+C32,Lékárny Na Rohu s.r.o.,pharmacy chain,CZ,supply.c32@customer.example
+C33,Atlântico Distribuição Farmacêutica Lda,wholesaler,PT,supply.c33@customer.example
+C34,Central de Compras Hospitalares do Centro,hospital tender body,PT,supply.c34@customer.example
+C35,Farmácias de Bairro Lda,pharmacy chain,PT,supply.c35@customer.example
+C36,Øresund Medicin Distribution A/S,wholesaler,DK,supply.c36@customer.example
+C37,Hospitalsindkøb Danmark Øst,hospital tender body,DK,supply.c37@customer.example
+C38,Apotekerkæden Nord,pharmacy chain,DK,supply.c38@customer.example
+C39,Liffey Pharmaceutical Wholesale Ltd,wholesaler,IE,supply.c39@customer.example
+C40,Irish Hospitals Procurement Group,hospital tender body,IE,supply.c40@customer.example
+C41,Corrib Pharmacy Group,pharmacy chain,IE,supply.c41@customer.example
+C42,Valletta Medical Supplies Ltd,wholesaler,MT,supply.c42@customer.example
+C43,Mater Dei Procurement Unit,hospital tender body,MT,supply.c43@customer.example
+C44,Island Pharmacies Ltd,pharmacy chain,MT,supply.c44@customer.example
+C45,Fjord Legemiddeldistribusjon AS,wholesaler,NO,supply.c45@customer.example
+C46,Sykehusinnkjøp Vest,hospital tender body,NO,supply.c46@customer.example
+C47,Apotekfellesskapet Nord AS,pharmacy chain,NO,supply.c47@customer.example
+C48,Helvetia Medizinal Grosshandel AG,wholesaler,CH,supply.c48@customer.example
+C49,Spitaleinkauf Zentralschweiz,hospital tender body,CH,supply.c49@customer.example
+C50,Apotheken Verbund Mittelland AG,pharmacy chain,CH,supply.c50@customer.example

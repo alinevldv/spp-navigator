@@ -1,0 +1,12 @@
+vulnerability_id,product_group_id,site_ref,step_code,type,description,identified_on,mitigation,status
+V01,G01,Huaxin Zibo API,ActSub,V-SINGLE-SUPPLIER,Only one registered amoxicillin API source,2024-03-10,,open
+V02,G01,S28,SupplyRawExcPack,V-SINGLE-SUPPLIER,Capsule shells from one supplier,2025-06-02,,open
+V03,G06,S17,ActSub,V-LEAD-TIME-RESTART,Drug-substance campaign restart takes about 9 months,2025-01-15,,open
+V04,G07,S08,ActSub,V-SINGLE-SITE,Single drug-substance site at CMO,2025-09-01,,open
+V05,G08,S26,SupplyRawExcPack,V-SINGLE-SUPPLIER,Film coating originally single source,2025-02-11,Second source S27 qualified and registered April 2026,mitigated
+V06,G09,S25,SupplyRawExcPack,V-SINGLE-SUPPLIER,Only one qualified HFA-134a supplier,2024-11-20,,open
+V07,G12,S23,SupplyRawExcPack,V-SINGLE-SUPPLIER,Moulded 20 ml vials from one supplier,2024-02-01,,open
+V08,G04,LSB Bergamo,FinProdMan,V-BATCH-REJECT,Two sterility failures in 2024,2024-07-09,,open
+V09,G14,ASO Cork,FinProdMan,V-BOTTLENECK,Ampoule line runs at 95% capacity,2025-04-30,,open
+V10,G16,S18,ActSub,V-QUALITY-DEFECT,Crude heparin traceability finding (2025 audit),2025-03-03,,open
+V11,G19,S03,FinProdMan,V-SINGLE-SITE,Only the Swiss plant is registered,2024-05-12,,open

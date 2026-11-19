@@ -1,0 +1,7 @@
+site_id,alias,used_in
+S05,LSB Bergamo,quality system (QMS)
+S05,Lombardia Steriles - Plant 2,ERP vendor master
+S02,ASO Cork,quality system (QMS)
+S11,Huaxin Zibo API,procurement
+S13,HSL Hyderabad Unit III,procurement
+S07,HFF Luebeck,ERP vendor master

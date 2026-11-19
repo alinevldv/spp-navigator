@@ -1,0 +1,31 @@
+# SPP Navigator rule settings.
+# Every number EMA may change, or that EMA leaves undefined, lives here.
+# Rule IDs refer to docs/SPP_REQUIREMENTS.md.
+
+scope:                              # R-G-1: prescription-only in at least one of these countries
+  countries: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, IS, LI, NO]
+
+market_share:                       # R-PI-2
+  window_months: 12                 # previous 12 calendar months before the as-of month
+  exclude_restricted_months: true   # S1 footnote 6
+  eu_countries: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE]   # Q11: EU-27 only
+  high_above_pct: 50                # HIGH if EU share > 50
+  medium_from_pct: 25               # MEDIUM if 25 <= EU share <= 50
+  single_country_above_pct: 50      # MEDIUM if any EU country share > 50
+
+supply_chain:                       # R-SC-1
+  min_sites: 3                      # SC-C1: fewer than this many sites for any API or the finished product
+  counted_approval_statuses: [approved, submitted]
+  concentration_level: country      # SC-C2: all sites of a step in one country
+  high_share_pct: 80                # SC-C3: any site with >= this share of a step's volume
+
+notifications:                      # R-SC-2
+  min_duration_days: 30             # a shortage counts if it lasted MORE than this
+  lookback_months: 36               # rolling window before the as-of date (Q3)
+  history_calendar_years: 3         # window for the shortage history list in the export (Q3)
+  counted_authorities: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, IS, LI, NO, EU]   # EU = EMA (Q12)
+  high_above: 5                     # HIGH needs structural AND more than this many
+
+undefined_supply_case:              # Q2: diversified, no open vulnerabilities, 5 or more notifications
+  level: MEDIUM
+  needs_review: true

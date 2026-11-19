@@ -1,0 +1,3 @@
+product_group_id,field_id,justification,qualitative_risk
+G07,SC-04 / P-05,CMO Elbe Biologics declines to disclose its cell-culture media supplier (confidential under supply agreement).,Medium: media are single-sourced industry-wide; CMO holds 6 months of media stock per its quality agreement.
+G02,SC-01 (ActSubInt),API supplier S13 does not disclose the source of its 6-APA intermediate.,"Low to medium: two other API sources (S11, S15) use different intermediate routes."

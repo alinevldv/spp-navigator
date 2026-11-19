@@ -1,0 +1,318 @@
+product_group_id,country,customer_id,share_of_country_volume_pct,contract_type,contract_end,penalty_clause,stock_obligation_months
+G01,DE,C01,75,open market,,N,0
+G01,DE,C03,25,framework,2027-12-31,N,0
+G01,FR,C05,75,open market,,N,0
+G01,FR,C07,25,framework,2027-12-31,N,0
+G01,IT,C09,75,open market,,N,0
+G01,IT,C11,25,framework,2027-12-31,N,0
+G01,ES,C12,75,open market,,N,0
+G01,ES,C14,25,framework,2027-12-31,N,0
+G01,PL,C15,75,open market,,N,0
+G01,PL,C17,25,framework,2027-12-31,N,0
+G01,NL,C18,75,open market,,N,0
+G01,NL,C20,25,framework,2027-12-31,N,0
+G01,BE,C21,75,open market,,N,0
+G01,BE,C23,25,framework,2027-12-31,N,0
+G01,AT,C27,75,open market,,N,0
+G01,AT,C29,25,framework,2027-12-31,N,0
+G01,CZ,C30,75,open market,,N,0
+G01,CZ,C32,25,framework,2027-12-31,N,0
+G01,PT,C33,75,open market,,N,0
+G01,PT,C35,25,framework,2027-12-31,N,0
+G01,CH,C48,75,open market,,N,0
+G01,CH,C50,25,framework,2027-12-31,N,0
+G02,DE,C01,75,open market,,N,0
+G02,DE,C03,25,framework,2027-12-31,N,0
+G02,FR,C05,75,open market,,N,0
+G02,FR,C07,25,framework,2027-12-31,N,0
+G02,IT,C09,75,open market,,N,0
+G02,IT,C11,25,framework,2027-12-31,N,0
+G02,ES,C12,75,open market,,N,0
+G02,ES,C14,25,framework,2027-12-31,N,0
+G02,PL,C15,75,open market,,N,0
+G02,PL,C17,25,framework,2027-12-31,N,0
+G02,NL,C18,75,open market,,N,0
+G02,NL,C20,25,framework,2027-12-31,N,0
+G02,BE,C21,75,open market,,N,0
+G02,BE,C23,25,framework,2027-12-31,N,0
+G02,AT,C27,75,open market,,N,0
+G02,AT,C29,25,framework,2027-12-31,N,0
+G02,CZ,C30,75,open market,,N,0
+G02,CZ,C32,25,framework,2027-12-31,N,0
+G02,PT,C33,75,open market,,N,0
+G02,PT,C35,25,framework,2027-12-31,N,0
+G03,DE,C01,75,open market,,N,0
+G03,DE,C03,25,framework,2027-12-31,N,0
+G03,PL,C15,75,open market,,N,0
+G03,PL,C17,25,framework,2027-12-31,N,0
+G03,NL,C18,75,open market,,N,0
+G03,NL,C20,25,framework,2027-12-31,N,0
+G03,SE,C24,75,open market,,N,0
+G03,SE,C26,25,framework,2027-12-31,N,0
+G03,AT,C27,75,open market,,N,0
+G03,AT,C29,25,framework,2027-12-31,N,0
+G03,CZ,C30,75,open market,,N,0
+G03,CZ,C32,25,framework,2027-12-31,N,0
+G03,DK,C36,75,open market,,N,0
+G03,DK,C38,25,framework,2027-12-31,N,0
+G04,DE,C02,65,tender,2027-06-30,Y,1
+G04,DE,C01,35,open market,,N,0
+G04,FR,C06,65,tender,2027-06-30,Y,2
+G04,FR,C05,35,open market,,N,2
+G04,IT,C10,65,tender,2027-06-30,Y,1
+G04,IT,C09,35,open market,,N,0
+G04,PL,C16,65,tender,2027-06-30,Y,1
+G04,PL,C15,35,open market,,N,0
+G04,NL,C19,65,tender,2027-06-30,Y,1
+G04,NL,C18,35,open market,,N,0
+G04,AT,C28,65,tender,2027-06-30,Y,1
+G04,AT,C27,35,open market,,N,0
+G04,CZ,C31,65,tender,2027-06-30,Y,1
+G04,CZ,C30,35,open market,,N,0
+G05,DE,C02,55,tender,2027-06-30,Y,1
+G05,DE,C01,35,open market,,N,0
+G05,DE,C04,10,framework,2028-12-31,Y,3
+G05,FR,C06,55,tender,2027-06-30,Y,2
+G05,FR,C05,35,open market,,N,2
+G05,FR,C08,10,framework,2028-12-31,Y,4
+G05,IT,C10,65,tender,2027-06-30,Y,1
+G05,IT,C09,35,open market,,N,0
+G05,ES,C13,65,tender,2027-06-30,Y,1
+G05,ES,C12,35,open market,,N,0
+G05,PL,C16,65,tender,2027-06-30,Y,1
+G05,PL,C15,35,open market,,N,0
+G05,NL,C19,65,tender,2027-06-30,Y,1
+G05,NL,C18,35,open market,,N,0
+G05,BE,C22,65,tender,2027-06-30,Y,1
+G05,BE,C21,35,open market,,N,0
+G05,SE,C25,65,tender,2027-06-30,Y,1
+G05,SE,C24,35,open market,,N,0
+G05,AT,C28,65,tender,2027-06-30,Y,1
+G05,AT,C27,35,open market,,N,0
+G05,CZ,C31,65,tender,2027-06-30,Y,1
+G05,CZ,C30,35,open market,,N,0
+G05,PT,C34,65,tender,2027-06-30,Y,1
+G05,PT,C33,35,open market,,N,0
+G05,DK,C37,65,tender,2027-06-30,Y,1
+G05,DK,C36,35,open market,,N,0
+G05,IE,C40,65,tender,2027-06-30,Y,1
+G05,IE,C39,35,open market,,N,0
+G05,NO,C46,65,tender,2027-06-30,Y,1
+G05,NO,C45,35,open market,,N,0
+G06,DE,C02,65,tender,2027-06-30,Y,1
+G06,DE,C01,35,open market,,N,0
+G06,FR,C06,65,tender,2027-06-30,Y,2
+G06,FR,C05,35,open market,,N,2
+G06,IT,C10,65,tender,2027-06-30,Y,1
+G06,IT,C09,35,open market,,N,0
+G06,ES,C13,65,tender,2027-06-30,Y,1
+G06,ES,C12,35,open market,,N,0
+G06,PL,C16,65,tender,2027-06-30,Y,1
+G06,PL,C15,35,open market,,N,0
+G06,NL,C19,65,tender,2027-06-30,Y,1
+G06,NL,C18,35,open market,,N,0
+G06,BE,C22,65,tender,2027-06-30,Y,1
+G06,BE,C21,35,open market,,N,0
+G06,SE,C25,65,tender,2027-06-30,Y,1
+G06,SE,C24,35,open market,,N,0
+G06,AT,C28,65,tender,2027-06-30,Y,1
+G06,AT,C27,35,open market,,N,0
+G06,CZ,C31,65,tender,2027-06-30,Y,1
+G06,CZ,C30,35,open market,,N,0
+G06,PT,C34,65,tender,2027-06-30,Y,1
+G06,PT,C33,35,open market,,N,0
+G06,DK,C37,65,tender,2027-06-30,Y,1
+G06,DK,C36,35,open market,,N,0
+G06,IE,C40,65,tender,2027-06-30,Y,1
+G06,IE,C39,35,open market,,N,0
+G06,MT,C43,65,tender,2027-06-30,Y,1
+G06,MT,C42,35,open market,,N,0
+G06,NO,C46,65,tender,2027-06-30,Y,1
+G06,NO,C45,35,open market,,N,0
+G07,DE,C02,65,tender,2027-06-30,Y,1
+G07,DE,C01,35,open market,,N,0
+G07,FR,C06,65,tender,2027-06-30,Y,2
+G07,FR,C05,35,open market,,N,2
+G07,IT,C10,65,tender,2027-06-30,Y,1
+G07,IT,C09,35,open market,,N,0
+G07,ES,C13,65,tender,2027-06-30,Y,1
+G07,ES,C12,35,open market,,N,0
+G07,PL,C16,65,tender,2027-06-30,Y,1
+G07,PL,C15,35,open market,,N,0
+G07,NL,C19,65,tender,2027-06-30,Y,1
+G07,NL,C18,35,open market,,N,0
+G07,BE,C22,65,tender,2027-06-30,Y,1
+G07,BE,C21,35,open market,,N,0
+G07,SE,C25,65,tender,2027-06-30,Y,1
+G07,SE,C24,35,open market,,N,0
+G07,AT,C28,65,tender,2027-06-30,Y,1
+G07,AT,C27,35,open market,,N,0
+G07,CZ,C31,65,tender,2027-06-30,Y,1
+G07,CZ,C30,35,open market,,N,0
+G07,PT,C34,65,tender,2027-06-30,Y,1
+G07,PT,C33,35,open market,,N,0
+G07,DK,C37,65,tender,2027-06-30,Y,1
+G07,DK,C36,35,open market,,N,0
+G07,IE,C40,65,tender,2027-06-30,Y,1
+G07,IE,C39,35,open market,,N,0
+G07,NO,C46,65,tender,2027-06-30,Y,1
+G07,NO,C45,35,open market,,N,0
+G08,DE,C01,75,open market,,N,0
+G08,DE,C03,25,framework,2027-12-31,N,0
+G08,FR,C05,75,open market,,N,0
+G08,FR,C07,25,framework,2027-12-31,N,0
+G08,IT,C09,75,open market,,N,0
+G08,IT,C11,25,framework,2027-12-31,N,0
+G08,ES,C12,75,open market,,N,0
+G08,ES,C14,25,framework,2027-12-31,N,0
+G08,PL,C15,75,open market,,N,0
+G08,PL,C17,25,framework,2027-12-31,N,0
+G08,NL,C18,75,open market,,N,0
+G08,NL,C20,25,framework,2027-12-31,N,0
+G08,BE,C21,75,open market,,N,0
+G08,BE,C23,25,framework,2027-12-31,N,0
+G08,SE,C24,75,open market,,N,0
+G08,SE,C26,25,framework,2027-12-31,N,0
+G08,AT,C27,75,open market,,N,0
+G08,AT,C29,25,framework,2027-12-31,N,0
+G08,CZ,C30,75,open market,,N,0
+G08,CZ,C32,25,framework,2027-12-31,N,0
+G08,PT,C33,75,open market,,N,0
+G08,PT,C35,25,framework,2027-12-31,N,0
+G08,DK,C36,75,open market,,N,0
+G08,DK,C38,25,framework,2027-12-31,N,0
+G08,IE,C39,75,open market,,N,0
+G08,IE,C41,25,framework,2027-12-31,N,0
+G08,MT,C42,75,open market,,N,0
+G08,MT,C44,25,framework,2027-12-31,N,0
+G09,DE,C01,75,open market,,N,0
+G09,DE,C03,25,framework,2027-12-31,N,0
+G09,FR,C05,75,open market,,N,2
+G09,FR,C07,25,framework,2027-12-31,N,2
+G09,IT,C09,75,open market,,N,0
+G09,IT,C11,25,framework,2027-12-31,N,0
+G09,ES,C12,75,open market,,N,0
+G09,ES,C14,25,framework,2027-12-31,N,0
+G09,PL,C15,75,open market,,N,0
+G09,PL,C17,25,framework,2027-12-31,N,0
+G09,NL,C18,75,open market,,N,0
+G09,NL,C20,25,framework,2027-12-31,N,0
+G09,BE,C21,75,open market,,N,0
+G09,BE,C23,25,framework,2027-12-31,N,0
+G09,AT,C27,75,open market,,N,0
+G09,AT,C29,25,framework,2027-12-31,N,0
+G10,DE,C01,75,open market,,N,0
+G10,DE,C03,25,framework,2027-12-31,N,0
+G10,NL,C18,75,open market,,N,0
+G10,NL,C20,25,framework,2027-12-31,N,0
+G10,MT,C42,75,open market,,N,0
+G10,MT,C44,25,framework,2027-12-31,N,0
+G11,DE,C01,75,open market,,N,0
+G11,DE,C03,25,framework,2027-12-31,N,0
+G11,AT,C27,75,open market,,N,0
+G11,AT,C29,25,framework,2027-12-31,N,0
+G12,DE,C02,55,tender,2027-06-30,Y,1
+G12,DE,C01,35,open market,,N,0
+G12,DE,C04,10,framework,2028-12-31,Y,3
+G12,FR,C06,55,tender,2027-06-30,Y,2
+G12,FR,C05,35,open market,,N,2
+G12,FR,C08,10,framework,2028-12-31,Y,4
+G12,IT,C10,65,tender,2027-06-30,Y,1
+G12,IT,C09,35,open market,,N,0
+G12,ES,C13,65,tender,2027-06-30,Y,1
+G12,ES,C12,35,open market,,N,0
+G12,BE,C22,65,tender,2027-06-30,Y,1
+G12,BE,C21,35,open market,,N,0
+G12,PT,C34,65,tender,2027-06-30,Y,1
+G12,PT,C33,35,open market,,N,0
+G13,DE,C02,55,tender,2027-06-30,Y,1
+G13,DE,C01,35,open market,,N,0
+G13,DE,C04,10,framework,2028-12-31,Y,3
+G13,FR,C06,55,tender,2027-06-30,Y,2
+G13,FR,C05,35,open market,,N,2
+G13,FR,C08,10,framework,2028-12-31,Y,4
+G13,IT,C10,65,tender,2027-06-30,Y,1
+G13,IT,C09,35,open market,,N,0
+G13,ES,C13,65,tender,2027-06-30,Y,1
+G13,ES,C12,35,open market,,N,0
+G13,PL,C16,65,tender,2027-06-30,Y,1
+G13,PL,C15,35,open market,,N,0
+G13,AT,C28,65,tender,2027-06-30,Y,1
+G13,AT,C27,35,open market,,N,0
+G13,CZ,C31,65,tender,2027-06-30,Y,1
+G13,CZ,C30,35,open market,,N,0
+G14,DE,C02,65,tender,2027-06-30,Y,1
+G14,DE,C01,35,open market,,N,0
+G14,FR,C06,65,tender,2027-06-30,Y,2
+G14,FR,C05,35,open market,,N,2
+G14,NL,C19,65,tender,2027-06-30,Y,1
+G14,NL,C18,35,open market,,N,0
+G14,BE,C22,65,tender,2027-06-30,Y,1
+G14,BE,C21,35,open market,,N,0
+G14,DK,C37,65,tender,2027-06-30,Y,1
+G14,DK,C36,35,open market,,N,0
+G14,IE,C40,65,tender,2027-06-30,Y,1
+G14,IE,C39,35,open market,,N,0
+G15,DE,C02,55,tender,2027-06-30,Y,1
+G15,DE,C01,35,open market,,N,0
+G15,DE,C04,10,framework,2028-12-31,Y,3
+G15,FR,C06,55,tender,2027-06-30,Y,2
+G15,FR,C05,35,open market,,N,2
+G15,FR,C08,10,framework,2028-12-31,Y,4
+G15,IT,C10,65,tender,2027-06-30,Y,1
+G15,IT,C09,35,open market,,N,0
+G15,ES,C13,65,tender,2027-06-30,Y,1
+G15,ES,C12,35,open market,,N,0
+G15,PL,C16,65,tender,2027-06-30,Y,1
+G15,PL,C15,35,open market,,N,0
+G15,NL,C19,65,tender,2027-06-30,Y,1
+G15,NL,C18,35,open market,,N,0
+G15,BE,C22,65,tender,2027-06-30,Y,1
+G15,BE,C21,35,open market,,N,0
+G15,SE,C25,65,tender,2027-06-30,Y,1
+G15,SE,C24,35,open market,,N,0
+G15,AT,C28,65,tender,2027-06-30,Y,1
+G15,AT,C27,35,open market,,N,0
+G16,DE,C02,55,tender,2027-06-30,Y,1
+G16,DE,C01,35,open market,,N,0
+G16,DE,C04,10,framework,2028-12-31,Y,3
+G16,NL,C19,65,tender,2027-06-30,Y,1
+G16,NL,C18,35,open market,,N,0
+G16,BE,C22,65,tender,2027-06-30,Y,1
+G16,BE,C21,35,open market,,N,0
+G16,DK,C37,65,tender,2027-06-30,Y,1
+G16,DK,C36,35,open market,,N,0
+G16,IE,C40,65,tender,2027-06-30,Y,1
+G16,IE,C39,35,open market,,N,0
+G19,DE,C02,55,tender,2027-06-30,Y,1
+G19,DE,C01,35,open market,,N,0
+G19,DE,C04,10,framework,2028-12-31,Y,3
+G19,FR,C06,55,tender,2027-06-30,Y,2
+G19,FR,C05,35,open market,,N,2
+G19,FR,C08,10,framework,2028-12-31,Y,4
+G19,NL,C19,65,tender,2027-06-30,Y,1
+G19,NL,C18,35,open market,,N,0
+G19,BE,C22,65,tender,2027-06-30,Y,1
+G19,BE,C21,35,open market,,N,0
+G19,SE,C25,65,tender,2027-06-30,Y,1
+G19,SE,C24,35,open market,,N,0
+G19,AT,C28,65,tender,2027-06-30,Y,1
+G19,AT,C27,35,open market,,N,0
+G19,DK,C37,65,tender,2027-06-30,Y,1
+G19,DK,C36,35,open market,,N,0
+G20,DE,C01,75,open market,,N,0
+G20,DE,C03,25,framework,2027-12-31,N,0
+G20,PL,C15,75,open market,,N,0
+G20,PL,C17,25,framework,2027-12-31,N,0
+G20,AT,C27,75,open market,,N,0
+G20,AT,C29,25,framework,2027-12-31,N,0
+G20,CZ,C30,75,open market,,N,0
+G20,CZ,C32,25,framework,2027-12-31,N,0
+G21,DE,C01,75,open market,,N,0
+G21,DE,C03,25,framework,2027-12-31,N,0
+G21,PL,C15,75,open market,,N,0
+G21,PL,C17,25,framework,2027-12-31,N,0
+G21,NL,C18,75,open market,,N,0
+G21,NL,C20,25,framework,2027-12-31,N,0
+G21,CZ,C30,75,open market,,N,0
+G21,CZ,C32,25,framework,2027-12-31,N,0

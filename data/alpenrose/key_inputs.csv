@@ -1,0 +1,16 @@
+product_group_id,material,input_type,supplier_site_id,single_source
+G01,Hard gelatin capsule shells size 0,primary packaging,S28,Y
+G02,PVC/Alu blister foil,primary packaging,S28,N
+G04,Type I glass vial 10 ml,primary packaging,S23,N
+G04,Bromobutyl stopper 20 mm,primary packaging,S24,N
+G08,Film coating system (white),excipient,S26,Y
+G08,"Film coating system (white), second source",excipient,S27,N
+G09,HFA-134a propellant,excipient,S25,Y
+G09,Metering valve 50 µl and aluminium canister,primary packaging,S32,Y
+G12,Type I glass vial 20 ml (moulded),primary packaging,S23,Y
+G12,Bromobutyl stopper 20 mm,primary packaging,S24,N
+G13,Type I glass vial 15 ml,primary packaging,S23,N
+G14,Type I glass ampoule 1 ml,primary packaging,S23,N
+G15,Polypropylene infusion bottle 100 ml,primary packaging,S24,N
+G16,Type I glass vial 5 ml,primary packaging,S23,N
+G06,Cartridge 3 ml and plunger,primary packaging,S24,Y

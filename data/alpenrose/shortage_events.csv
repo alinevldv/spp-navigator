@@ -1,0 +1,20 @@
+event_id,product_group_id,start_date,end_date,status,root_cause_code,point_in_supply_chain_code,mitigation_codes,notes
+SH01,G01,2024-03-04,2024-06-14,Resolved,ManufGMPNonComp,ActSub,ResManIssues; PrioSupCritCustom,One interruption notified to 4 NCAs = 4 notifications
+SH02,G01,2025-10-01,2025-11-20,Resolved,DistrSea,DistrRelProd,ChangeTransport; ExpedShipment,Swissmedic notification must NOT count (non-EU)
+SH03,G01,2026-05-04,2026-05-22,Resolved,ManufCapacity,FinProdMan,IncProdCurrentSite,"18 days: under 1 month, must NOT count"
+SH04,G01,2022-09-05,2023-01-10,Resolved,ManufProdRel,FinProdMan,IncProdCurrentSite,Older than 3 years: must NOT count
+SH05,G01,2026-01-12,2026-03-16,Resolved,UnexIncDemUnavailOtherMah,NotSupplyRel,PrioSupCritCustom,
+SH06,G02,2025-02-03,2025-04-11,Resolved,ManufCapacity,FinProdMan,IncProdCurrentSite,
+SH07,G04,2024-06-17,2024-09-27,Resolved,QualDefProdPreventRelease,FinProdMan,ResManIssues; SupForeignLang,Sterility failures at CMO
+SH08,G05,2024-11-04,2025-01-31,Resolved,ManufProdRel,FinProdMan,IncProdCurrentSite,
+SH09,G05,2026-02-02,2026-03-30,Resolved,ManufPeople,FinProdMan,PrioSupCritCustom,Brings the count to exactly 5
+SH10,G09,2026-03-02,2026-04-30,Resolved,ManufCapacity,SupplyRawExcPack,PrioSupCritCustom; AltRawMaterial,Controlled distribution in all markets during these 2 months
+SH11,G11,2025-01-06,2025-03-14,Resolved,DistrImport,Importation,ChangeTransport,
+SH12,G11,2025-11-03,2026-01-30,Resolved,ManufCapacity,FinProdMan,IncProdCurrentSite,
+SH13,G11,2026-06-01,2026-07-15,Resolved,UnexIncDemChangePresBeh,NotSupplyRel,OtherPresSameProd,
+SH14,G12,2024-01-08,2024-05-31,Resolved,ManufProdRel,SupplyRawExcPack,AltRawMaterial; PrioSupCritCustom,Vial supply failure
+SH15,G12,2025-09-01,2025-12-19,Resolved,ManufCapacity,ActSub,AltActSubMan,
+SH16,G14,2025-05-05,2025-07-11,Resolved,ManufPeople,FinProdMan,PrioSupCritCustom,
+SH17,G15,2024-12-02,2025-02-28,Resolved,UnexIncDemCoStock,NotSupplyRel,PrioSupCritCustom,Respiratory virus season
+SH18,G16,2025-03-03,2025-05-30,Resolved,ManufGMPNonComp,ActSub,AltActSubMan,
+SH19,G06,2026-09-29,,Potential,ManufCapacity,ActSub,,"Potential shortage notified to EMA, not started: must NOT count"

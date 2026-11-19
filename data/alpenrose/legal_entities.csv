@@ -1,0 +1,13 @@
+entity_id,name,role,country,address,ispoc_name,ispoc_email,ispoc_phone
+E01,Alpenrose Pharma AG,headquarters,CH,"Baarerstrasse 101, 6300 Zug, Switzerland",,,
+E02,Alpenrose Pharma Europe B.V.,EU MAH,NL,"Keizersgracht 400, 1016 GB Amsterdam, Netherlands",Dr. Lena Brunner,supply.spoc@alpenrose-pharma.example,+31 20 555 0140
+E03,Alpenrose Pharma Deutschland GmbH,affiliate,DE,"Mainzer Landstrasse 50, 60325 Frankfurt, Germany",,,
+E04,Alpenrose Pharma France SAS,affiliate,FR,"12 rue de la Paix, 69002 Lyon, France",,,
+E05,Alpenrose Pharma Italia S.r.l.,affiliate,IT,"Via Torino 20, 20123 Milano, Italy",,,
+E06,Alpenrose Pharma Iberia S.L.,affiliate,ES,"Calle Mayor 8, 28013 Madrid, Spain",,,
+E07,Alpenrose Pharma Polska Sp. z o.o.,affiliate,PL,"ul. Prosta 70, 00-838 Warszawa, Poland",,,
+E08,Alpenrose Pharma Nordic AB,"affiliate (SE, DK, NO)",SE,"Kungsgatan 30, 111 35 Stockholm, Sweden",,,
+E09,Alpenrose Pharma Benelux B.V.,"affiliate (NL, BE)",NL,"Stationsplein 5, 3511 ED Utrecht, Netherlands",,,
+E10,Alpenrose Pharma CEE s.r.o.,"affiliate (CZ, AT)",CZ,"Vinohradská 10, 120 00 Praha, Czechia",,,
+E11,Alpenrose Pharma Ireland Ltd,"affiliate (IE, MT)",IE,"1 Grand Canal Square, Dublin 2, Ireland",,,
+E12,Alpenrose Pharma Portugal Lda,affiliate,PT,"Avenida da Liberdade 100, 1250-146 Lisboa, Portugal",,,

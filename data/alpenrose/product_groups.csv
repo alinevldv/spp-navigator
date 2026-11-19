@@ -1,0 +1,22 @@
+product_group_id,inn,pharmaceutical_form,atc,routes,scenario
+G01,Amoxicillin,Hard capsule,J01CA04,oral use,Union list; one API supplier in China; one plant; 7 counted notifications (incl. one event notified to 4 NCAs) -> HIGH
+G02,"Amoxicillin, clavulanic acid",Film-coated tablet,J01CR02,oral use,Union list; fully diversified (3 sites per API and FP); 2 notifications -> supply MEDIUM (alternative a); final HIGH
+G03,Esomeprazole,Gastro-resistant tablet,A02BC05,oral use,Same ATC as G04 but oral route is NOT on the Union list; diversified; no shortages -> LOW
+G04,Esomeprazole,Powder for solution for injection/infusion,A02BC05,intravenous use,IV route IS on the Union list; single sterile CMO; 4 notifications -> MEDIUM; M-02 left without description (completeness trap)
+G05,Metoclopramide,Solution for injection,A03FA01,intravenous use; intramuscular use,EU share above 50%; single plant; exactly 5 notifications -> supply MEDIUM; final HIGH
+G06,Insulin human,Solution for injection,A10AB01,subcutaneous use; intravenous use,Centralised MA; one US drug-substance site with 9-month restart time (open vulnerability); no shortages -> MEDIUM
+G07,Bevacizumab,Concentrate for solution for infusion,L01FG01,intravenous use,"Biosimilar, not on Union list but on a national critical list -> impact MEDIUM; CMO will not disclose media supplier (data gap)"
+G08,Rosuvastatin,Film-coated tablet,C10AA07,oral use,EU share exactly 50.0%; diversified; one MITIGATED single-source coating -> supply MEDIUM (alternative b)
+G09,Salbutamol,"Pressurised inhalation, suspension",R03AC02,inhalation use,Restricted-distribution trap: 31% share in each market (~27% EU-wide); 2 controlled-distribution months drag the raw figure to ~23%. Excluding them (correct) gives share MEDIUM and final HIGH; including them gives MEDIUM final
+G10,Levothyroxine sodium,Tablet,H03AA01,oral use,Tiny EU share but 70% in Malta -> share MEDIUM; diversified; no shortages
+G11,Ibuprofen,Film-coated tablet,M01AE01,oral use,Prescription-only in DE and AT only (in scope); diversified with 6 notifications -> undefined by EMA -> MEDIUM + needs_review
+G12,Vancomycin,Powder for concentrate for solution for infusion,J01XA01,intravenous use,Two API sites both in China; single-source glass vials (open); 8 notifications -> HIGH
+G13,Ceftriaxone,Powder for solution for injection,J01DD04,intravenous use; intramuscular use,"Two strengths in one group; 3rd FP site only SUBMITTED for approval -> it counts, so the chain is diversified -> supply LOW; final MEDIUM. Ignoring the submitted site wrongly gives supply MEDIUM and final HIGH"
+G14,Morphine,Solution for injection,N02AA01,intravenous use; subcutaneous use,90% of volume at one site; non-active backup site needs 270 days to activate -> MEDIUM
+G15,Paracetamol,Solution for infusion,N02BE01,intravenous use,On a (fictional) public-health-emergency critical list: crisis fields required; minimum stock level missing (completeness trap)
+G16,Heparin,Solution for injection,B01AB01,intravenous use; subcutaneous use,Both API sites in China; 51% share in Ireland only -> share MEDIUM
+G17,Cetirizine,Film-coated tablet,R06AE07,oral use,Non-prescription in every market -> OUT OF SCOPE
+G18,Mefenamic acid,Film-coated tablet,M01AG01,oral use,Authorised only in Switzerland -> OUT OF SCOPE (no EU/EEA market)
+G19,Norepinephrine,Concentrate for solution for infusion,C01CA03,intravenous use,"Made only in the Swiss plant, imported and released in NL -> structural; no shortages; final HIGH"
+G20,Lisinopril,Tablet,C09AA03,oral use,Plain LOW/LOW product: yes/no answers only (TC-20)
+G21,Amlodipine,Tablet,C08CA01,oral use,Plain LOW/LOW product; ERP code mismatch trap
