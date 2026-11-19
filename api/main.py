@@ -10,7 +10,7 @@ from dataclasses import asdict, is_dataclass
 from datetime import date
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,10 +27,13 @@ from spp_navigator.database import (
     import_csv_folder,
     latest_review_decisions,
     list_datasets,
+    list_plan_versions,
     load_from_db,
+    plan_version_file,
     record_review_decision,
     rows_for_editing,
     save_data_gap,
+    save_plan_version,
     sign_off,
     stored_tables,
     update_value,
@@ -42,6 +45,7 @@ from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
+from spp_navigator.plan_versions import compare_snapshots, plan_snapshot, review_calendar
 from spp_navigator.procedures import groups_citing, next_doc_ref, procedure_library
 from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
@@ -484,6 +488,68 @@ def create_app(db_url: str | None = None) -> FastAPI:
             "groups_to_review": groups_citing(ds, pid),
             "cleared_signoffs": result.cleared_signoffs,
         }
+
+    @app.post("/datasets/{dataset_id}/plan-versions", status_code=201)
+    def save_plan(
+        dataset_id: int, body: schemas.SavePlanRequest, as_of: date = AsOf, e: Engine = Depends(engine)
+    ) -> dict[str, float | int]:
+        """Export the plan (both formats) and keep it as a version with its inputs (step 21)."""
+        if not body.user.strip():
+            raise HTTPException(422, "Say who is saving the plan")
+        ds, results = e.assessed(dataset_id, as_of)
+        result = export_spp(body.group_ids, ds, results, e.cfg, as_of)
+        if not result.ok:
+            raise HTTPException(422, {"message": "Export blocked", "blockers": result.blockers})
+        snapshot = plan_snapshot(ds, results, body.group_ids)
+        vid = save_plan_version(
+            e.db, dataset_id, body.group_ids, body.user, body.reason, as_of, snapshot, result.pdf, result.docx
+        )
+        return {"id": vid, "seconds": round(result.seconds, 3)}
+
+    @app.get("/datasets/{dataset_id}/plan-versions", response_model=list[schemas.PlanVersion])
+    def plan_versions(dataset_id: int, group_id: str | None = None, e: Engine = Depends(engine)):
+        return list_plan_versions(e.db, dataset_id, group_id)
+
+    @app.get("/plan-versions/{version_id}/file", response_class=Response)
+    def plan_file(version_id: int, format: Literal["pdf", "docx"] = "pdf", e: Engine = Depends(engine)):
+        found = plan_version_file(e.db, version_id, format)
+        if found is None:
+            raise HTTPException(404, f"Plan version {version_id} not found")
+        content, stem = found
+        return Response(
+            content,
+            media_type=MIME[format],
+            headers={
+                "Content-Disposition": f'attachment; filename="{stem}.{format}"',
+                "Access-Control-Expose-Headers": "Content-Disposition",
+            },
+        )
+
+    @app.get("/datasets/{dataset_id}/plan-versions/compare", response_model=list[schemas.PlanDifference])
+    def compare_plans(
+        dataset_id: int, a: int, b: int | None = None, as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        """Differences between two stored plans, or between plan a and today's data (b omitted)."""
+        versions = {v["id"]: v for v in list_plan_versions(e.db, dataset_id)}
+        if a not in versions or (b is not None and b not in versions):
+            raise HTTPException(404, "Plan version not found")
+        old = versions[a]["snapshot"]
+        if b is None:
+            ds, results = e.assessed(dataset_id, as_of)
+            new = plan_snapshot(ds, results, versions[a]["group_ids"])
+        else:
+            new = versions[b]["snapshot"]
+        return [asdict(d) for d in compare_snapshots(old, new)]
+
+    @app.get("/datasets/{dataset_id}/review-calendar", response_model=list[schemas.CalendarEntry])
+    def calendar(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Next review per product (R-G-6 yearly; brought forward by any change, R-G-7)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        current = plan_snapshot(ds, results, [g for g, r in results.items() if r["in_scope"]])
+        return [
+            asdict(c)
+            for c in review_calendar(results, list_plan_versions(e.db, dataset_id), current, as_of, e.cfg)
+        ]
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

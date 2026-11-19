@@ -400,6 +400,20 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "measures' sign-off of every citing plan and flags those plans for review.",
             f"R-MM-1 ('Store procedures once and link them to products'), R-G-7, {S1} §3.1",
         ),
+        "plan_versions": e(
+            "Plan versions",
+            "Every saved plan is kept with its PDF and Word files and a snapshot of the inputs behind it (scores, "
+            "sites, measures, shortages, procedures). Comparing two versions, or a version with today's data, "
+            "shows exactly what changed.",
+            "Company record-keeping; supports R-G-7",
+        ),
+        "review_calendar": e(
+            "Review calendar",
+            f"Each plan is reviewed at least every {cfg.get('review_calendar', {}).get('interval_months', 12)} months, "
+            "in step with the annual product quality review. If anything the plan rests on changes, the review "
+            "is due now.",
+            f"R-G-6, R-G-7, {S1} §1.3; interval is company policy",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

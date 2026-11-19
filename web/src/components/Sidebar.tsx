@@ -13,6 +13,7 @@ const LINKS = [
   ["/country", "Country view"],
   ["/plan", "Fill in the plan"],
   ["/export", "Export SPP"],
+  ["/plans", "Plans and reviews"],
   ["/what-if", "What-if and review"],
   ["/procedures", "Procedure library"],
   ["/data-quality", "Data quality"],

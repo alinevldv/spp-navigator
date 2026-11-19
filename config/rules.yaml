@@ -62,3 +62,7 @@ sensitivity:                        # "near the threshold" (company policy, step
 early_warning:                      # stock early warning (company policy, step 17; supports M-02)
   red_below_months: 1               # red: less stock cover than this
   outlook_months: 6                 # seasonal outlook horizon
+
+review_calendar:                    # plan review schedule (company policy, step 21; R-G-6, R-G-7)
+  interval_months: 12               # review each plan at least yearly (with the product quality review)
+  due_soon_days: 30

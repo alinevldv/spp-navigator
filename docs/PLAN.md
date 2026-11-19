@@ -295,7 +295,7 @@ Model note: shortfall per month = normal demand x (lost share + demand increase)
 
 ---
 
-## ☐ Step 21: Plan versions and review calendar
+## ☑ Step 21: Plan versions and review calendar
 
 **Goal:** keep every exported plan and plan the regular reviews.
 

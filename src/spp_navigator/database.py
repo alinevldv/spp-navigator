@@ -18,6 +18,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -121,6 +122,22 @@ class ReviewDecisionRecord(Base):
     reason: Mapped[str] = mapped_column(Text)
     user: Mapped[str] = mapped_column(String(200))
     decided_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class PlanVersionRecord(Base):
+    """An exported plan, kept with the inputs behind it (step 21)."""
+
+    __tablename__ = "plan_versions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    group_ids: Mapped[str] = mapped_column(String(500))  # comma-separated
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+    user: Mapped[str] = mapped_column(String(200))
+    reason: Mapped[str] = mapped_column(String(200))  # request, review, change, other
+    as_of: Mapped[date] = mapped_column(Date)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    pdf: Mapped[bytes] = mapped_column(LargeBinary)
+    docx: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 @dataclass
@@ -577,3 +594,79 @@ def save_data_gap(
             )
         )
     return action
+
+
+# ---- plan versions (step 21) ---------------------------------------------------------------------
+
+
+def save_plan_version(
+    engine: Engine,
+    dataset_id: int,
+    group_ids: list[str],
+    user: str,
+    reason: str,
+    as_of: date,
+    snapshot: dict,
+    pdf: bytes,
+    docx: bytes,
+    now: datetime | None = None,
+) -> int:
+    """Store an exported plan with its snapshot and files; logged. Returns the version id."""
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        record = PlanVersionRecord(
+            dataset_id=dataset_id,
+            group_ids=",".join(group_ids),
+            created_at=now,
+            user=user.strip(),
+            reason=reason,
+            as_of=as_of,
+            snapshot=snapshot,
+            pdf=pdf,
+            docx=docx,
+        )
+        s.add(record)
+        s.flush()
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user.strip(),
+                action="plan_version",
+                detail=f"plan {record.id} for {', '.join(group_ids)} ({reason})",
+            )
+        )
+        return record.id
+
+
+def list_plan_versions(engine: Engine, dataset_id: int, group_id: str | None = None) -> list[dict]:
+    """Stored plans, newest first, without the files."""
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(PlanVersionRecord)
+            .where(PlanVersionRecord.dataset_id == dataset_id)
+            .order_by(PlanVersionRecord.id.desc())
+        )
+        out = [
+            {
+                "id": r.id,
+                "group_ids": r.group_ids.split(","),
+                "created_at": r.created_at,
+                "user": r.user,
+                "reason": r.reason,
+                "as_of": r.as_of,
+                "snapshot": r.snapshot,
+            }
+            for r in rows
+        ]
+    return [v for v in out if group_id is None or group_id in v["group_ids"]]
+
+
+def plan_version_file(engine: Engine, version_id: int, fmt: str) -> tuple[bytes, str] | None:
+    """(file bytes, file stem) of a stored plan, or None if it does not exist."""
+    with Session(engine) as s:
+        r = s.get(PlanVersionRecord, version_id)
+        if r is None:
+            return None
+        stem = f"SPP_{r.group_ids.replace(',', '_')}_v{r.id}_{r.created_at.date().isoformat()}"
+        return (r.pdf if fmt == "pdf" else r.docx), stem

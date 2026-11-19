@@ -473,3 +473,37 @@ class NewVersionResponse(BaseModel):
     new_doc_ref: str
     groups_to_review: list[str]
     cleared_signoffs: list[dict[str, Any]]
+
+
+class SavePlanRequest(BaseModel):
+    group_ids: list[str]
+    reason: Literal["request", "review", "change", "other"] = "review"
+    user: str
+
+
+class PlanVersion(BaseModel):
+    id: int
+    group_ids: list[str]
+    created_at: datetime
+    user: str
+    reason: str
+    as_of: date
+
+
+class PlanDifference(BaseModel):
+    group_id: str
+    area: str
+    item: str
+    before: str
+    after: str
+
+
+class CalendarEntry(BaseModel):
+    group_id: str
+    inn: str
+    final_class: str
+    last_plan_id: int | None
+    last_plan_on: date | None
+    next_review: date | None
+    status: str
+    changes: int

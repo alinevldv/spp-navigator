@@ -3,6 +3,7 @@ import { Info } from "@/components/Info";
 // Export the SPP as Word or PDF, or see what blocks it (R-G-8, R-MM-1, R-G-4).
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { GroupPicker } from "@/components/GroupPicker";
 import { Loading } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
@@ -14,6 +15,35 @@ export default function ExportPage() {
     <Suspense fallback={<p className="muted">Loading…</p>}>
       <Export />
     </Suspense>
+  );
+}
+
+// Keep this export as a plan version with its inputs (step 21).
+function SaveVersion({ groups }: { groups: string[] }) {
+  const { datasetId, asOf, user } = useSettings();
+  const [reason, setReason] = useState<"request" | "review" | "change" | "other">("review");
+  const [msg, setMsg] = useState<string | null>(null);
+  async function save() {
+    const r = await api.POST("/datasets/{dataset_id}/plan-versions", {
+      params: { path: { dataset_id: datasetId }, query: { as_of: asOf } },
+      body: { group_ids: groups, reason, user },
+    });
+    setMsg(r.error ? "Not saved." : `Saved as plan version v${(r.data as { id: number }).id}.`);
+  }
+  return (
+    <div className="row" style={{ marginTop: 12 }}>
+      <label>Save as a plan version<Info k="plan_versions" /><br />
+        <select value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>
+          <option value="review">Periodic review</option>
+          <option value="request">Authority request</option>
+          <option value="change">After a change</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <button onClick={save} disabled={!user}>Save version</button>
+      {!user && <span className="small muted">Enter your name in the sidebar.</span>}
+      {msg && <span className="small">{msg} <Link href="/plans">Plans and reviews</Link></span>}
+    </div>
   );
 }
 
@@ -92,6 +122,7 @@ function Export() {
                 <button onClick={() => download("pdf")} disabled={busy}>Download PDF</button>
                 <button className="secondary" onClick={() => download("docx")} disabled={busy}>Download Word (.docx)</button>
               </div>
+              <SaveVersion groups={groups} />
             </>
           )}
         </>

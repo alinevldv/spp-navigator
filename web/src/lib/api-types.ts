@@ -540,6 +540,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/plan-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan Versions */
+        get: operations["plan_versions_datasets__dataset_id__plan_versions_get"];
+        put?: never;
+        /**
+         * Save Plan
+         * @description Export the plan (both formats) and keep it as a version with its inputs (step 21).
+         */
+        post: operations["save_plan_datasets__dataset_id__plan_versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plan-versions/{version_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan File */
+        get: operations["plan_file_plan_versions__version_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/plan-versions/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Plans
+         * @description Differences between two stored plans, or between plan a and today's data (b omitted).
+         */
+        get: operations["compare_plans_datasets__dataset_id__plan_versions_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/review-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar
+         * @description Next review per product (R-G-6 yearly; brought forward by any change, R-G-7).
+         */
+        get: operations["calendar_datasets__dataset_id__review_calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -607,6 +685,25 @@ export interface components {
             final_class: string;
             /** Missing */
             missing: string;
+        };
+        /** CalendarEntry */
+        CalendarEntry: {
+            /** Group Id */
+            group_id: string;
+            /** Inn */
+            inn: string;
+            /** Final Class */
+            final_class: string;
+            /** Last Plan Id */
+            last_plan_id: number | null;
+            /** Last Plan On */
+            last_plan_on: string | null;
+            /** Next Review */
+            next_review: string | null;
+            /** Status */
+            status: string;
+            /** Changes */
+            changes: number;
         };
         /** Change */
         Change: {
@@ -986,6 +1083,19 @@ export interface components {
             /** Average Duration Days */
             average_duration_days: number | null;
         };
+        /** PlanDifference */
+        PlanDifference: {
+            /** Group Id */
+            group_id: string;
+            /** Area */
+            area: string;
+            /** Item */
+            item: string;
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+        };
         /** PlanEdit */
         PlanEdit: {
             /** Table */
@@ -1036,6 +1146,27 @@ export interface components {
             percent: number;
             /** Sections */
             sections: components["schemas"]["PlanSection"][];
+        };
+        /** PlanVersion */
+        PlanVersion: {
+            /** Id */
+            id: number;
+            /** Group Ids */
+            group_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** User */
+            user: string;
+            /** Reason */
+            reason: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
         };
         /** Portfolio */
         Portfolio: {
@@ -1179,6 +1310,19 @@ export interface components {
             compared_with: string;
             /** Triggers */
             triggers: components["schemas"]["Trigger"][];
+        };
+        /** SavePlanRequest */
+        SavePlanRequest: {
+            /** Group Ids */
+            group_ids: string[];
+            /**
+             * Reason
+             * @default review
+             * @enum {string}
+             */
+            reason: "request" | "review" | "change" | "other";
+            /** User */
+            user: string;
         };
         /** SensitivityChange */
         SensitivityChange: {
@@ -2428,6 +2572,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewVersionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_versions_datasets__dataset_id__plan_versions_get: {
+        parameters: {
+            query?: {
+                group_id?: string | null;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanVersion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_plan_datasets__dataset_id__plan_versions_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_file_plan_versions__version_id__file_get: {
+        parameters: {
+            query?: {
+                format?: "pdf" | "docx";
+            };
+            header?: never;
+            path: {
+                version_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_plans_datasets__dataset_id__plan_versions_compare_get: {
+        parameters: {
+            query: {
+                a: number;
+                b?: number | null;
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDifference"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calendar_datasets__dataset_id__review_calendar_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntry"][];
                 };
             };
             /** @description Validation Error */

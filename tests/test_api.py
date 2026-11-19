@@ -265,3 +265,23 @@ def test_procedure_endpoints():
     lib = {p["procedure_id"]: p for p in c.get(f"/datasets/{ds_id}/procedures").json()}
     assert lib["PR01"]["version"] == "v6" and lib["PR01"]["last_changed_by"] == "QA lead"
     assert c.post(f"/datasets/{ds_id}/procedures/PR99/new-version", json={"user": "x"}).status_code == 404
+
+
+def test_plan_version_endpoints():
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    assert (
+        c.post(
+            f"/datasets/{ds_id}/plan-versions", params=AS_OF, json={"group_ids": ["G04"], "user": "RA"}
+        ).status_code
+        == 422
+    )  # export blocked
+    saved = c.post(
+        f"/datasets/{ds_id}/plan-versions", params=AS_OF, json={"group_ids": ["G01"], "user": "RA"}
+    )
+    assert saved.status_code == 201
+    vid = saved.json()["id"]
+    assert c.get(f"/plan-versions/{vid}/file", params={"format": "pdf"}).content.startswith(b"%PDF")
+    assert c.get(f"/datasets/{ds_id}/plan-versions/compare", params={**AS_OF, "a": vid}).json() == []
+    cal = {e["group_id"]: e for e in c.get(f"/datasets/{ds_id}/review-calendar", params=AS_OF).json()}
+    assert cal["G01"]["last_plan_id"] == vid and cal["G02"]["status"] == "no plan stored"
