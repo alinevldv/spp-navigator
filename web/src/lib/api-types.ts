@@ -662,6 +662,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/union-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Union Lists
+         * @description Uploaded Union list versions; the built-in file is used while none is active.
+         */
+        get: operations["union_lists_union_lists_get"];
+        put?: never;
+        /**
+         * Upload Union List
+         * @description Upload a new Union list XLSX (send the file as the request body). It is kept, not activated.
+         */
+        post: operations["upload_union_list_union_lists_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/union-lists/{uid}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Union Impact
+         * @description What a new Union list version would change: entries, PI-1 and final classes, review triggers.
+         */
+        get: operations["union_impact_datasets__dataset_id__union_lists__uid__impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/union-lists/{uid}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate
+         * @description Use this uploaded version for scoring from now on (uid 0: back to the built-in file).
+         */
+        post: operations["activate_union_lists__uid__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/batch-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch
+         * @description A zip of plans (PDF and Word) for a selection, a country or a class; blocked groups listed.
+         */
+        post: operations["batch_datasets__dataset_id__batch_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -718,6 +802,15 @@ export interface components {
              * @default 0
              */
             demand_increase_pct: number;
+        };
+        /** BatchRequest */
+        BatchRequest: {
+            /** Group Ids */
+            group_ids?: string[];
+            /** Country */
+            country?: string | null;
+            /** Final Class */
+            final_class?: ("HIGH" | "MEDIUM" | "LOW") | null;
         };
         /** Blocker */
         Blocker: {
@@ -949,6 +1042,21 @@ export interface components {
              * @enum {string}
              */
             format: "docx" | "pdf";
+        };
+        /** GroupImpact */
+        GroupImpact: {
+            /** Group Id */
+            group_id: string;
+            /** Inn */
+            inn: string;
+            /** Pi1 Before */
+            pi1_before: string;
+            /** Pi1 After */
+            pi1_after: string;
+            /** Final Before */
+            final_before: string;
+            /** Final After */
+            final_after: string;
         };
         /** GroupResult */
         GroupResult: {
@@ -1612,6 +1720,47 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** UnionListChanges */
+        UnionListChanges: {
+            /** Added */
+            added: string[];
+            /** Removed */
+            removed: string[];
+            /** Routes Changed */
+            routes_changed: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** UnionListImpact */
+        UnionListImpact: {
+            changes: components["schemas"]["UnionListChanges"];
+            /** Groups */
+            groups: components["schemas"]["GroupImpact"][];
+            /** Triggers */
+            triggers: components["schemas"]["Trigger"][];
+        };
+        /** UnionListVersion */
+        UnionListVersion: {
+            /** Id */
+            id: number;
+            /** Reference */
+            reference: string;
+            /** Title */
+            title: string;
+            /** Published On */
+            published_on: string | null;
+            /** Entries */
+            entries: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+            /** Uploaded By */
+            uploaded_by: string;
+            /** Active */
+            active: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2980,6 +3129,165 @@ export interface operations {
                         [key: string]: number | string;
                     };
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    union_lists_union_lists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnionListVersion"][];
+                };
+            };
+        };
+    };
+    upload_union_list_union_lists_post: {
+        parameters: {
+            query: {
+                user: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnionListVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    union_impact_datasets__dataset_id__union_lists__uid__impact_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                uid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnionListImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_union_lists__uid__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    batch_datasets__dataset_id__batch_export_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

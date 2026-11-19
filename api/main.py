@@ -20,6 +20,8 @@ from spp_navigator.completeness import completeness_percent, data_gap_problems, 
 from spp_navigator.config import load_config
 from spp_navigator.country_view import country_view
 from spp_navigator.database import (
+    activate_union_list,
+    active_union_list_id,
     change_history,
     connect,
     create_request,
@@ -30,6 +32,7 @@ from spp_navigator.database import (
     list_datasets,
     list_plan_versions,
     list_requests,
+    list_union_lists,
     load_from_db,
     mark_submitted,
     plan_version_file,
@@ -37,8 +40,10 @@ from spp_navigator.database import (
     rows_for_editing,
     save_data_gap,
     save_plan_version,
+    save_union_list,
     sign_off,
     stored_tables,
+    union_list_content,
     update_value,
 )
 from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
@@ -56,6 +61,7 @@ from spp_navigator.requests_workflow import can_submit, checklist, deadline, hou
 from spp_navigator.review import demo_new_version, review_triggers
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
+from spp_navigator.union_updates import batch_export, union_list_impact
 from spp_navigator.views import (
     filter_rows,
     portfolio_countries,
@@ -91,17 +97,29 @@ class Engine:
         self.union_list: UnionList = load_union_list_details(
             ROOT / "docs" / "sources" / "union-list-critical-medicines-en.xlsx"
         )
+        self._default_union_list = self.union_list
         self._cache: dict[tuple[int, int, date], tuple[Dataset, dict]] = {}
+
+    def current_union_list(self) -> UnionList:
+        """The activated uploaded Union list version, or the built-in file (R-REF-1, step 23)."""
+        active = active_union_list_id(self.db)
+        if active is None:
+            return self._default_union_list
+        if getattr(self, "_union_cache", (None,))[0] != active:
+            self._union_cache = (active, load_union_list_details(union_list_content(self.db, active)))
+        return self._union_cache[1]
 
     def assessed(self, dataset_id: int, as_of: date) -> tuple[Dataset, dict[str, dict]]:
         """The dataset and its assessment; cached until the dataset changes (its version grows)."""
         if dataset_id not in {d["id"] for d in list_datasets(self.db)}:
             raise HTTPException(404, f"Dataset {dataset_id} not found")
+        # The dataset's change counter grows with every edit, decision and Union list activation.
         key = (dataset_id, dataset_version(self.db, dataset_id), as_of)
         if key not in self._cache:
             if len(self._cache) > 16:
                 self._cache.clear()
             ds = load_from_db(self.db, dataset_id)
+            self.union_list = self.current_union_list()
             results = assess_dataset(ds, self.union_list, self.cfg, as_of)
             # Reviewer decisions on "needs review" cases (Q2, step 12) are applied on top of the rules.
             self._cache[key] = (ds, apply_decisions(results, latest_review_decisions(self.db, dataset_id)))
@@ -644,6 +662,75 @@ def create_app(db_url: str | None = None) -> FastAPI:
         )
         mark_submitted(e.db, dataset_id, rid, vid, body.user)
         return {"status": "submitted", "plan_version_id": vid}
+
+    @app.get("/union-lists", response_model=list[schemas.UnionListVersion])
+    def union_lists(e: Engine = Depends(engine)):
+        """Uploaded Union list versions; the built-in file is used while none is active."""
+        return list_union_lists(e.db)
+
+    @app.post("/union-lists", status_code=201, response_model=schemas.UnionListVersion)
+    async def upload_union_list(request: Request, user: str, e: Engine = Depends(engine)):
+        """Upload a new Union list XLSX (send the file as the request body). It is kept, not activated."""
+        content = await request.body()
+        try:
+            parsed = load_union_list_details(content)
+        except Exception as err:  # not an XLSX, or not EMA's layout
+            raise HTTPException(422, f"Not a readable Union list file: {err}") from err
+        if not parsed.entries or not user.strip():
+            raise HTTPException(422, "No Union list entries found, or no user given")
+        uid = save_union_list(
+            e.db, content, parsed.reference, parsed.title, parsed.published_on, len(parsed.entries), user
+        )
+        return next(v for v in list_union_lists(e.db) if v["id"] == uid)
+
+    @app.get("/datasets/{dataset_id}/union-lists/{uid}/impact", response_model=schemas.UnionListImpact)
+    def union_impact(dataset_id: int, uid: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """What a new Union list version would change: entries, PI-1 and final classes, review triggers."""
+        content = union_list_content(e.db, uid)
+        if content is None:
+            raise HTTPException(404, f"Union list version {uid} not found")
+        ds, results = e.assessed(dataset_id, as_of)
+        impact = union_list_impact(ds, results, e.union_list, load_union_list_details(content), e.cfg, as_of)
+        return {
+            "changes": asdict(impact.changes),
+            "groups": [asdict(g) for g in impact.groups],
+            "triggers": [
+                {"group_id": g, "code": t.code, "message": t.message}
+                for g, ts in impact.triggers.items()
+                for t in ts
+            ],
+        }
+
+    @app.post("/union-lists/{uid}/activate")
+    def activate(uid: int, body: schemas.SubmitRequest, e: Engine = Depends(engine)) -> dict[str, str]:
+        """Use this uploaded version for scoring from now on (uid 0: back to the built-in file)."""
+        try:
+            activate_union_list(e.db, uid or None, body.user)
+        except KeyError as err:
+            raise HTTPException(404, str(err)) from err
+        return {"status": "active"}
+
+    @app.post("/datasets/{dataset_id}/batch-export", response_class=Response)
+    def batch(dataset_id: int, body: schemas.BatchRequest, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """A zip of plans (PDF and Word) for a selection, a country or a class; blocked groups listed."""
+        ds, results = e.assessed(dataset_id, as_of)
+        rows = filter_rows(
+            portfolio_rows(results, ds), {body.final_class} if body.final_class else None, body.country
+        )
+        chosen = body.group_ids or [r["group"] for r in rows if r["in_scope"]]
+        if not chosen:
+            raise HTTPException(422, "No product group matches")
+        result = batch_export(chosen, ds, results, e.cfg, as_of)
+        return Response(
+            result.zip_bytes,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": f'attachment; filename="SPP_batch_{as_of.isoformat()}.zip"',
+                "X-Exported": ",".join(result.exported),
+                "X-Skipped": ",".join(result.skipped),
+                "Access-Control-Expose-Headers": "Content-Disposition, X-Exported, X-Skipped",
+            },
+        )
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

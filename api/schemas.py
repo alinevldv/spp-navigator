@@ -545,3 +545,41 @@ class RequestOut(BaseModel):
 
 class SubmitRequest(BaseModel):
     user: str
+
+
+class UnionListVersion(BaseModel):
+    id: int
+    reference: str
+    title: str
+    published_on: date | None
+    entries: int
+    uploaded_at: datetime
+    uploaded_by: str
+    active: bool
+
+
+class UnionListChanges(BaseModel):
+    added: list[str]
+    removed: list[str]
+    routes_changed: list[dict[str, Any]]
+
+
+class GroupImpact(BaseModel):
+    group_id: str
+    inn: str
+    pi1_before: str
+    pi1_after: str
+    final_before: str
+    final_after: str
+
+
+class UnionListImpact(BaseModel):
+    changes: UnionListChanges
+    groups: list[GroupImpact]
+    triggers: list[Trigger]
+
+
+class BatchRequest(BaseModel):
+    group_ids: list[str] = Field(default_factory=list)  # empty: use the filters below
+    country: str | None = None
+    final_class: Literal["HIGH", "MEDIUM", "LOW"] | None = None

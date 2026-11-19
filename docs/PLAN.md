@@ -326,7 +326,7 @@ Decision taken: open reviews and missing sign-offs are listed as to-dos for thei
 
 ---
 
-## ☐ Step 23: Union list updates and batch export
+## ☑ Step 23: Union list updates and batch export
 
 **Goal:** handle new EMA list versions and many plans at once.
 

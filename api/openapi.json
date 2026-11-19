@@ -2214,6 +2214,239 @@
         }
       }
     },
+    "/union-lists": {
+      "get": {
+        "summary": "Union Lists",
+        "description": "Uploaded Union list versions; the built-in file is used while none is active.",
+        "operationId": "union_lists_union_lists_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnionListVersion"
+                  },
+                  "title": "Response Union Lists Union Lists Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload Union List",
+        "description": "Upload a new Union list XLSX (send the file as the request body). It is kept, not activated.",
+        "operationId": "upload_union_list_union_lists_post",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnionListVersion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/union-lists/{uid}/impact": {
+      "get": {
+        "summary": "Union Impact",
+        "description": "What a new Union list version would change: entries, PI-1 and final classes, review triggers.",
+        "operationId": "union_impact_datasets__dataset_id__union_lists__uid__impact_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Uid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnionListImpact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/union-lists/{uid}/activate": {
+      "post": {
+        "summary": "Activate",
+        "description": "Use this uploaded version for scoring from now on (uid 0: back to the built-in file).",
+        "operationId": "activate_union_lists__uid__activate_post",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Uid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Activate Union Lists  Uid  Activate Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/batch-export": {
+      "post": {
+        "summary": "Batch",
+        "description": "A zip of plans (PDF and Word) for a selection, a country or a class; blocked groups listed.",
+        "operationId": "batch_datasets__dataset_id__batch_export_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -2379,6 +2612,46 @@
           "supply_after"
         ],
         "title": "AffectedGroup"
+      },
+      "BatchRequest": {
+        "properties": {
+          "group_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Group Ids"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "final_class": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Class"
+          }
+        },
+        "type": "object",
+        "title": "BatchRequest"
       },
       "Blocker": {
         "properties": {
@@ -3036,6 +3309,44 @@
           "group_ids"
         ],
         "title": "ExportRequest"
+      },
+      "GroupImpact": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "pi1_before": {
+            "type": "string",
+            "title": "Pi1 Before"
+          },
+          "pi1_after": {
+            "type": "string",
+            "title": "Pi1 After"
+          },
+          "final_before": {
+            "type": "string",
+            "title": "Final Before"
+          },
+          "final_after": {
+            "type": "string",
+            "title": "Final After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "inn",
+          "pi1_before",
+          "pi1_after",
+          "final_before",
+          "final_after"
+        ],
+        "title": "GroupImpact"
       },
       "GroupResult": {
         "properties": {
@@ -5018,6 +5329,124 @@
           "message"
         ],
         "title": "Trigger"
+      },
+      "UnionListChanges": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed"
+          },
+          "routes_changed": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Routes Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added",
+          "removed",
+          "routes_changed"
+        ],
+        "title": "UnionListChanges"
+      },
+      "UnionListImpact": {
+        "properties": {
+          "changes": {
+            "$ref": "#/components/schemas/UnionListChanges"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupImpact"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "triggers": {
+            "items": {
+              "$ref": "#/components/schemas/Trigger"
+            },
+            "type": "array",
+            "title": "Triggers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changes",
+          "groups",
+          "triggers"
+        ],
+        "title": "UnionListImpact"
+      },
+      "UnionListVersion": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          },
+          "uploaded_by": {
+            "type": "string",
+            "title": "Uploaded By"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "title",
+          "published_on",
+          "entries",
+          "uploaded_at",
+          "uploaded_by",
+          "active"
+        ],
+        "title": "UnionListVersion"
       },
       "ValidationError": {
         "properties": {

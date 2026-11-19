@@ -18,6 +18,44 @@ export default function ExportPage() {
   );
 }
 
+// One zip of plans for a class or a country; blocked products are listed, not exported (step 23).
+function BatchExport() {
+  const { datasetId, asOf } = useSettings();
+  const [finalClass, setFinalClass] = useState<"" | "HIGH" | "MEDIUM" | "LOW">("HIGH");
+  const [country, setCountry] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  async function run() {
+    setMsg("Building…");
+    const r = await api.POST("/datasets/{dataset_id}/batch-export", {
+      params: { path: { dataset_id: datasetId }, query: { as_of: asOf } },
+      body: { group_ids: [], final_class: finalClass || null, country: country.trim().toUpperCase() || null },
+      parseAs: "blob",
+    });
+    if (r.error || !r.data) return setMsg("Nothing exported: no product matches.");
+    const url = URL.createObjectURL(r.data as Blob);
+    Object.assign(document.createElement("a"), { href: url, download: `SPP_batch_${asOf}.zip` }).click();
+    URL.revokeObjectURL(url);
+    const exported = r.response.headers.get("x-exported") || "none";
+    const skipped = r.response.headers.get("x-skipped") || "none";
+    setMsg(`Exported: ${exported}. Not exported (see index.txt in the zip): ${skipped}.`);
+  }
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2 style={{ marginTop: 0 }}>Batch export<Info k="batch_export" /></h2>
+      <div className="row">
+        <label>Final class<br />
+          <select value={finalClass} onChange={(e) => setFinalClass(e.target.value as typeof finalClass)}>
+            <option value="">any</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option>
+          </select>
+        </label>
+        <label>Marketed in (optional)<br /><input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="e.g. FR" style={{ width: 90 }} /></label>
+        <button onClick={run}>Download zip</button>
+      </div>
+      {msg && <p className="small">{msg}</p>}
+    </div>
+  );
+}
+
 // Keep this export as a plan version with its inputs (step 21).
 function SaveVersion({ groups }: { groups: string[] }) {
   const { datasetId, asOf, user } = useSettings();
@@ -129,6 +167,7 @@ function Export() {
       )}
       {done && <div className="tiles" style={{ maxWidth: 260 }}><div className="tile"><div className="label">Export took ({done.format})</div><div className="value">{Number(done.seconds).toFixed(2)} s</div></div></div>}
       {error && <div className="alert error">{error}</div>}
+      <BatchExport />
     </>
   );
 }

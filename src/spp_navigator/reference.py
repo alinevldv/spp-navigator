@@ -1,5 +1,6 @@
 """Reference data: the Union list of critical medicines (R-REF-1)."""
 
+import io
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -44,13 +45,15 @@ def load_union_list(path: str | Path) -> dict[str, list[str]]:
     return load_union_list_details(path).routes_by_atc()
 
 
-def load_union_list_details(path: str | Path) -> UnionList:
+def load_union_list_details(path: str | Path | bytes) -> UnionList:
     """R-REF-1. Read the Union list with its reference, title, date and each entry's inclusion date.
 
-    The rules only need ATC codes and routes; the extra details are kept so a match can be shown
-    with the list version and inclusion date, as R-REF-1 asks.
+    path may also be the file's contents (an uploaded new version). The rules only need ATC codes
+    and routes; the extra details are kept so a match can be shown with the list version and
+    inclusion date, as R-REF-1 asks.
     """
-    wb = openpyxl.load_workbook(path, read_only=True)
+    source = io.BytesIO(path) if isinstance(path, bytes) else path
+    wb = openpyxl.load_workbook(source, read_only=True)
     try:
         ws = wb.worksheets[0]
         title_cells = [row[0] for row in ws.iter_rows(max_row=HEADER_ROW - 1, values_only=True) if row[0]]

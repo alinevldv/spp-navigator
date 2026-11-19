@@ -323,3 +323,26 @@ def test_R_G_2_request_blocked_until_fixed_then_submitted_and_stored():
         c.post(f"/datasets/{ds_id}/requests/{rid}/submit", params=AS_OF, json={"user": "RA"}).status_code
         == 409
     )
+
+
+def test_union_list_upload_impact_activate_and_batch():
+    from test_union_updates import modified_union_list
+
+    c = TestClient(create_app("sqlite://"))
+    ds_id = c.get("/datasets").json()[0]["id"]
+    up = c.post("/union-lists", params={"user": "RA"}, content=modified_union_list())
+    assert up.status_code == 201 and up.json()["entries"] == 300 and not up.json()["active"]
+    uid = up.json()["id"]
+    assert c.post("/union-lists", params={"user": "RA"}, content=b"not an xlsx").status_code == 422
+    impact = c.get(f"/datasets/{ds_id}/union-lists/{uid}/impact", params=AS_OF).json()
+    assert impact["changes"]["added"] == ["C08CA01"] and {g["group_id"] for g in impact["groups"]} >= {
+        "G01",
+        "G21",
+    }
+    assert c.get(f"/datasets/{ds_id}/groups/G21", params=AS_OF).json()["pi1"] == "LOW"
+    assert c.post(f"/union-lists/{uid}/activate", json={"user": "RA"}).status_code == 200
+    assert c.get(f"/datasets/{ds_id}/groups/G21", params=AS_OF).json()["pi1"] == "HIGH"  # now scored with it
+    c.post("/union-lists/0/activate", json={"user": "RA"})  # back to the built-in file
+    assert c.get(f"/datasets/{ds_id}/groups/G21", params=AS_OF).json()["pi1"] == "LOW"
+    z = c.post(f"/datasets/{ds_id}/batch-export", params=AS_OF, json={"final_class": "HIGH"})
+    assert z.status_code == 200 and "G15" in z.headers["x-skipped"] and "G01" in z.headers["x-exported"]

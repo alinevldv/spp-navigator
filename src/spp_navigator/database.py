@@ -156,6 +156,21 @@ class RequestRecord(Base):
     plan_version_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
+class UnionListRecord(Base):
+    """An uploaded version of EMA's Union list (R-REF-1, step 23). At most one is active."""
+
+    __tablename__ = "union_lists"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    reference: Mapped[str] = mapped_column(String(100))
+    title: Mapped[str] = mapped_column(String(300))
+    published_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    entries: Mapped[int] = mapped_column(Integer)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime)
+    uploaded_by: Mapped[str] = mapped_column(String(200))
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    active: Mapped[bool] = mapped_column(default=False)
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -772,3 +787,83 @@ def mark_submitted(
                 detail=f"request {request_id} answered with plan version {plan_version_id}",
             )
         )
+
+
+# ---- Union list versions (step 23) -------------------------------------------------------------
+
+
+def save_union_list(
+    engine: Engine,
+    content: bytes,
+    reference: str,
+    title: str,
+    published_on: date | None,
+    entries: int,
+    user: str,
+) -> int:
+    """Keep an uploaded Union list version (not active until activated). Returns its id."""
+    with Session(engine) as s, s.begin():
+        r = UnionListRecord(
+            reference=reference,
+            title=title,
+            published_on=published_on,
+            entries=entries,
+            uploaded_at=datetime.now(),
+            uploaded_by=user.strip(),
+            content=content,
+            active=False,
+        )
+        s.add(r)
+        s.flush()
+        return r.id
+
+
+def list_union_lists(engine: Engine) -> list[dict]:
+    """Uploaded versions, newest first, without the file contents."""
+    with Session(engine) as s:
+        return [
+            {
+                "id": r.id,
+                "reference": r.reference,
+                "title": r.title,
+                "published_on": r.published_on,
+                "entries": r.entries,
+                "uploaded_at": r.uploaded_at,
+                "uploaded_by": r.uploaded_by,
+                "active": r.active,
+            }
+            for r in s.scalars(select(UnionListRecord).order_by(UnionListRecord.id.desc()))
+        ]
+
+
+def union_list_content(engine: Engine, union_list_id: int) -> bytes | None:
+    with Session(engine) as s:
+        r = s.get(UnionListRecord, union_list_id)
+        return r.content if r else None
+
+
+def active_union_list_id(engine: Engine) -> int | None:
+    """The activated uploaded version, or None to use the built-in file."""
+    with Session(engine) as s:
+        return s.scalar(select(UnionListRecord.id).where(UnionListRecord.active.is_(True)))
+
+
+def activate_union_list(engine: Engine, union_list_id: int | None, user: str) -> None:
+    """Make one uploaded version the list used for scoring (None: back to the built-in file).
+
+    Logged in every dataset's history, because every assessment changes with it."""
+    with Session(engine) as s, s.begin():
+        if union_list_id is not None and s.get(UnionListRecord, union_list_id) is None:
+            raise KeyError(f"Union list version {union_list_id} not found")
+        for r in s.scalars(select(UnionListRecord)):
+            r.active = r.id == union_list_id
+        for d in s.scalars(select(DatasetRecord)):
+            s.add(
+                ChangeRecord(
+                    dataset_id=d.id,
+                    changed_at=datetime.now(),
+                    user=user.strip(),
+                    action="union_list_activated",
+                    detail=f"Union list version {union_list_id or 'built-in file'} now used for scoring",
+                )
+            )

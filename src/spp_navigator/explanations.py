@@ -428,6 +428,19 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "and they are recorded with it. Each item names the team that owns it.",
             "R-G-8, R-MM-1; company policy for to-dos",
         ),
+        "union_list_update": e(
+            "New Union list version",
+            "EMA updates the Union list from time to time. An uploaded version is kept next to the current one; "
+            "before it is used, the tool shows which entries changed and which products' therapeutic indication "
+            "score and final class would move, with the plans that then need review.",
+            "R-REF-1, R-PI-1, R-G-7",
+        ),
+        "batch_export": e(
+            "Batch export",
+            "One zip file with a plan (PDF and Word) for each selected product. Products the completeness check "
+            "blocks are not exported; the zip's index lists them with what is missing.",
+            f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
+        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "
