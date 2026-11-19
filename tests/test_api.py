@@ -27,6 +27,12 @@ def test_health_and_openapi(client):
     assert "PortfolioRow" in schema["components"]["schemas"]
 
 
+def test_explanations_endpoint(client):
+    texts = client.get("/explanations").json()
+    assert texts["final_class"]["source"].startswith("R-FC-1")
+    assert "80%" in texts["sc_c3"]["text"]
+
+
 def test_portfolio_summary_and_filters(client, dataset_id):
     p = client.get(f"/datasets/{dataset_id}/portfolio", params=AS_OF).json()
     assert (p["summary"]["HIGH"], p["summary"]["MEDIUM"], p["summary"]["LOW"]) == (8, 8, 3)

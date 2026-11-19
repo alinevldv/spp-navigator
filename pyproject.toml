@@ -34,6 +34,9 @@ extend-exclude = ["data"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+"src/spp_navigator/explanations.py" = ["E501"]  # prose: easier to edit as whole sentences
+
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI declares request inputs as Depends(...) / Query(...) defaults; that is its intended style.
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

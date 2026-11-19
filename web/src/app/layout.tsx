@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Sidebar } from "@/components/Sidebar";
+import { ExplanationsProvider } from "@/lib/explanations";
 import { SettingsProvider } from "@/lib/settings";
 import "./globals.css";
 
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <SettingsProvider>
+          <ExplanationsProvider>
           <div className="shell">
             <Sidebar />
             <main>
@@ -23,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               {children}
             </main>
           </div>
+          </ExplanationsProvider>
         </SettingsProvider>
       </body>
     </html>

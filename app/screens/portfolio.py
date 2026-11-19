@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 from api_client import api_url, client, fetch_portfolio
-from ui import style_levels
+from ui import help_text, info, style_levels, tiles
 
 from spp_navigator.views import filter_rows, portfolio_countries, portfolio_rows, summary_counts
 
@@ -23,27 +23,32 @@ st.caption(
     + (f" · data from the API at {source}" if source else "")
 )
 
-tiles = st.columns(7)
-for col, (label, key, help_text) in zip(
-    tiles,
+cfg = data.cfg
+tiles(
     [
-        ("In scope", "in_scope", "Prescription-only in at least one EU/EEA country (R-G-1)"),
-        ("High", "HIGH", "Final class HIGH (R-FC-1)"),
-        ("Medium", "MEDIUM", "Final class MEDIUM"),
-        ("Low", "LOW", "Final class LOW"),
-        ("Out of scope", "out_of_scope", "No SPP needed"),
-        ("Needs review", "needs_review", "A case EMA's text does not define; a default was applied"),
-        ("Export blocked", "export_blocked", "Required fields empty and not justified"),
+        ("In scope", counts["in_scope"], "in_scope"),
+        ("High", counts["HIGH"], "final_class"),
+        ("Medium", counts["MEDIUM"], "final_class"),
+        ("Low", counts["LOW"], "final_class"),
+        ("Out of scope", counts["out_of_scope"], "out_of_scope"),
+        ("Needs review", counts["needs_review"], "needs_review"),
+        ("Export blocked", counts["export_blocked"], "export_blocked"),
     ],
-    strict=True,
-):
-    col.metric(label, counts[key], help=help_text)
+    cfg,
+)
+st.markdown(
+    "<div style='margin:6px 0 2px;font-size:13px;opacity:.8'>"
+    f"What HIGH, MEDIUM and LOW mean{info(cfg, 'levels')}"
+    f" · how the classes combine{info(cfg, 'matrix')}</div>",
+    unsafe_allow_html=True,
+)
 
 f1, f2 = st.columns([2, 1])
 classes = f1.multiselect(
     "Final class",
     ["HIGH", "MEDIUM", "LOW", "OUT OF SCOPE"],
     default=["HIGH", "MEDIUM", "LOW", "OUT OF SCOPE"],
+    help=help_text(cfg, "final_class"),
 )
 country = f2.selectbox("Marketed in", ["All countries", *portfolio_countries(rows)])
 shown = filter_rows(rows, set(classes), None if country == "All countries" else country)
@@ -66,6 +71,17 @@ table = pd.DataFrame(
         for r in shown
     ]
 )
+# Table headers with an explanation (hover the header).
+COLUMN_HELP = {
+    "Patient impact": "patient_impact",
+    "Supply risk": "supply_risk",
+    "Final class": "final_class",
+    "Review": "needs_review",
+    "EU share %": "eu_share",
+    "Notifications": "notifications",
+    "Completeness issues": "completeness_issues",
+    "Data gaps": "data_gaps",
+}
 if table.empty:
     st.info("No product group matches these filters.")
     st.stop()
@@ -80,11 +96,15 @@ event = st.dataframe(
     ),
     hide_index=True,
     use_container_width=True,
+    column_config={
+        column: st.column_config.Column(f"{column} ⓘ", help=help_text(cfg, key))
+        for column, key in COLUMN_HELP.items()
+    },
     on_select="rerun",
     selection_mode="single-row",
     height=min(38 + 35 * len(table), 780),
 )
-st.caption("Select a row to open the product page.")
+st.caption("Select a row to open the product page. Hover a column title marked ⓘ for what it means.")
 if event.selection.rows:
     st.session_state["group"] = table.iloc[event.selection.rows[0]]["Group"]
     st.switch_page(st.session_state["pages"]["Product"])

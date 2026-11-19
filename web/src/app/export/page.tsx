@@ -1,4 +1,5 @@
 "use client";
+import { Info } from "@/components/Info";
 // Export the SPP as Word or PDF, or see what blocks it (R-G-8, R-MM-1, R-G-4).
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -56,7 +57,7 @@ function Export() {
 
   return (
     <>
-      <h1>Export SPP</h1>
+      <h1>Export SPP<Info k="export" /></h1>
       <p className="muted">
         Builds the Shortage Prevention Plan in the structure of EMA&apos;s template (EMA/122659/2026). After a request the MAH has two days to submit (R-G-3).
       </p>
@@ -68,7 +69,7 @@ function Export() {
         <>
           {check.data.shareable_groups.length > 0 && (
             <div style={{ margin: "12px 0" }}>
-              <div className="small muted">Add groups that share this supply chain (R-G-4, same finished-product sites):</div>
+              <div className="small muted">Add groups that share this supply chain (R-G-4, same finished-product sites)<Info k="grouping" />:</div>
               <div className="row" style={{ marginTop: 6 }}>
                 {check.data.shareable_groups.map((g) => (
                   <button key={g} className={`chip ${extra.includes(g) ? "on" : ""}`} aria-pressed={extra.includes(g)}
@@ -81,7 +82,7 @@ function Export() {
           )}
           {check.data.blockers.length > 0 ? (
             <div className="alert error">
-              <b>Export blocked.</b> Fill in or justify these first (R-G-8):
+              <b>Export blocked.</b><Info k="export_blocked" /> Fill in or justify these first (R-G-8):
               <ul>{check.data.blockers.map((b) => <li key={b}>{b}</li>)}</ul>
             </div>
           ) : (

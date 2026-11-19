@@ -4,6 +4,7 @@
 // vulnerability; dashed = not active or only submitted for approval.
 import { useState } from "react";
 import type { MapSite, SupplyMap } from "@/lib/api";
+import { Info } from "./Info";
 
 export function SupplyMapView({ map }: { map: SupplyMap }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -13,7 +14,9 @@ export function SupplyMapView({ map }: { map: SupplyMap }) {
   return (
     <>
       <p className="small muted">
-        Red border: open vulnerability without mitigation. Dashed: not active, or only submitted for approval. Click a site for details.
+        Each column is one step of the supply chain<Info k="supply_map" /> · Red border: open vulnerability without
+        mitigation<Info k="map_vulnerable" /> · Dashed: not active, or only submitted for approval<Info k="map_inactive" /> ·
+        Bar: share of the step&apos;s volume<Info k="volume_share" /> · Click a site for details.
       </p>
       <div className="map">
         {map.steps.map((step) => (
@@ -64,12 +67,12 @@ function SiteDetail({ site, stepName }: { site: MapSite; stepName: string }) {
         <div>Step</div><div>{stepName}</div>
         <div>Location</div><div>{site.city}, {site.country}</div>
         <div>Material</div><div>{site.material}</div>
-        <div>Share of the step&apos;s volume</div><div>{site.volume_share_pct ?? "–"}{site.volume_share_pct !== null ? "%" : ""}</div>
+        <div>Share of the step&apos;s volume<Info k="volume_share" /></div><div>{site.volume_share_pct ?? "–"}{site.volume_share_pct !== null ? "%" : ""}</div>
         <div>Status</div><div>{status.join(", ")}</div>
       </div>
       {site.vulnerabilities.length > 0 && (
         <>
-          <h3>Vulnerabilities and dependencies</h3>
+          <h3>Vulnerabilities and dependencies<Info k="sc_c4" /></h3>
           <ul>
             {site.vulnerabilities.map((v) => (
               <li key={v.vulnerability_id}>

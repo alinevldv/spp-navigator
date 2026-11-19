@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 from app_state import selected_group
-from ui import level_badge, plain, raw_inputs, why_row
+from ui import help_text, info, labelled, level_badge, plain, raw_inputs, why_row
 
 from spp_navigator.views import history_window_start, product_details, shortage_history
 
@@ -13,33 +13,36 @@ gid = selected_group(data)
 if gid is None:
     st.stop()
 r = data.results[gid]
+cfg = data.cfg
 details = product_details(data.ds, gid)
 
 st.subheader(f"{r['inn']} · {r['pharmaceutical_form']}")
 st.caption(f"ATC {r['atc']} · {', '.join(r['routes'])} · products: {', '.join(r['product_ids'])}")
 
 if not r["in_scope"]:
-    st.markdown(level_badge("OUT OF SCOPE"), unsafe_allow_html=True)
+    st.markdown(level_badge("OUT OF SCOPE") + info(cfg, "out_of_scope"), unsafe_allow_html=True)
     st.info(f"No SPP needed: {r['scope_reason']} (R-G-1, {r['why']['scope']['source']}).")
     st.stop()
 
 # ---- the three scores
 c1, c2, c3 = st.columns(3)
-for col, label, level in (
-    (c1, "Patient impact", r["pi3"]),
-    (c2, "Supply chain risk", r["sc_level"]),
-    (c3, "Final classification", r["final_class"]),
+for col, label, level, key in (
+    (c1, "Patient impact", r["pi3"], "patient_impact"),
+    (c2, "Supply chain risk", r["sc_level"], "supply_risk"),
+    (c3, "Final classification", r["final_class"], "final_class"),
 ):
-    col.markdown(f"**{label}**<br>{level_badge(level.value)}", unsafe_allow_html=True)
+    col.markdown(f"**{label}**{info(cfg, key)}<br>{level_badge(level.value)}", unsafe_allow_html=True)
 st.write("")
 if r["needs_review"]:
-    st.warning(f"**Needs review.** {r['why']['sc_level']['summary']}")
+    labelled(f"⚠️ <b>Needs review.</b> {r['why']['sc_level']['summary']}", cfg, "needs_review", "div")
 if r["completeness_issues"]:
-    st.error(
-        "**Export blocked** until these are filled in or justified:\n\n"
-        + "\n".join(f"- {i}" for i in r["completeness_issues"])
-    )
-st.caption(f"In scope: {r['scope_reason']} (R-G-1).")
+    labelled("<b>Export blocked</b> until these are filled in or justified:", cfg, "export_blocked", "div")
+    st.error("\n".join(f"- {i}" for i in r["completeness_issues"]))
+st.markdown(
+    f"<span style='font-size:13px;opacity:.75'>In scope: {r['scope_reason']} (R-G-1)</span>"
+    + info(cfg, "in_scope"),
+    unsafe_allow_html=True,
+)
 
 why = r["why"]
 tab_pi, tab_sc, tab_final, tab_details, tab_history, tab_measures = st.tabs(
@@ -55,11 +58,20 @@ with tab_pi:
             f"{r['atc']}: {', '.join(u['entry_routes']) or 'not listed'}"
         )
         if u["matched_routes"]:
-            st.caption(f"{u['title']} ({u['reference']}); entry included on {plain(u['included_on'])}")
+            labelled(
+                f"<small>{u['title']} ({u['reference']}); "
+                f"entry included on {plain(u['included_on'])}</small>",
+                cfg,
+                "union_list",
+            )
         for n in why["pi1"]["inputs"]["national_lists"]:
-            st.caption(f"National list: {n['list_name']}, {n['country']}, version {n['version']}")
+            labelled(
+                f"<small>National list: {n['list_name']}, {n['country']}, version {n['version']}</small>",
+                cfg,
+                "national_list",
+            )
 
-    why_row(why["pi1"], r["pi1"].value, pi1_inputs)
+    why_row(why["pi1"], r["pi1"].value, pi1_inputs, cfg)
     st.divider()
 
     def pi2_inputs():
@@ -72,14 +84,21 @@ with tab_pi:
                 else ""
             )
         )
+        labelled(
+            f"<small>EU share {r['eu_share_pct']:.1f}% · highest country {r['max_country']} "
+            f"{r['max_country_share_pct']:.1f}%</small>{info(cfg, 'max_country_share')}",
+            cfg,
+            "eu_share",
+        )
         shares = pd.DataFrame(
             sorted(i["by_country"].items(), key=lambda kv: -kv[1]), columns=["Country", "Share %"]
         )
         st.dataframe(shares.style.format({"Share %": "{:.1f}"}), hide_index=True, height=200)
 
-    why_row(why["pi2"], r["pi2"].value, pi2_inputs)
+    why_row(why["pi2"], r["pi2"].value, pi2_inputs, cfg)
     st.divider()
-    why_row(why["pi3"], r["pi3"].value)
+    why_row(why["pi3"], r["pi3"].value, cfg=cfg)
+    labelled("<small>How the two scores combine</small>", cfg, "matrix")
     raw_inputs(why["pi2"])
 
 with tab_sc:
@@ -88,16 +107,21 @@ with tab_sc:
         reasons = why["structural"]["inputs"]["reasons"]
         if reasons:
             st.markdown("\n".join(f"- {x}" for x in reasons))
-        crit = pd.DataFrame(
-            [
-                {"Criterion": "SC-C1 few sites", "Met": r["sc_c1"]},
-                {"Criterion": "SC-C2 one country", "Met": r["sc_c2"]},
-                {"Criterion": "SC-C3 high volume at one site", "Met": r["sc_c3"]},
-                {"Criterion": "SC-C4 open vulnerability", "Met": r["sc_c4"]},
-                {"Criterion": "Limited (mitigated only)", "Met": r["limited_vulnerabilities"]},
-            ]
+        criteria = [
+            ("SC-C1 few sites", r["sc_c1"], "sc_c1"),
+            ("SC-C2 one country", r["sc_c2"], "sc_c2"),
+            ("SC-C3 high volume at one site", r["sc_c3"], "sc_c3"),
+            ("SC-C4 open vulnerability", r["sc_c4"], "sc_c4"),
+            ("Limited (mitigated only)", r["limited_vulnerabilities"], "limited"),
+        ]
+        st.markdown(
+            "".join(
+                f"<div style='font-size:14px;margin:2px 0'>{'✅ met' if met else '— not met'} · {label}"
+                f"{info(cfg, key)}</div>"
+                for label, met, key in criteria
+            ),
+            unsafe_allow_html=True,
         )
-        st.dataframe(crit, hide_index=True)
         vulns = why["structural"]["inputs"]["vulnerabilities"]
         if vulns:
             st.dataframe(
@@ -115,7 +139,7 @@ with tab_sc:
                 hide_index=True,
             )
 
-    why_row(why["structural"], "structural" if r["structural"] else "not structural", sc1_inputs)
+    why_row(why["structural"], "structural" if r["structural"] else "not structural", sc1_inputs, cfg)
     st.divider()
 
     def sc2_inputs():
@@ -124,12 +148,12 @@ with tab_sc:
             decisions["counted"] = decisions["counted"].map({True: "✅ counted", False: "✗ not counted"})
             st.dataframe(decisions[["event_id", "country", "counted", "reason"]], hide_index=True)
 
-    why_row(why["notifications"], f"n = {r['notification_count']}", sc2_inputs)
+    why_row(why["notifications"], f"n = {r['notification_count']}", sc2_inputs, cfg)
     st.divider()
-    why_row(why["sc_level"], r["sc_level"].value)
+    why_row(why["sc_level"], r["sc_level"].value, cfg=cfg)
 
 with tab_final:
-    why_row(why["final"], r["final_class"].value)
+    why_row(why["final"], r["final_class"].value, cfg=cfg)
     st.caption(
         "Template note (EMA/122659/2026 §3): the level of detail, effort and documentation is "
         "proportionate to the risk level (R-G-9)."
@@ -138,7 +162,7 @@ with tab_final:
 with tab_details:
     for p in details["products"]:
         st.markdown(f"**{p['trade_name']}** ({p['product_id']}, RIM {p['rim_product_code']})")
-        info = {
+        fields = {
             "Active substance(s)": p["inn"],
             "Strength": p["strength"],
             "Pharmaceutical form": p["pharmaceutical_form"],
@@ -161,7 +185,7 @@ with tab_details:
                 if x
             ),
         }
-        st.dataframe(pd.DataFrame(info.items(), columns=["Field", "Value"]), hide_index=True)
+        st.dataframe(pd.DataFrame(fields.items(), columns=["Field", "Value"]), hide_index=True)
         with st.expander("Pack sizes per Member State"):
             st.dataframe(
                 pd.DataFrame(
@@ -172,6 +196,7 @@ with tab_details:
 
 with tab_history:
     history = shortage_history(data.ds, gid, data.as_of, data.cfg)
+    labelled("<b>Shortage history</b>", cfg, "shortage_history")
     st.caption(
         f"History list window: shortages over {data.cfg['notifications']['min_duration_days']} days since "
         f"{history_window_start(data.as_of, data.cfg).isoformat()}. Scoring (R-SC-2) uses a rolling "
@@ -203,10 +228,17 @@ with tab_history:
                 ]
             ),
             hide_index=True,
+            column_config={
+                "Counted": st.column_config.Column("Counted ⓘ", help=help_text(cfg, "notifications")),
+                "In SPP history": st.column_config.Column(
+                    "In SPP history ⓘ", help=help_text(cfg, "in_history_window")
+                ),
+            },
         )
 
 with tab_measures:
     measures = why["completeness"]["inputs"]["measures"]
+    labelled("<b>Shortage management measures</b>", cfg, "measures")
     st.dataframe(
         pd.DataFrame(
             [
@@ -230,7 +262,7 @@ with tab_measures:
         )
     )
     if why["completeness"]["inputs"]["crisis_list"]:
-        st.markdown("**Crisis-list block**")
+        labelled("<b>Crisis-list block</b>", cfg, "crisis_list")
         st.dataframe(
             pd.DataFrame(
                 plain(why["completeness"]["inputs"]["crisis_list"]).items(), columns=["Field", "Value"]
@@ -238,5 +270,5 @@ with tab_measures:
             hide_index=True,
         )
     if r["data_gaps"]:
-        st.markdown("**Data gaps with justification (R-G-8)**")
+        labelled("<b>Data gaps with justification (R-G-8)</b>", cfg, "data_gaps")
         st.dataframe(pd.DataFrame(r["data_gaps"]), hide_index=True)

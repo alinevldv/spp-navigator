@@ -6,7 +6,7 @@ All numbers come from the spp_navigator package; nothing is calculated here.
 
 import streamlit as st
 from app_state import sidebar_and_load
-from ui import banner
+from ui import banner, inject_info_css
 
 st.set_page_config(page_title="SPP Navigator", page_icon="💊", layout="wide")
 
@@ -27,4 +27,5 @@ with st.sidebar:
 st.session_state["data"] = sidebar_and_load()
 st.session_state["pages"] = {p.title: p for p in pages}
 banner()
+inject_info_css()  # styles for the "i" explanations on every page
 nav.run()

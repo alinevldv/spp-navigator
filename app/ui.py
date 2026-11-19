@@ -1,9 +1,12 @@
 """Small display helpers shared by the pages. Presentation only: no rules, no calculations."""
 
+import html
 import json
 from datetime import date
 
 import streamlit as st
+
+from spp_navigator.explanations import explain
 
 LEVEL_COLOURS = {  # background, text
     "HIGH": ("#fde2e1", "#9b1c1c"),
@@ -50,11 +53,13 @@ def plain(value: object) -> object:
     return value
 
 
-def why_row(entry: dict, result: str, inputs_view=None) -> None:
+def why_row(entry: dict, result: str, inputs_view=None, cfg: dict | None = None) -> None:
     """One rule shown as Rule | Inputs | Result side by side (pilot feedback, requirements section 10)."""
     c1, c2, c3 = st.columns([1.1, 2.6, 1.0])
     with c1:
-        st.markdown(f"**{entry['rule']}**")
+        key = RULE_KEYS.get(entry["rule"])
+        icon = info(cfg, key) if cfg and key else ""
+        st.markdown(f"**{entry['rule']}**{icon}", unsafe_allow_html=True)
         st.caption(entry["source"])
     with c2:
         st.markdown(entry["summary"])
@@ -120,3 +125,81 @@ def supply_map_dot(supply_map: dict, group_label: str) -> str:
 
 def _esc(text: str) -> str:
     return str(text).replace('"', "'")
+
+
+# ---- the "i" explanations (texts: spp_navigator.explanations) ----------------------------------
+
+INFO_CSS = """
+<style>
+.spp-i { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; margin-left: 5px; border-radius: 50%; border: 1.5px solid #003399;
+  color: #003399; font: italic 700 11px/1 Georgia, serif; cursor: help; vertical-align: middle;
+  background: transparent; }
+.spp-i:focus { outline: 2px solid #003399; outline-offset: 2px; }
+.spp-i .spp-tip { display: none; position: absolute; z-index: 1000; left: 50%; top: 22px;
+  transform: translateX(-30%); width: 320px; padding: 10px 12px; border-radius: 8px;
+  background: #1f2937; color: #f3f4f6; font: normal 400 12.5px/1.45 -apple-system, "Segoe UI", sans-serif;
+  text-align: left; box-shadow: 0 6px 20px rgba(0,0,0,.25); white-space: normal; }
+.spp-i .spp-tip b { color: #fff; }
+.spp-i .spp-tip em { display: block; margin-top: 6px; color: #b8c2d6; font-size: 11.5px; }
+.spp-i:hover .spp-tip, .spp-i:focus .spp-tip { display: block; }
+@media (prefers-color-scheme: dark) { .spp-i { border-color: #8fa8ff; color: #8fa8ff; } }
+.spp-tile { border: 1px solid rgba(128,128,128,.25); border-radius: 10px; padding: 8px 12px; }
+.spp-tile .l { font-size: 13px; opacity: .75; } .spp-tile .v { font-size: 28px; font-weight: 600; }
+</style>
+"""
+
+
+def inject_info_css() -> None:
+    st.markdown(INFO_CSS, unsafe_allow_html=True)
+
+
+def info(cfg: dict, key: str) -> str:
+    """HTML for an "i" icon that shows the explanation on hover or keyboard focus."""
+    e = explain(cfg, key)
+    return (
+        f"<span class='spp-i' tabindex='0' role='button' aria-label='About {_html(e.title)}: "
+        f"{_html(e.text)}'>i<span class='spp-tip' role='tooltip'><b>{_html(e.title)}</b><br>"
+        f"{_html(e.text)}<em>{_html(e.source)}</em></span></span>"
+    )
+
+
+def help_text(cfg: dict, key: str) -> str:
+    """The same explanation as plain text, for Streamlit's own help= tooltips (widgets, columns)."""
+    e = explain(cfg, key)
+    return f"{e.title}: {e.text} ({e.source})"
+
+
+def labelled(text: str, cfg: dict, key: str, tag: str = "span") -> None:
+    """A label or heading followed by its "i"."""
+    st.markdown(f"<{tag} style='margin:0'>{text}{info(cfg, key)}</{tag}>", unsafe_allow_html=True)
+
+
+def tile(label: str, value: object, cfg: dict, key: str) -> str:
+    """HTML for a summary tile with its "i"."""
+    head = f"<div class='l'>{label}{info(cfg, key)}</div>"
+    return f"<div class='spp-tile'>{head}<div class='v'>{value}</div></div>"
+
+
+def tiles(items: list[tuple[str, object, str]], cfg: dict) -> None:
+    """A row of summary tiles: (label, value, explanation key)."""
+    for col, (label, value, key) in zip(st.columns(len(items)), items, strict=True):
+        col.markdown(tile(label, value, cfg, key), unsafe_allow_html=True)
+
+
+# Which explanation goes with each rule's "why" row.
+RULE_KEYS = {
+    "R-G-1": "in_scope",
+    "R-PI-1": "pi1",
+    "R-PI-2": "pi2",
+    "R-PI-3": "patient_impact",
+    "R-SC-1": "structural",
+    "R-SC-2": "notifications",
+    "R-SC-3": "supply_risk",
+    "R-FC-1": "final_class",
+    "R-MM-1": "measures",
+}
+
+
+def _html(text: str) -> str:
+    return html.escape(str(text), quote=True)

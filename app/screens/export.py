@@ -2,12 +2,15 @@
 
 import streamlit as st
 from app_state import selected_group
+from ui import help_text, labelled
 
 from spp_navigator.export import export_spp
 from spp_navigator.spp_document import export_blockers, shareable_groups
 
 data = st.session_state["data"]
+cfg = data.cfg
 st.title("Export SPP")
+labelled("<small>What the export contains</small>", data.cfg, "export")
 st.caption(
     "Builds the Shortage Prevention Plan in the structure of EMA's template (EMA/122659/2026). "
     "After a request the MAH has two days to submit (R-G-3)."
@@ -22,15 +25,23 @@ extra = st.multiselect(
     options,
     format_func=lambda g: f"{g}  {data.results[g]['inn']}",
     disabled=not options,
-    help="None available for this group." if not options else None,
+    help=help_text(cfg, "grouping") + ("" if options else " None available for this group."),
 )
 groups = [gid, *extra]
 
 blockers = export_blockers(groups, data.ds, data.results)
 if blockers:
-    st.error("**Export blocked.** Fill in or justify these first (R-G-8):")
-    st.markdown("\n".join(f"- {b}" for b in blockers))
-    st.caption("Justify unavailable data in data_gaps.csv with the field ID (for example CL-05 or P-07).")
+    labelled("<small>Why an export can be blocked</small>", cfg, "export_blocked", "div")
+    st.error(
+        "**Export blocked.** Fill in or justify these first (R-G-8):\n\n"
+        + "\n".join(f"- {b}" for b in blockers)
+    )
+    labelled(
+        "<small>Justify unavailable data in data_gaps.csv with the field ID "
+        "(for example CL-05 or P-07).</small>",
+        cfg,
+        "data_gaps",
+    )
     st.stop()
 
 st.success("Complete: ready to export.")

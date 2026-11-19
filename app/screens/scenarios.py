@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 from app_state import _uploaded
+from ui import help_text, labelled
 
 from spp_navigator.pipeline import assess_dataset
 from spp_navigator.review import demo_new_version, review_triggers
@@ -22,20 +23,26 @@ with tab_whatif:
         index=used.index("S05") if "S05" in used else 0,
         format_func=lambda s: f"{s} {sites[s]['name']} ({sites[s]['country']})",
     )
-    months = c2.number_input("Stops for (months)", min_value=1, max_value=36, value=6)
+    months = c2.number_input(
+        "Stops for (months)", min_value=1, max_value=36, value=6, help=help_text(data.cfg, "what_if")
+    )
     w = site_stops(data.ds, data.results, data.union_list, data.cfg, data.as_of, site_id, months)
-    st.caption(
-        "Assumptions: the site stays registered; other sites keep their current capacity; stock lasts "
-        "on-hand stock / (lost share x monthly demand)."
+    labelled(
+        "<small>Assumptions: the site stays registered; other sites keep their current capacity; stock lasts "
+        "on-hand stock / (lost share x monthly demand).</small>",
+        data.cfg,
+        "what_if",
     )
     if not w.affected:
         st.info("No product group loses supply: this site has no volume share anywhere.")
     else:
         short = [a for a in w.affected if a.shortage_expected]
         m1, m2, m3 = st.columns(3)
-        m1.metric("Groups losing supply", len(w.affected))
-        m2.metric("Shortage expected", len(short))
-        m3.metric("Tender contracts at risk", len(w.tenders_at_risk))
+        m1.metric("Groups losing supply", len(w.affected), help=help_text(data.cfg, "what_if"))
+        m2.metric("Shortage expected", len(short), help=help_text(data.cfg, "gap_months"))
+        m3.metric(
+            "Tender contracts at risk", len(w.tenders_at_risk), help=help_text(data.cfg, "tenders_at_risk")
+        )
         st.dataframe(
             pd.DataFrame(
                 [
@@ -58,13 +65,24 @@ with tab_whatif:
             ),
             hide_index=True,
             use_container_width=True,
+            column_config={
+                "Gap (months)": st.column_config.Column(
+                    "Gap (months) ⓘ", help=help_text(data.cfg, "gap_months")
+                ),
+                "Final class": st.column_config.Column(
+                    "Final class ⓘ", help=help_text(data.cfg, "final_class")
+                ),
+                "Supply risk": st.column_config.Column(
+                    "Supply risk ⓘ", help=help_text(data.cfg, "supply_risk")
+                ),
+            },
         )
         if w.registered_only:
             st.caption(f"Registered here but with no volume (backup only): {', '.join(w.registered_only)}.")
         if w.countries_at_risk:
             st.markdown(f"**Countries at risk:** {', '.join(w.countries_at_risk)}")
         if w.tenders_at_risk:
-            st.markdown("**Tender contracts at risk** (penalty clauses first)")
+            labelled("<b>Tender contracts at risk</b> (penalty clauses first)", data.cfg, "tenders_at_risk")
             st.dataframe(
                 pd.DataFrame(
                     [
@@ -86,10 +104,11 @@ with tab_whatif:
             )
 
 with tab_review:
-    st.caption(
-        "Compare the current dataset with another version and list the plans that need updating: a new or "
-        "removed site, a volume shift, a new shortage, a critical-list change, or a market share crossing "
-        "25% or 50%."
+    labelled(
+        "<small>Compare the current dataset with another version "
+        "and list the plans that need updating.</small>",
+        data.cfg,
+        "review_triggers",
     )
     mode = st.radio("Compare with", ["Demo changes (fictional)", "Upload the other version"], horizontal=True)
     if mode == "Demo changes (fictional)":
@@ -108,7 +127,7 @@ with tab_review:
         if not found:
             st.success("No plan needs updating.")
         else:
-            st.metric("Plans to update", len(found))
+            st.metric("Plans to update", len(found), help=help_text(data.cfg, "review_triggers"))
             st.dataframe(
                 pd.DataFrame(
                     [

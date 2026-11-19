@@ -258,3 +258,9 @@ class Change(BaseModel):
     old: str
     new: str
     detail: str
+
+
+class Explanation(BaseModel):
+    title: str
+    text: str
+    source: str

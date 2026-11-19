@@ -2,6 +2,7 @@
 // Portfolio: every product group with its classes, review flag and open issues.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Info } from "@/components/Info";
 import { Badge, Loading, Tile } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
@@ -29,14 +30,17 @@ export default function PortfolioPage() {
         <>
           <div className="muted">{data.dataset_name} · assessed as of {data.as_of}</div>
           <div className="tiles">
-            <Tile label="In scope" value={data.summary.in_scope} help="Prescription-only in at least one EU/EEA country (R-G-1)" />
-            <Tile label="High" value={data.summary.HIGH} />
-            <Tile label="Medium" value={data.summary.MEDIUM} />
-            <Tile label="Low" value={data.summary.LOW} />
-            <Tile label="Out of scope" value={data.summary.out_of_scope} />
-            <Tile label="Needs review" value={data.summary.needs_review} help="A case EMA's text does not define; a default was applied" />
-            <Tile label="Export blocked" value={data.summary.export_blocked} help="Required fields empty and not justified" />
+            <Tile label="In scope" value={data.summary.in_scope} info="in_scope" />
+            <Tile label="High" value={data.summary.HIGH} info="final_class" />
+            <Tile label="Medium" value={data.summary.MEDIUM} info="final_class" />
+            <Tile label="Low" value={data.summary.LOW} info="final_class" />
+            <Tile label="Out of scope" value={data.summary.out_of_scope} info="out_of_scope" />
+            <Tile label="Needs review" value={data.summary.needs_review} info="needs_review" />
+            <Tile label="Export blocked" value={data.summary.export_blocked} info="export_blocked" />
           </div>
+          <p className="small muted" style={{ margin: "0 0 10px" }}>
+            What HIGH, MEDIUM and LOW mean<Info k="levels" /> · how the classes combine<Info k="matrix" />
+          </p>
           <div className="row" style={{ marginBottom: 12 }}>
             {CLASSES.map((c) => (
               <button key={c} className={`chip ${classes.includes(c) ? "on" : ""}`} onClick={() => toggle(c)} aria-pressed={classes.includes(c)}>
@@ -52,9 +56,15 @@ export default function PortfolioPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Group</th><th>Active substance</th><th>Form</th><th>Patient impact</th><th>Supply risk</th>
-                  <th>Final class</th><th>Review</th><th className="num">EU share %</th><th className="num">Notifications</th>
-                  <th className="num">Completeness issues</th><th className="num">Data gaps</th>
+                  <th>Group</th><th>Active substance</th><th>Form</th>
+                  <th>Patient impact<Info k="patient_impact" /></th>
+                  <th>Supply risk<Info k="supply_risk" /></th>
+                  <th>Final class<Info k="final_class" /></th>
+                  <th>Review<Info k="needs_review" /></th>
+                  <th className="num">EU share %<Info k="eu_share" /></th>
+                  <th className="num">Notifications<Info k="notifications" /></th>
+                  <th className="num">Completeness issues<Info k="completeness_issues" /></th>
+                  <th className="num">Data gaps<Info k="data_gaps" /></th>
                 </tr>
               </thead>
               <tbody>

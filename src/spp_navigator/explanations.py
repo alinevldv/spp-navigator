@@ -1,0 +1,303 @@
+"""Plain-language explanations for every flag, class and term the interfaces show (the "i" icons).
+
+One source for both interfaces: Streamlit reads this module directly, the web front end gets the
+same texts from the API (/explanations). The texts paraphrase docs/SPP_REQUIREMENTS.md and cite the
+rule ID and EMA reference. Numbers come from config/rules.yaml, so the explanation always matches
+the rule that was applied.
+"""
+
+from dataclasses import dataclass
+
+S1 = "EMA/160238/2026"  # SPP guidance
+S2 = "EMA/122659/2026"  # SPP template
+
+
+@dataclass(frozen=True)
+class Explanation:
+    title: str
+    text: str
+    source: str  # rule ID and EMA reference, or "Company policy" / "SPP Navigator"
+
+
+def explanations(cfg: dict) -> dict[str, Explanation]:
+    """Every explanation, keyed by a short name the interfaces use (for example 'final_class')."""
+    ms, sc, nt = cfg["market_share"], cfg["supply_chain"], cfg["notifications"]
+    high_n = nt["high_above"]
+    min_sites = sc["min_sites"]
+    shift = cfg.get("review_triggers", {}).get("volume_shift_pct", 10)
+    e = Explanation
+    return {
+        # ---- the levels and the overall classes
+        "levels": e(
+            "HIGH, MEDIUM, LOW",
+            "Every score uses three levels. The higher the level, the more detail EMA expects in the plan: "
+            "for a LOW final class a yes/no per management measure is enough, for MEDIUM and HIGH each "
+            "measure also needs a description.",
+            f"R-MM-1, {S1} §3.1",
+        ),
+        "patient_impact": e(
+            "Patient impact",
+            "How much patients would suffer if supply stopped. Combines the therapeutic indication score "
+            "(critical lists) with the market share score using EMA's combination matrix.",
+            f"R-PI-3, {S1} §2.2.1",
+        ),
+        "pi1": e(
+            "Therapeutic indication and alternatives",
+            "HIGH if the product is on the Union list of critical medicines: same ATC code AND at least one "
+            "of its routes listed for that code. MEDIUM if it is on a national critical medicines list of an "
+            "EU/EEA country (the Union 'long list' is not adopted yet). Otherwise LOW.",
+            f"R-PI-1, {S1} §2.2.1(a)",
+        ),
+        "pi2": e(
+            "Market share",
+            f"The company's share of the market for this active substance and form over the previous "
+            f"{ms['window_months']} calendar months"
+            + (
+                ", leaving out months with restricted supply or controlled distribution"
+                if ms["exclude_restricted_months"]
+                else ""
+            )
+            + f". HIGH if the EU share is above {ms['high_above_pct']}%. MEDIUM if it is between "
+            f"{ms['medium_from_pct']}% and {ms['high_above_pct']}%, or if the share in any single EU country is "
+            f"above {ms['single_country_above_pct']}%. Otherwise LOW.",
+            f"R-PI-2, {S1} §2.2.1(b), footnotes 5-6",
+        ),
+        "eu_share": e(
+            "EU share",
+            "Own units divided by total market units, summed over EU-27 countries in the window. Countries "
+            "where the company sells nothing still count in the total. Norway, Iceland and Liechtenstein are "
+            "shown but not counted (default for open question Q11).",
+            f"R-PI-2, {S1} footnote 6",
+        ),
+        "max_country_share": e(
+            "Highest single-country share",
+            f"The company's share in the EU country where it is highest. Above {ms['single_country_above_pct']}% "
+            "this alone makes the market share score at least MEDIUM, even with a small EU share.",
+            f"R-PI-2, {S1} §2.2.1(b)",
+        ),
+        "supply_risk": e(
+            "Supply chain risk",
+            f"How likely a supply disruption is. HIGH: a structural weakness AND more than {high_n} counted "
+            "shortage notifications. MEDIUM: (a) a diversified chain with fewer than "
+            f"{high_n} notifications, (b) only limited, mitigated vulnerabilities, or (c) a structural weakness "
+            f"with 0 to {high_n} notifications. LOW: no supply chain risk and no notified shortage.",
+            f"R-SC-3, {S1} §2.2.2",
+        ),
+        "final_class": e(
+            "Final risk classification",
+            "Patient impact combined with supply chain risk in EMA's combination matrix. It sets how detailed "
+            "the plan must be and is printed in section 3 of the SPP.",
+            f"R-FC-1, {S1} §3",
+        ),
+        "matrix": e(
+            "Combination matrix",
+            "HIGH with HIGH or MEDIUM gives HIGH; MEDIUM with MEDIUM gives MEDIUM; LOW with LOW gives LOW; "
+            "every other mix gives MEDIUM. The same matrix combines the two patient impact scores and then "
+            "patient impact with supply chain risk.",
+            f"Matrix M, {S1} §2.2.1 and §3",
+        ),
+        "out_of_scope": e(
+            "Out of scope",
+            "An SPP is needed only for medicines that are prescription-only in at least one EU/EEA country. "
+            "Medicines sold only without prescription, or only outside the EU/EEA, need no plan.",
+            f"R-G-1, {S1} §1.2-1.3",
+        ),
+        "in_scope": e(
+            "In scope",
+            "Prescription-only in at least one EU/EEA country, so an SPP must be ready to send within two days "
+            "of a request.",
+            f"R-G-1, R-G-3, {S1} §1.2",
+        ),
+        "needs_review": e(
+            "Needs review",
+            f"EMA's text does not cover this case: a diversified supply chain with no open vulnerabilities but "
+            f"{high_n} or more counted notifications. The tool applied the documented default (MEDIUM); a person "
+            "should confirm it.",
+            "Open question Q2, SPP_REQUIREMENTS.md §11",
+        ),
+        "export_blocked": e(
+            "Export blocked",
+            "The plan cannot be exported while a required field is empty and not justified. EMA's pilot found "
+            "many plans with blank fields, so the tool lists exactly what is missing.",
+            f"R-G-8, R-MM-1, {S1} §1.3",
+        ),
+        "completeness_issues": e(
+            "Completeness issues",
+            "Required information that is missing: a management measure without the needed description or "
+            "procedure, or a crisis-list field left empty.",
+            f"R-MM-1, R-G-8, {S1} §1.3, §3.1",
+        ),
+        "data_gaps": e(
+            "Data gaps",
+            "Information the company cannot provide (for example a supplier that will not disclose its "
+            "source). Allowed if the plan says why and gives a qualitative assessment of the risk; a justified "
+            "gap does not block export.",
+            f"R-G-8, {S1} §1.3",
+        ),
+        # ---- structural criteria
+        "structural": e(
+            "Structural supply chain risk",
+            "At least one of the four structural criteria (SC-C1 to SC-C4) is met. EMA does not give numbers "
+            "for them; the thresholds used are company policy in the settings file.",
+            f"R-SC-1, {S1} §2.2.2; open question Q1",
+        ),
+        "sc_c1": e(
+            "SC-C1 Few manufacturing sites",
+            f"Fewer than {min_sites} sites for any active substance, or for the finished product. Sites count if "
+            "they are approved or submitted for approval, even when not active. A combination product is "
+            "checked per active substance.",
+            f"R-SC-1, {S1} §2.2.2 ('more than 2 sites' = diversified)",
+        ),
+        "sc_c2": e(
+            "SC-C2 One location",
+            "All sites of an active substance, or all finished-product sites, are in the same country.",
+            f"R-SC-1, {S1} §2.2.2",
+        ),
+        "sc_c3": e(
+            "SC-C3 High volume at one site",
+            f"One site makes {sc['high_share_pct']}% or more of a step's production volume.",
+            f"R-SC-1, {S1} §2.2.2",
+        ),
+        "sc_c4": e(
+            "SC-C4 Open vulnerability",
+            "A vulnerability or dependency is recorded as open and has no mitigation (for example a "
+            "single-source supplier with no second source).",
+            f"R-SC-1, {S1} §2.2.2, footnote 8",
+        ),
+        "limited": e(
+            "Limited vulnerabilities",
+            "Vulnerabilities exist but all have a mitigation, and no structural criterion is met. This is "
+            "alternative (b) for a MEDIUM supply chain risk.",
+            f"R-SC-3, {S1} §2.2.2; open question Q9",
+        ),
+        "notifications": e(
+            "Counted shortage notifications",
+            f"Shortages that lasted more than {nt['min_duration_days']} days and started in the last "
+            f"{nt['lookback_months']} months, notified to an EU/EEA authority or to EMA. Each authority counts "
+            "separately: one shortage notified to 4 authorities counts 4 times. Potential shortages without an "
+            "end date, and notifications to authorities outside the EU/EEA, do not count.",
+            f"R-SC-2, {S1} §2.2.2, footnote 10",
+        ),
+        "shortage_history": e(
+            "Shortage history",
+            f"Shortages over {nt['min_duration_days']} days in the past {nt['history_calendar_years']} calendar "
+            "years, with root causes and mitigation, as the SPP must list them. Scoring uses a rolling "
+            f"{nt['lookback_months']}-month window instead, so the two lists can differ.",
+            f"{S1} §2.2.2; open question Q3",
+        ),
+        "in_history_window": e(
+            "In SPP history",
+            "Whether this shortage goes into the shortage history section of the exported plan.",
+            f"{S1} §2.2.2",
+        ),
+        # ---- lists
+        "union_list": e(
+            "Union list of critical medicines",
+            "EMA's list of medicines whose shortage would be most serious in the EU. A product matches when its "
+            "ATC code is listed AND at least one of its routes is listed for that code: oral esomeprazole does "
+            "not match an entry for intravenous use.",
+            "R-REF-1, EMA/229885/2026",
+        ),
+        "national_list": e(
+            "National critical medicines list",
+            "A list kept by one EU/EEA country. Being on one gives a MEDIUM therapeutic indication score.",
+            f"R-PI-1, {S1} §2.2.1(a)",
+        ),
+        "crisis_list": e(
+            "Crisis-list block",
+            "Only for medicines on a public health emergency or major event critical medicines list: production "
+            "and supply capacity, alternative sites and minimum stock levels. Left blank otherwise.",
+            f"{S1} §2.2.2; Regulation (EU) 2022/123",
+        ),
+        # ---- supply chain map
+        "supply_map": e(
+            "Supply chain map",
+            "Required for every product: the sites at each manufacturing step, where they are, their share of "
+            "production volume, and the vulnerabilities and dependencies of each site.",
+            f"SC-MAP, {S2} 2(b)(i)",
+        ),
+        "map_vulnerable": e(
+            "Red border",
+            "The site has an open vulnerability without mitigation (SC-C4).",
+            "R-SC-1",
+        ),
+        "map_inactive": e(
+            "Dashed border",
+            "The site is not active or only submitted for approval. It still counts as a site for SC-C1.",
+            "R-SC-1",
+        ),
+        "volume_share": e(
+            "Volume share",
+            "The share of this step's production volume made at this site.",
+            f"SC-03, {S2} 2(b)(i)",
+        ),
+        "single_source": e(
+            "Single source",
+            "Only one supplier is qualified for this key input (an excipient or packaging component).",
+            f"{S1} footnotes 8-9",
+        ),
+        # ---- management measures and sign-off
+        "measures": e(
+            "Shortage management measures",
+            "M-01 risk control strategy (product-specific), M-02 detecting and notifying supply disruptions, "
+            "M-03 checking effectiveness and updating the plan, M-04 demand forecasting. LOW: yes/no is enough. "
+            "MEDIUM and HIGH: each needs a description; M-02 to M-04 may point to a company-wide procedure.",
+            f"R-MM-1, {S1} §3.1",
+        ),
+        "signoff": e(
+            "Sign-off",
+            "A named owner certifies a section of the plan. Editing data that feeds the section clears the "
+            "sign-off, so it must be checked again. Which team owns which section is company policy.",
+            "Company policy (config/rules.yaml 'signoffs')",
+        ),
+        # ---- export, review, what-if
+        "export": e(
+            "SPP export",
+            "Builds the plan in the order of EMA's template (sections 1 to 4, legal references as printed). "
+            "After a request the company has two days to send it.",
+            f"R-G-3, {S2}",
+        ),
+        "grouping": e(
+            "Sharing one plan",
+            "Several medicines may share one SPP if they share a supply chain. Company rule: the same "
+            "finished-product sites. Each medicine keeps its own risk classification.",
+            f"R-G-4, {S1} §1.3",
+        ),
+        "review_triggers": e(
+            "Review triggers",
+            "The plan must be updated when something relevant changes. Flagged: a new or removed site, a volume "
+            f"shift of {shift} percentage points or more, a new shortage, a change to a critical list, or a market "
+            "share crossing a classification threshold.",
+            f"R-G-7, {S1} §1.2-1.3",
+        ),
+        "what_if": e(
+            "What-if: a site stops",
+            "Assumes the site stays registered but makes nothing, and the other sites keep their current "
+            "capacity. Supply lost is the site's largest share at any step. Stock lasts on-hand stock divided by "
+            "(lost share x monthly demand).",
+            "SPP Navigator scenario model",
+        ),
+        "gap_months": e(
+            "Gap (months)",
+            "Months of the stop that stock cannot cover. Above 0, a shortage is expected in every country the "
+            "product is sold in.",
+            "SPP Navigator scenario model",
+        ),
+        "tenders_at_risk": e(
+            "Tender contracts at risk",
+            "Hospital tender contracts for products where a shortage is expected. Contracts with penalty "
+            "clauses are listed first.",
+            "SPP Navigator scenario model",
+        ),
+        "load_issues": e(
+            "Problems found while loading",
+            "Data that could not be read or does not link up, for example a site name no system recognises or "
+            "an ERP code without a product code. Loading continues; these need fixing at the source.",
+            "SPP Navigator data checks",
+        ),
+    }
+
+
+def explain(cfg: dict, key: str) -> Explanation:
+    """One explanation; raises KeyError for an unknown key so a typo in the interface is caught by tests."""
+    return explanations(cfg)[key]

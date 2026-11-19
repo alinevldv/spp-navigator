@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import { Info } from "./Info";
 
 export function Badge({ level }: { level?: string | null }) {
   if (!level) return null;
@@ -7,10 +8,10 @@ export function Badge({ level }: { level?: string | null }) {
   return <span className={`badge ${cls}`}>{level}</span>;
 }
 
-export function Tile({ label, value, help }: { label: string; value: ReactNode; help?: string }) {
+export function Tile({ label, value, info }: { label: string; value: ReactNode; info?: string }) {
   return (
-    <div className="tile" title={help}>
-      <div className="label">{label}</div>
+    <div className="tile">
+      <div className="label">{label}{info && <Info k={info} />}</div>
       <div className="value">{value}</div>
     </div>
   );
@@ -35,14 +36,22 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: T[]; v
 }
 
 /** A simple table from rows of plain values. */
-export function DataTable({ rows, columns }: { rows: Record<string, unknown>[]; columns?: string[] }) {
+export function DataTable({
+  rows,
+  columns,
+  info = {},
+}: {
+  rows: Record<string, unknown>[];
+  columns?: string[];
+  info?: Record<string, string>; // column title -> explanation key
+}) {
   if (!rows.length) return <p className="muted">Nothing to show.</p>;
   const cols = columns ?? Object.keys(rows[0]);
   return (
     <div className="table-wrap">
       <table>
         <thead>
-          <tr>{cols.map((c) => <th key={c}>{c}</th>)}</tr>
+          <tr>{cols.map((c) => <th key={c}>{c}{info[c] && <Info k={info[c]} />}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (

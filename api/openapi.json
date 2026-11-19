@@ -28,6 +28,29 @@
         }
       }
     },
+    "/explanations": {
+      "get": {
+        "summary": "Explanation Texts",
+        "description": "Plain-language explanations of every flag and class (the \"i\" icons), with their sources.",
+        "operationId": "explanation_texts_explanations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Explanation"
+                  },
+                  "type": "object",
+                  "title": "Response Explanation Texts Explanations Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets": {
       "get": {
         "summary": "Datasets",
@@ -1343,6 +1366,29 @@
           "cleared_signoffs"
         ],
         "title": "EditResponse"
+      },
+      "Explanation": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "source"
+        ],
+        "title": "Explanation"
       },
       "ExportCheck": {
         "properties": {

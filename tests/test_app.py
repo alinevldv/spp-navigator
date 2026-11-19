@@ -20,9 +20,11 @@ def app():
 
 
 def test_portfolio_page_shows_summary(app):
-    labels = {m.label: m.value for m in app.metric}
-    assert labels["In scope"] == "19" and labels["High"] == "8"
-    assert app.warning == [] or True  # the sidebar may show notes; errors are what matter
+    # The summary tiles are HTML with an "i" explanation each; check the numbers inside them.
+    html = " ".join(m.value for m in app.markdown)
+    assert "In scope<span class='spp-i'" in html and "<div class='v'>19</div>" in html
+    assert "High<span class='spp-i'" in html and "<div class='v'>8</div>" in html
+    assert "Final risk classification" in html  # the explanation text is on the page
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,7 @@
 "use client";
 // Edit data, sign off sections, change history. Every change is logged; editing data clears the
 // sign-offs of the sections that use it (PLAN.md step 7).
+import { Info } from "@/components/Info";
 import { useState } from "react";
 import { GroupPicker } from "@/components/GroupPicker";
 import { DataTable, Loading, Tabs } from "@/components/ui";
@@ -44,6 +45,7 @@ function SignOff({ gid }: { gid: string }) {
   if (!status.data) return <Loading error={status.error} loading={status.loading} />;
   return (
     <>
+      <p className="small muted">What a sign-off means<Info k="signoff" /></p>
       <DataTable rows={status.data.map((s) => ({ Section: s.section, "Owner role": s.owner_role, Signed: s.signed ? "✅" : "—", By: s.user, On: s.signed_at ?? "" }))} />
       <div className="row" style={{ marginTop: 12 }}>
         <select aria-label="Section to sign" value={chosen} onChange={(e) => setSection(e.target.value)}>

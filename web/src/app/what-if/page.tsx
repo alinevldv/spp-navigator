@@ -1,5 +1,6 @@
 "use client";
 // What-if: a site stops for N months; and review triggers (R-G-7).
+import { Info } from "@/components/Info";
 import { useState } from "react";
 import { DataTable, Loading, Tabs, Tile } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
@@ -42,17 +43,17 @@ function WhatIf() {
           <input type="number" min={1} max={36} value={months} onChange={(e) => setMonths(Math.max(1, Number(e.target.value) || 1))} style={{ width: 90 }} />
         </label>
       </div>
-      <p className="small muted">Assumptions: the site stays registered; other sites keep their current capacity; stock lasts on-hand stock / (lost share × monthly demand).</p>
+      <p className="small muted">Assumptions: the site stays registered; other sites keep their current capacity; stock lasts on-hand stock / (lost share × monthly demand).<Info k="what_if" /></p>
       <Loading error={w.error} loading={w.loading && !w.data} />
       {w.data && (
         w.data.affected.length === 0 ? <p className="muted">No product group loses supply: this site has no volume share anywhere.</p> : (
           <>
             <div className="tiles">
-              <Tile label="Groups losing supply" value={w.data.affected.length} />
-              <Tile label="Shortage expected" value={w.data.affected.filter((a) => a.shortage_expected).length} />
-              <Tile label="Tender contracts at risk" value={w.data.tenders_at_risk.length} />
+              <Tile label="Groups losing supply" value={w.data.affected.length} info="what_if" />
+              <Tile label="Shortage expected" value={w.data.affected.filter((a) => a.shortage_expected).length} info="gap_months" />
+              <Tile label="Tender contracts at risk" value={w.data.tenders_at_risk.length} info="tenders_at_risk" />
             </div>
-            <DataTable rows={w.data.affected.map((a) => ({
+            <DataTable info={{ "Gap (months)": "gap_months", "Final class": "final_class", "Supply risk": "supply_risk" }} rows={w.data.affected.map((a) => ({
               Group: a.group_id, "Active substance": a.inn, "Supply lost %": a.lost_share_pct, Steps: a.steps.join(", "),
               "Stock lasts (months)": a.cover_months === null ? "no data" : a.cover_months.toFixed(1), "Gap (months)": a.gap_months.toFixed(1),
               "Shortage expected": a.shortage_expected ? "⚠️ yes" : "no", "Final class": `${a.class_before} → ${a.class_after}`,
@@ -62,7 +63,7 @@ function WhatIf() {
             {w.data.countries_at_risk.length > 0 && <p><b>Countries at risk:</b> {w.data.countries_at_risk.join(", ")}</p>}
             {w.data.tenders_at_risk.length > 0 && (
               <>
-                <h3>Tender contracts at risk (penalty clauses first)</h3>
+                <h3>Tender contracts at risk (penalty clauses first)<Info k="tenders_at_risk" /></h3>
                 <DataTable rows={w.data.tenders_at_risk.map((t) => ({
                   Group: t.product_group_id, Country: t.country, Customer: t.customer_id, "Share of country %": t.share_of_country_volume_pct,
                   "Contract end": t.contract_end, "Penalty clause": t.penalty_clause, "Stock obligation (months)": t.stock_obligation_months,
@@ -91,7 +92,7 @@ function Review() {
   return (
     <>
       <p className="muted">
-        Compare this dataset with an older version and list the plans that need updating: a new or removed site, a volume shift, a new shortage, a critical-list change, or a market share crossing 25% or 50%.
+        Compare this dataset with an older version and list the plans that need updating.<Info k="review_triggers" />
       </p>
       <label>Compare with<br />
         <select value={previous} onChange={(e) => setPrevious(e.target.value === "" ? "" : Number(e.target.value))}>
@@ -102,7 +103,7 @@ function Review() {
       <Loading error={r.error} loading={r.loading && !r.data} />
       {r.data && (r.data.triggers.length === 0 ? <div className="alert ok">No plan needs updating.</div> : (
         <>
-          <div className="tiles" style={{ maxWidth: 260 }}><Tile label="Plans to update" value={new Set(r.data.triggers.map((t) => t.group_id)).size} /></div>
+          <div className="tiles" style={{ maxWidth: 260 }}><Tile label="Plans to update" value={new Set(r.data.triggers.map((t) => t.group_id)).size} info="review_triggers" /></div>
           <DataTable rows={r.data.triggers.map((t) => ({ Group: t.group_id, Trigger: t.code, "What changed": t.message }))} />
         </>
       ))}

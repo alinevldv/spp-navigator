@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 from app_state import selected_group
+from ui import labelled
 
 from spp_navigator.database import change_history, rows_for_editing, sign_off, stored_tables, update_value
 from spp_navigator.views import signoff_status
@@ -21,6 +22,7 @@ if gid is None:
 tab_signoff, tab_edit, tab_history = st.tabs(["Sign-off", "Edit a value", "Change history"])
 
 with tab_signoff:
+    labelled("<small>What a sign-off means</small>", data.cfg, "signoff")
     status = signoff_status(data.ds, data.cfg, gid)
     st.dataframe(
         pd.DataFrame(

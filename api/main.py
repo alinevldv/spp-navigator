@@ -30,6 +30,7 @@ from spp_navigator.database import (
     stored_tables,
     update_value,
 )
+from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
@@ -112,6 +113,11 @@ def create_app(db_url: str | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/explanations", response_model=dict[str, schemas.Explanation])
+    def explanation_texts(e: Engine = Depends(engine)):
+        """Plain-language explanations of every flag and class (the "i" icons), with their sources."""
+        return {k: asdict(v) for k, v in explanations(e.cfg).items()}
 
     @app.get("/datasets", response_model=list[schemas.Dataset])
     def datasets(e: Engine = Depends(engine)):

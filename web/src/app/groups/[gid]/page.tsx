@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { GroupPicker } from "@/components/GroupPicker";
+import { Info } from "@/components/Info";
 import { SupplyMapView } from "@/components/SupplyMapView";
 import { Badge, DataTable, Loading, Tabs, show } from "@/components/ui";
 import { api, unwrap, type GroupResult, type WhyEntry } from "@/lib/api";
@@ -35,7 +36,7 @@ export default function GroupPage() {
           <h2>{r.inn} · {r.pharmaceutical_form}</h2>
           <div className="small muted">ATC {r.atc} · {r.routes.join(", ")} · products: {r.product_ids.join(", ")}</div>
           {!r.in_scope ? (
-            <div className="alert warn"><Badge level="OUT OF SCOPE" /> No SPP needed: {r.scope_reason} (R-G-1).</div>
+            <div className="alert warn"><Badge level="OUT OF SCOPE" /><Info k="out_of_scope" /> No SPP needed: {r.scope_reason} (R-G-1).</div>
           ) : (
             <InScope r={r} tab={tab} setTab={setTab} />
           )}
@@ -51,18 +52,18 @@ function InScope({ r, tab, setTab }: { r: GroupResult; tab: Tab; setTab: (t: Tab
   return (
     <>
       <div className="scores">
-        <div className="panel">Patient impact<br /><Badge level={r.pi3} /></div>
-        <div className="panel">Supply chain risk<br /><Badge level={r.sc_level} /></div>
-        <div className="panel">Final classification<br /><Badge level={r.final_class} /></div>
+        <div className="panel">Patient impact<Info k="patient_impact" /><br /><Badge level={r.pi3} /></div>
+        <div className="panel">Supply chain risk<Info k="supply_risk" /><br /><Badge level={r.sc_level} /></div>
+        <div className="panel">Final classification<Info k="final_class" /><br /><Badge level={r.final_class} /></div>
       </div>
-      {r.needs_review && <div className="alert warn"><b>Needs review.</b> {why.sc_level.summary}</div>}
+      {r.needs_review && <div className="alert warn"><b>Needs review.</b><Info k="needs_review" /> {why.sc_level.summary}</div>}
       {issues.length > 0 && (
         <div className="alert error">
-          <b>Export blocked</b> until these are filled in or justified:
+          <b>Export blocked</b><Info k="export_blocked" /> until these are filled in or justified:
           <ul>{issues.map((i) => <li key={i}>{i}</li>)}</ul>
         </div>
       )}
-      <div className="small muted">In scope: {r.scope_reason} (R-G-1). <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
+      <div className="small muted">In scope: {r.scope_reason} (R-G-1)<Info k="in_scope" /> · <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
       <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
       {tab === "Patient impact" && <PatientImpact r={r} />}
       {tab === "Supply chain risk" && <SupplyRisk r={r} />}
@@ -80,10 +81,16 @@ function InScope({ r, tab, setTab }: { r: GroupResult; tab: Tab; setTab: (t: Tab
   );
 }
 
+// Which explanation goes with each rule's "why" row.
+const RULE_INFO: Record<string, string> = {
+  "R-PI-1": "pi1", "R-PI-2": "pi2", "R-PI-3": "patient_impact", "R-SC-1": "structural",
+  "R-SC-2": "notifications", "R-SC-3": "supply_risk", "R-FC-1": "final_class", "R-MM-1": "measures",
+};
+
 function WhyRow({ entry, result, children }: { entry: WhyEntry; result: ReactNode; children?: ReactNode }) {
   return (
     <div className="why">
-      <div><div className="rule">{entry.rule}</div><div className="small muted">{entry.source}</div></div>
+      <div><div className="rule">{entry.rule}{RULE_INFO[entry.rule] && <Info k={RULE_INFO[entry.rule]} />}</div><div className="small muted">{entry.source}</div></div>
       <div>{entry.summary}{children}</div>
       <div>{result}</div>
     </div>
@@ -104,15 +111,19 @@ function PatientImpact({ r }: { r: GroupResult }) {
           Product routes: {(pi1.routes as string[]).join(", ")} · Union list routes for {r.atc}: {(union.entry_routes as string[]).join(", ") || "not listed"}
         </div>
         {(union.matched_routes as string[]).length > 0 && (
-          <div className="small muted">{show(union.title)} ({show(union.reference)}); entry included on {show(union.included_on)}</div>
+          <div className="small muted">{show(union.title)} ({show(union.reference)}); entry included on {show(union.included_on)}<Info k="union_list" /></div>
         )}
         {(pi1.national_lists as Inputs[]).map((n, i) => (
-          <div key={i} className="small muted">National list: {show(n.list_name)}, {show(n.country)}, version {show(n.version)}</div>
+          <div key={i} className="small muted">National list: {show(n.list_name)}, {show(n.country)}, version {show(n.version)}<Info k="national_list" /></div>
         ))}
       </WhyRow>
       <WhyRow entry={r.why.pi2} result={<Badge level={r.pi2} />}>
         <div className="small muted">
           Window {window[0]} to {window[1]}, EU-27 only{excluded.length ? `; ${excluded.length} restricted country-months left out` : ""}
+        </div>
+        <div className="small muted">
+          EU share {r.eu_share_pct?.toFixed(1)}%<Info k="eu_share" /> · highest country {r.max_country}{" "}
+          {r.max_country_share_pct?.toFixed(1)}%<Info k="max_country_share" />
         </div>
         <div className="table-wrap" style={{ maxWidth: 360, maxHeight: 220, overflowY: "auto", marginTop: 6 }}>
           <table>
@@ -121,7 +132,9 @@ function PatientImpact({ r }: { r: GroupResult }) {
           </table>
         </div>
       </WhyRow>
-      <WhyRow entry={r.why.pi3} result={<Badge level={r.pi3} />} />
+      <WhyRow entry={r.why.pi3} result={<Badge level={r.pi3} />}>
+        <div className="small muted">How the two scores combine<Info k="matrix" /></div>
+      </WhyRow>
     </>
   );
 }
@@ -135,9 +148,17 @@ function SupplyRisk({ r }: { r: GroupResult }) {
       <WhyRow entry={r.why.structural} result={<b>{r.structural ? "structural" : "not structural"}</b>}>
         <ul>{(structural.reasons as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
         <div className="small">
-          {[["SC-C1 few sites", r.sc_c1], ["SC-C2 one country", r.sc_c2], ["SC-C3 high volume at one site", r.sc_c3], ["SC-C4 open vulnerability", r.sc_c4], ["Limited (mitigated only)", r.limited_vulnerabilities]].map(
-            ([label, met]) => <div key={String(label)}>{met ? "✅" : "—"} {String(label)}</div>,
-          )}
+          {(
+            [
+              ["SC-C1 few sites", r.sc_c1, "sc_c1"],
+              ["SC-C2 one country", r.sc_c2, "sc_c2"],
+              ["SC-C3 high volume at one site", r.sc_c3, "sc_c3"],
+              ["SC-C4 open vulnerability", r.sc_c4, "sc_c4"],
+              ["Limited (mitigated only)", r.limited_vulnerabilities, "limited"],
+            ] as const
+          ).map(([label, met, key]) => (
+            <div key={label}>{met ? "✅ met" : "— not met"} · {label}<Info k={key} /></div>
+          ))}
         </div>
         {vulns.length > 0 && (
           <div style={{ marginTop: 8 }}>
@@ -204,7 +225,10 @@ function History({ gid }: { gid: string }) {
   );
   if (!h.data) return <Loading error={h.error} loading={h.loading} />;
   return (
+    <>
+    <h3>Shortage history<Info k="shortage_history" /></h3>
     <DataTable
+      info={{ Counted: "notifications", "In SPP history": "in_history_window" }}
       rows={h.data.map((e) => ({
         Event: e.event_id, Start: e.start_date, End: e.end_date ?? "open", Days: e.duration_days, Status: e.status,
         "Root cause": e.root_cause_code, "Point in chain": e.point_in_supply_chain_code, Mitigation: e.mitigation_codes,
@@ -212,6 +236,7 @@ function History({ gid }: { gid: string }) {
         Counted: e.counted_notifications, "In SPP history": e.in_history_window ? "yes" : "no", Notes: e.notes,
       }))}
     />
+    </>
   );
 }
 
@@ -221,6 +246,7 @@ function Measures({ r }: { r: GroupResult }) {
   const crisis = inputs.crisis_list as Inputs | null;
   return (
     <>
+      <h3>Shortage management measures<Info k="measures" /></h3>
       <DataTable
         rows={measures.map((m) => ({
           Measure: m.measure_code,
@@ -232,9 +258,9 @@ function Measures({ r }: { r: GroupResult }) {
       <p className="small muted">
         Final class {r.final_class}: {r.final_class === "LOW" ? "yes/no is enough (R-MM-1)." : "each measure needs a description or, for M-02 to M-04, a company procedure (R-MM-1)."}
       </p>
-      {crisis && (<><h3>Crisis-list block</h3><DataTable rows={Object.entries(crisis).map(([Field, Value]) => ({ Field, Value }))} /></>)}
+      {crisis && (<><h3>Crisis-list block<Info k="crisis_list" /></h3><DataTable rows={Object.entries(crisis).map(([Field, Value]) => ({ Field, Value }))} /></>)}
       {(r.data_gaps ?? []).length > 0 && (
-        <><h3>Data gaps with justification (R-G-8)</h3><DataTable rows={r.data_gaps ?? []} /></>
+        <><h3>Data gaps with justification (R-G-8)<Info k="data_gaps" /></h3><DataTable rows={r.data_gaps ?? []} /></>
       )}
     </>
   );
