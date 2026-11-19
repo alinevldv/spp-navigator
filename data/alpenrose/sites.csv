@@ -1,33 +1,33 @@
-site_id,name,city,country,role,relationship,gmp_status,latitude,longitude
-S01,Alpenrose Oral Solids Brno s.r.o.,Brno,CZ,"own plant: oral solids, packaging, batch release",own,GMP certificate valid,49.195,16.608
-S02,Alpenrose Sterile Operations Ltd,Cork,IE,"own plant: sterile injectables, batch release",own,GMP certificate valid,51.898,-8.475
-S03,Alpenrose Manufacturing AG,Visp,CH,"own plant: sterile and oral (non-EU, MRA country)",own,Swissmedic GMP valid,46.294,7.882
-S04,Alpenrose Packaging & Release B.V.,Venlo,NL,"own site: importation, secondary packaging, EU batch release",own,GMP certificate valid,51.37,6.172
-S05,Lombardia Steriles S.r.l.,Bergamo,IT,CMO: sterile powders and liquids,CMO,GMP certificate valid,45.698,9.677
-S06,Iberia Pharma Contract S.L.,Zaragoza,ES,"CMO: oral solids, sterile, inhalation",CMO,GMP certificate valid,41.649,-0.889
-S07,Hanseatic Fill & Finish GmbH,Lübeck,DE,CMO: sterile fill and finish,CMO,GMP certificate valid,53.866,10.686
-S08,Elbe Biologics GmbH,Dresden,DE,CMO: biologic drug substance and fill,CMO,GMP certificate valid,51.05,13.738
-S09,Lusitania Generics Manufacturing Lda,Coimbra,PT,CMO: oral solids,CMO,GMP certificate valid,40.203,-8.41
-S10,Tatra Tablets a.s.,Žilina,SK,CMO: oral solids,CMO,GMP certificate valid,49.223,18.739
-S11,"Shandong Huaxin Bioactive Co., Ltd.",Zibo,CN,API supplier: beta-lactams,supplier,EU GMP inspected 2023; non-compliance report 2024 (closed 2025),36.813,118.055
-S12,"Zhejiang Qiantang Pharmaceutical Co., Ltd.",Hangzhou,CN,"API supplier: antibiotics, clavulanate",supplier,EU GMP inspected 2024,30.274,120.155
-S13,Hyderabad Synthon Labs Pvt. Ltd.,Hyderabad,IN,API supplier,supplier,EU GMP inspected 2025,17.385,78.487
-S14,Andhra Fine Chemicals Ltd.,Visakhapatnam,IN,API supplier,supplier,EU GMP inspected 2024,17.687,83.218
-S15,Tarragona Química Fina S.A.,Tarragona,ES,API supplier,supplier,GMP certificate valid,41.119,1.245
-S16,Rhône Synthèse SAS,Lyon,FR,"API supplier: injectables APIs, opiates",supplier,GMP certificate valid,45.764,4.836
-S17,Pacific Bioprocess Inc.,"Raleigh, NC",US,drug substance supplier: recombinant insulin,supplier,FDA inspected; EU MRA,35.78,-78.639
-S18,"Jiangsu Huaneng Heparin Biochem Co., Ltd.",Nantong,CN,API supplier: heparin,supplier,EU GMP inspected 2023,31.98,120.894
-S19,"Hebei Changxin Biochemical Co., Ltd.",Shijiazhuang,CN,API supplier: heparin,supplier,EU GMP inspected 2024,38.042,114.515
-S20,Kärnten Feinchemie GmbH,Villach,AT,API supplier,supplier,GMP certificate valid,46.614,13.85
-S21,Gujarat Medichem Ltd.,Ahmedabad,IN,API supplier,supplier,EU GMP inspected 2025,23.023,72.571
-S22,Danube Active Ingredients Kft.,Budapest,HU,API supplier,supplier,GMP certificate valid,47.498,19.04
-S23,Vetro Alpino S.p.A.,Brescia,IT,key input supplier: type I glass vials,supplier,ISO 15378,45.541,10.212
-S24,Elastomer Technik Nord GmbH,Hamburg,DE,key input supplier: rubber stoppers,supplier,ISO 15378,53.551,9.994
-S25,Nordic Propellant Gases AB,Gothenburg,SE,key input supplier: HFA-134a propellant,supplier,ISO 9001,57.709,11.975
-S26,Alpine Coatings GmbH,Innsbruck,AT,key input supplier: film coating,supplier,ISO 9001,47.269,11.404
-S27,Baltic Excipients UAB,Kaunas,LT,key input supplier: film coating (second source),supplier,ISO 9001,54.899,23.904
-S28,Capsulae Iberica S.A.,Valencia,ES,key input supplier: hard gelatin capsule shells,supplier,ISO 15378,39.47,-0.376
-S29,Rhein Analytical Services GmbH,Mannheim,DE,contract lab: batch control testing,CMO,GMP certificate valid,49.487,8.466
-S30,Danube Pharma Logistics GmbH,Vienna,AT,3PL: central EU distribution warehouse,3PL,GDP certificate valid,48.208,16.373
-S31,"Sichuan Minjiang Antibiotics Co., Ltd.",Chengdu,CN,API supplier: glycopeptides,supplier,EU GMP inspected 2022,30.573,104.066
-S32,Heidelberg Inhalation Components GmbH,Heidelberg,DE,key input supplier: metering valves and canisters,supplier,ISO 15378,49.398,8.672
+site_id,name,city,country,role,relationship,gmp_status
+S01,Alpenrose Oral Solids Brno s.r.o.,Brno,CZ,"own plant: oral solids, packaging, batch release",own,GMP certificate valid
+S02,Alpenrose Sterile Operations Ltd,Cork,IE,"own plant: sterile injectables, batch release",own,GMP certificate valid
+S03,Alpenrose Manufacturing AG,Visp,CH,"own plant: sterile and oral (non-EU, MRA country)",own,Swissmedic GMP valid
+S04,Alpenrose Packaging & Release B.V.,Venlo,NL,"own site: importation, secondary packaging, EU batch release",own,GMP certificate valid
+S05,Lombardia Steriles S.r.l.,Bergamo,IT,CMO: sterile powders and liquids,CMO,GMP certificate valid
+S06,Iberia Pharma Contract S.L.,Zaragoza,ES,"CMO: oral solids, sterile, inhalation",CMO,GMP certificate valid
+S07,Hanseatic Fill & Finish GmbH,Lübeck,DE,CMO: sterile fill and finish,CMO,GMP certificate valid
+S08,Elbe Biologics GmbH,Dresden,DE,CMO: biologic drug substance and fill,CMO,GMP certificate valid
+S09,Lusitania Generics Manufacturing Lda,Coimbra,PT,CMO: oral solids,CMO,GMP certificate valid
+S10,Tatra Tablets a.s.,Žilina,SK,CMO: oral solids,CMO,GMP certificate valid
+S11,"Shandong Huaxin Bioactive Co., Ltd.",Zibo,CN,API supplier: beta-lactams,supplier,EU GMP inspected 2023; non-compliance report 2024 (closed 2025)
+S12,"Zhejiang Qiantang Pharmaceutical Co., Ltd.",Hangzhou,CN,"API supplier: antibiotics, clavulanate",supplier,EU GMP inspected 2024
+S13,Hyderabad Synthon Labs Pvt. Ltd.,Hyderabad,IN,API supplier,supplier,EU GMP inspected 2025
+S14,Andhra Fine Chemicals Ltd.,Visakhapatnam,IN,API supplier,supplier,EU GMP inspected 2024
+S15,Tarragona Química Fina S.A.,Tarragona,ES,API supplier,supplier,GMP certificate valid
+S16,Rhône Synthèse SAS,Lyon,FR,"API supplier: injectables APIs, opiates",supplier,GMP certificate valid
+S17,Pacific Bioprocess Inc.,"Raleigh, NC",US,drug substance supplier: recombinant insulin,supplier,FDA inspected; EU MRA
+S18,"Jiangsu Huaneng Heparin Biochem Co., Ltd.",Nantong,CN,API supplier: heparin,supplier,EU GMP inspected 2023
+S19,"Hebei Changxin Biochemical Co., Ltd.",Shijiazhuang,CN,API supplier: heparin,supplier,EU GMP inspected 2024
+S20,Kärnten Feinchemie GmbH,Villach,AT,API supplier,supplier,GMP certificate valid
+S21,Gujarat Medichem Ltd.,Ahmedabad,IN,API supplier,supplier,EU GMP inspected 2025
+S22,Danube Active Ingredients Kft.,Budapest,HU,API supplier,supplier,GMP certificate valid
+S23,Vetro Alpino S.p.A.,Brescia,IT,key input supplier: type I glass vials,supplier,ISO 15378
+S24,Elastomer Technik Nord GmbH,Hamburg,DE,key input supplier: rubber stoppers,supplier,ISO 15378
+S25,Nordic Propellant Gases AB,Gothenburg,SE,key input supplier: HFA-134a propellant,supplier,ISO 9001
+S26,Alpine Coatings GmbH,Innsbruck,AT,key input supplier: film coating,supplier,ISO 9001
+S27,Baltic Excipients UAB,Kaunas,LT,key input supplier: film coating (second source),supplier,ISO 9001
+S28,Capsulae Iberica S.A.,Valencia,ES,key input supplier: hard gelatin capsule shells,supplier,ISO 15378
+S29,Rhein Analytical Services GmbH,Mannheim,DE,contract lab: batch control testing,CMO,GMP certificate valid
+S30,Danube Pharma Logistics GmbH,Vienna,AT,3PL: central EU distribution warehouse,3PL,GDP certificate valid
+S31,"Sichuan Minjiang Antibiotics Co., Ltd.",Chengdu,CN,API supplier: glycopeptides,supplier,EU GMP inspected 2022
+S32,Heidelberg Inhalation Components GmbH,Heidelberg,DE,key input supplier: metering valves and canisters,supplier,ISO 15378

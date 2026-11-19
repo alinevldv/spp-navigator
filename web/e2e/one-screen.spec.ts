@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 const SUBTABS = [
   "/", "/country?c=FR", "/early-warning",
   "/requests", "/plan?group=G04", "/export?group=G04", "/plans",
-  "/supply-map", "/dependencies", "/what-if", "/geo-signals",
+  "/supply-map", "/dependencies", "/what-if",
   "/data-quality", "/edit", "/review-triggers", "/procedures", "/union-list",
   "/groups/G01", "/groups/G04", "/groups/G11",
 ];

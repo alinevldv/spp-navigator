@@ -346,38 +346,3 @@ def test_union_list_upload_impact_activate_and_batch():
     assert c.get(f"/datasets/{ds_id}/groups/G21", params=AS_OF).json()["pi1"] == "LOW"
     z = c.post(f"/datasets/{ds_id}/batch-export", params=AS_OF, json={"final_class": "HIGH"})
     assert z.status_code == 200 and "G15" in z.headers["x-skipped"] and "G01" in z.headers["x-exported"]
-
-
-def test_geo_signal_endpoints_with_sample_and_fake_live_feeds(monkeypatch):
-    import json
-    from pathlib import Path
-
-    import api.main as api_main
-
-    c = TestClient(create_app("sqlite://"))
-    ds_id = c.get("/datasets").json()[0]["id"]
-    assert c.get(f"/datasets/{ds_id}/geo-signals", params=AS_OF).json() == {"sources": [], "signals": []}
-    loaded = c.post("/geo-signals/load-sample", json={"user": "SC"}).json()
-    assert {r["source"] for r in loaded} == {"gdacs", "openfda"} and all(r["ok"] for r in loaded)
-    sig = c.get(f"/datasets/{ds_id}/geo-signals", params=AS_OF).json()
-    assert sig["signals"][0]["shortage_expected"] == ["G01"] and sig["sources"][0]["origin"] == "sample"
-
-    # The live refresh path, without internet: the fetcher returns the sample content.
-    samples = Path(__file__).resolve().parents[1] / "data" / "sample_feeds"
-    fake = {
-        "gdacs": json.loads((samples / "gdacs_sample.json").read_text()),
-        "openfda": json.loads((samples / "openfda_sample.json").read_text()),
-    }
-    monkeypatch.setattr(api_main, "fetch_json", lambda url: fake["gdacs" if "gdacs" in url else "openfda"])
-    refreshed = c.post("/geo-signals/refresh", json={"user": "SC"}).json()
-    assert all(r["ok"] for r in refreshed)
-    assert {s["origin"] for s in c.get(f"/datasets/{ds_id}/geo-signals", params=AS_OF).json()["sources"]} == {
-        "live"
-    }
-
-    def broken(url):
-        raise ConnectionError("no network")
-
-    monkeypatch.setattr(api_main, "fetch_json", broken)
-    failed = c.post("/geo-signals/refresh", json={"user": "SC"}).json()
-    assert not any(r["ok"] for r in failed) and "no network" in failed[0]["error"]

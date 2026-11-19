@@ -441,22 +441,6 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
-        "geo_signals": e(
-            "Geo signals",
-            "Public alerts matched to our sites. Natural hazards from GDACS (the UN's global disaster alert system) "
-            "within a set distance of a site assume the site stops for a while and show which products could run "
-            "short. Country-wide hazards and quality-related drug recalls from openFDA raise a watch instead. "
-            "Signals for a person to judge, not predictions; the distances and stop lengths are assumptions in "
-            "the settings file.",
-            "Company analysis (no EMA rule); supports M-02 early detection",
-        ),
-        "geo_privacy": e(
-            "What is sent out",
-            "Fetching the feeds sends the same generic request for everyone. No company, product or site "
-            "information leaves the tool: matching events to sites happens here. Each fetch is kept with its time, "
-            "so results can be reproduced and the page works offline.",
-            "Project data rule: no company data to external services",
-        ),
         "load_issues": e(
             "Problems found while loading",
             "Data that could not be read or does not link up, for example a site name no system recognises or "

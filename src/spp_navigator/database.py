@@ -171,19 +171,6 @@ class UnionListRecord(Base):
     active: Mapped[bool] = mapped_column(default=False)
 
 
-class FeedSnapshotRecord(Base):
-    """A fetched public alert feed, kept so geo signals can be reproduced and work offline (step 26)."""
-
-    __tablename__ = "feed_snapshots"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    source: Mapped[str] = mapped_column(String(50))  # gdacs, openfda
-    origin: Mapped[str] = mapped_column(String(20))  # live or sample
-    fetched_at: Mapped[datetime] = mapped_column(DateTime)
-    fetched_by: Mapped[str] = mapped_column(String(200))
-    url: Mapped[str] = mapped_column(Text)
-    content: Mapped[dict] = mapped_column(JSON)
-
-
 @dataclass
 class EditResult:
     old_value: str
@@ -880,38 +867,3 @@ def activate_union_list(engine: Engine, union_list_id: int | None, user: str) ->
                     detail=f"Union list version {union_list_id or 'built-in file'} now used for scoring",
                 )
             )
-
-
-# ---- feed snapshots (step 26) ---------------------------------------------------------------------
-
-
-def save_feed_snapshot(engine: Engine, source: str, origin: str, url: str, content: dict, user: str) -> int:
-    with Session(engine) as s, s.begin():
-        r = FeedSnapshotRecord(
-            source=source,
-            origin=origin,
-            fetched_at=datetime.now(),
-            fetched_by=user.strip(),
-            url=url,
-            content=content,
-        )
-        s.add(r)
-        s.flush()
-        return r.id
-
-
-def latest_feed_snapshots(engine: Engine) -> dict[str, dict]:
-    """The most recent snapshot per source: {source: {id, origin, fetched_at, fetched_by, url, content}}."""
-    with Session(engine) as s:
-        latest: dict[str, dict] = {}
-        for r in s.scalars(select(FeedSnapshotRecord).order_by(FeedSnapshotRecord.id)):
-            latest[r.source] = {
-                "id": r.id,
-                "source": r.source,
-                "origin": r.origin,
-                "fetched_at": r.fetched_at,
-                "fetched_by": r.fetched_by,
-                "url": r.url,
-                "content": r.content,
-            }
-        return latest

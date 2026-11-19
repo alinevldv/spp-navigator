@@ -368,9 +368,11 @@ Decided with the owner (2026-11-19): four sections, each with sub-tabs.
 
 ---
 
-## ☑ Step 26: Geo signals from public alert feeds
+## ✗ Step 26: Geo signals from public alert feeds (removed)
 
 **Goal:** spot likely supply disruptions from events near our sites, before they become shortages.
+
+Removed at the owner's request (2026-11-19): built and tested (GDACS and openFDA feeds matched to sites), then judged not implementable enough for this tool. Code, settings, sample feeds, site coordinates and tests were taken out; the work stays in the git history (commit 641593b) if it is ever needed again.
 
 Decided with the owner (2026-11-19): use public structured feeds, not free-text news.
 

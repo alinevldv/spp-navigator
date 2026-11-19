@@ -15,7 +15,6 @@ const PAGES: [string, string][] = [
   ["/plans", "Plans and reviews"],
   ["/what-if", "What-if"],
   ["/review-triggers", "Review triggers"],
-  ["/geo-signals", "Geo signals"],
   ["/procedures", "Procedure library"],
   ["/union-list", "Union list versions"],
   ["/data-quality", "Data quality"],
@@ -79,19 +78,3 @@ for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/w
     expect(serious.map((v) => `${v.id}: ${v.help} at ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
   });
 }
-
-test("geo signals: the fictional Zibo earthquake comes first and G01 runs short", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/geo-signals");
-  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
-  await page.getByRole("button", { name: "Load fictional sample" }).click();
-  const first = page.getByRole("region", { name: "Signals" }).getByRole("button").first();
-  await expect(first).toContainText("Earthquake in China (fictional sample)");
-  await expect(first).toContainText("shortage expected: G01");
-  await expect(page.getByRole("heading", { level: 2, name: "Earthquake in China (fictional sample)" })).toBeVisible();
-  const overflow = await page.evaluate(() => {
-    const main = document.querySelector("main")!;
-    return main.scrollHeight - main.clientHeight;
-  });
-  expect(overflow).toBeLessThanOrEqual(1); // still one screen with data in it
-});
