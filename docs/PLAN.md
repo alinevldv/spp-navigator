@@ -520,6 +520,19 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 36: First-plan checklist
+
+**Goal:** show someone building a product's first plan what to do next.
+
+- A "Checklist" sub-tab in Plans: for one product group, the steps in order, each done, to do or not needed, with a link to where it is done: products and scope (R-G-1); every product linked to a known MAH; finished-product and active substance sites; market volumes (R-PI-2); each plan section (the completeness meter, step 13); an open review case, if any; sign-offs; whatever still blocks the export (R-G-8, R-MM-1).
+- The first step still to do is marked "next". An out-of-scope group stops after the scope step: no SPP needed.
+- Links into Company data open the right table.
+- Found while testing: a CSV file that leaves columns out made loading fail; missing columns now count as empty.
+
+**Done when:** tests show G04's next step being its management measures (M-02) and its export blocked, a new group with most steps to do, an out-of-scope group stopping at the scope step, and an import with columns left out loading and scoring; a browser test follows G04's next step to the plan form.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

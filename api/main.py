@@ -18,6 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from spp_navigator.checklist import plan_checklist
 from spp_navigator.company_data import parse_pasted_table, table_specs
 from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
@@ -795,6 +796,16 @@ def create_app(db_url: str | None = None) -> FastAPI:
         """Product groups, products, sites, countries, procedures and events matching every word (step 33)."""
         dataset_exists(e, dataset_id)
         return [asdict(h) for h in search(load_from_db(e.db, dataset_id), q)]
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/checklist", response_model=list[schemas.ChecklistStep])
+    def group_checklist(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """The steps from a new product to an exportable plan, with status and where to do each (step 36)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        result = group_or_404(results, gid)
+        items = plan_checklist(
+            ds, result, e.cfg, export_blockers([gid], ds, results), signoff_status(ds, e.cfg, gid)
+        )
+        return [asdict(i) for i in items]
 
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):

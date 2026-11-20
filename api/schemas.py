@@ -627,6 +627,13 @@ class RequestOut(BaseModel):
     checklist: list[ChecklistItem]
 
 
+class ChecklistStep(BaseModel):
+    step: str
+    status: Literal["done", "to do", "not needed"]
+    detail: str
+    link: str
+
+
 class SearchHit(BaseModel):
     kind: str
     id: str

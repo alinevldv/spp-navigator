@@ -441,6 +441,15 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "plan_checklist": e(
+            "Checklist",
+            "For one product group, the steps from a new product to a plan that can be exported, in the order to do "
+            "them: products and scope (R-G-1), the MAH, finished-product and active substance sites, market volumes "
+            "(for the EU share, R-PI-2), the plan's sections (the same check as the completeness meter), an open "
+            "review case if the rules leave one, sign-offs, and whatever still blocks the export (R-G-8, R-MM-1). The "
+            "first step still to do is marked 'next'; each step links to where it is done.",
+            "Company tool (PLAN.md step 36)",
+        ),
         "undo": e(
             "Undo a change",
             "Undo reverses one change by making the opposite change, which is logged with your name like any other. "

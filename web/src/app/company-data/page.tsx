@@ -2,7 +2,7 @@
 // Build a company's data in the app (PLAN.md step 28): start an empty dataset, then fill its tables
 // in order with forms. Every row is validated and logged by the API; nothing is calculated here.
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Info } from "@/components/Info";
 import { Loading, Tabs } from "@/components/ui";
 import { api, unwrap, type Schemas } from "@/lib/api";
@@ -29,6 +29,11 @@ export default function CompanyDataPage() {
     [datasetId],
   );
   const [table, setTable] = useState("product_groups");
+  useEffect(() => {
+    // Links from the checklist (step 36) open a given table: /company-data?table=market_volumes
+    const preset = new URLSearchParams(window.location.search).get("table");
+    if (preset) setTable(preset);
+  }, []);
   const spec = specs.data?.find((s) => s.table === table);
 
   return (

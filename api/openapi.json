@@ -2741,6 +2741,72 @@
         }
       }
     },
+    "/datasets/{dataset_id}/groups/{gid}/checklist": {
+      "get": {
+        "summary": "Group Checklist",
+        "description": "The steps from a new product to an exportable plan, with status and where to do each (step 36).",
+        "operationId": "group_checklist_datasets__dataset_id__groups__gid__checklist_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChecklistStep"
+                  },
+                  "title": "Response Group Checklist Datasets  Dataset Id  Groups  Gid  Checklist Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/tasks": {
       "get": {
         "summary": "Tasks",
@@ -4736,6 +4802,39 @@
           "blocking"
         ],
         "title": "ChecklistItem"
+      },
+      "ChecklistStep": {
+        "properties": {
+          "step": {
+            "type": "string",
+            "title": "Step"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "to do",
+              "not needed"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "status",
+          "detail",
+          "link"
+        ],
+        "title": "ChecklistStep"
       },
       "ColumnSpec": {
         "properties": {

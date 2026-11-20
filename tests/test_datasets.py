@@ -124,3 +124,14 @@ def test_api_manage_datasets():
     assert client.delete(f"/datasets/{cid}", params={"confirm_name": "wrong"}).status_code == 422
     assert client.delete(f"/datasets/{cid}", params={"confirm_name": "Scenario 2027"}).status_code == 204
     assert client.get(f"/datasets/{cid}/portfolio").status_code == 404
+
+
+def test_imported_files_may_leave_columns_out(engine, cfg, union_list):
+    files = {
+        "product_groups.csv": "product_group_id,inn\nQ01,Testolol\n",
+        "products.csv": "product_id,product_group_id,legal_status_by_country\nX1,Q01,DE:Rx\n",
+    }
+    did = db.import_csv_texts(engine, "Partial", files, USER)
+    ds = db.load_from_db(engine, did)
+    assert ds.products[0]["rim_product_code"] == ""
+    assert assess_dataset(ds, union_list, cfg, AS_OF)["Q01"]["in_scope"]

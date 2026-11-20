@@ -838,6 +838,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/groups/{gid}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Group Checklist
+         * @description The steps from a new product to an exportable plan, with status and where to do each (step 36).
+         */
+        get: operations["group_checklist_datasets__dataset_id__groups__gid__checklist_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/tasks": {
         parameters: {
             query?: never;
@@ -1569,6 +1589,20 @@ export interface components {
             owner_role: string;
             /** Blocking */
             blocking: boolean;
+        };
+        /** ChecklistStep */
+        ChecklistStep: {
+            /** Step */
+            step: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "to do" | "not needed";
+            /** Detail */
+            detail: string;
+            /** Link */
+            link: string;
         };
         /** ColumnSpec */
         ColumnSpec: {
@@ -4359,6 +4393,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchHit"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    group_checklist_datasets__dataset_id__groups__gid__checklist_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistStep"][];
                 };
             };
             /** @description Validation Error */

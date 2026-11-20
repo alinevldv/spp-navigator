@@ -23,6 +23,7 @@ const PAGES: [string, string][] = [
   ["/company-data", "Company data"],
   ["/tasks", "My tasks"],
   ["/datasets", "Datasets"],
+  ["/checklist?group=G04", "Checklist"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -268,4 +269,14 @@ test("undo: a row added by mistake is removed again from the change history", as
   await history.getByRole("row", { name: /add_row sites S1/ }).getByRole("button", { name: /Undo/ }).click();
   await expect(page.getByText("Undone: sites row S1 removed again. Scores are recalculated.")).toBeVisible();
   await expect(history.getByRole("row", { name: /add_row sites S1/ })).toContainText("undone");
+});
+
+test("checklist: G04's next step is its management measures, and the link opens the plan form", async ({ page }) => {
+  await page.goto("/checklist?group=G04");
+  const steps = page.getByRole("region", { name: "Checklist steps" });
+  const next = steps.getByRole("row", { name: /next/ });
+  await expect(next).toContainText("Complete Management measures");
+  await expect(next).toContainText("missing: M-02");
+  await next.getByRole("link").click();
+  await expect(page).toHaveURL(/\/plan\?group=G04/);
 });

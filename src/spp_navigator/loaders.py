@@ -307,9 +307,12 @@ def dataset_from_raw(raw: dict[str, list[dict[str, str]]]) -> Dataset:
     # rules see "nothing recorded" instead of failing on a missing table.
     raw = {**{t: [] for t in TABLE_COLUMNS}, **raw}
     for table, rows in raw.items():
+        # A file may leave columns out (step 32 imports): they count as empty, so no check fails on them.
+        blank = dict.fromkeys(TABLE_COLUMNS.get(table, ()), "")
         # Line 1 is the header, so the first data row is line 2.
         ds.tables[table] = [
-            _convert_row(row, f"{table}.csv line {line}", ds.issues) for line, row in enumerate(rows, start=2)
+            _convert_row({**blank, **row}, f"{table}.csv line {line}", ds.issues)
+            for line, row in enumerate(rows, start=2)
         ]
 
     _resolve_vulnerability_sites(ds)
