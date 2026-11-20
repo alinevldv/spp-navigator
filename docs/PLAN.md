@@ -742,6 +742,19 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 ---
 
+## ☑ Step 51: Trends and delivery performance
+
+**Goal:** see whether supply is getting better or worse, and how risk classes have moved.
+
+- **Data:** a new table `deliveries` (product group, country, month, ordered, delivered, on time in full, backordered units) from `generate_dataset.py` with its own random generator. Planted: G01 delivered short during its 2025 sea-freight shortage and in the last two months; G12 for the last four.
+- **Delivery performance** (Overview → Trends): fill rate (delivered / ordered), on time in full and backorders per month, and per product the last 3 months against the 3 before, lowest fill rate first.
+- **Class history:** EMA's rules rerun at each of the last 12 month-ends, on the shortage data as it was known then (shortages already started, notifications already sent, an end date only once passed), so a class moves when a notification starts counting or the market share window moves. Alpenrose: G12 moved from MEDIUM to HIGH in December 2025. Reviewer decisions are not applied to past months.
+- **Charts:** a single-series line for rates (narrow range) and bars from zero for backorders, with the value of the hovered or focused month, and the numbers as a table.
+
+**Done when:** tests show monthly fill rate, on time in full and backorders adding up, G01 and G12 worst, the month-ends, the history ending at the answer key's totals, one extra notification moving G03 from LOW to MEDIUM in the month it starts counting, and the endpoint; browser tests check the page, its accessibility in light and dark mode and one-screen fit.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

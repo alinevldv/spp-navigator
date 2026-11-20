@@ -454,6 +454,15 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "trends": e(
+            "Trends",
+            "Delivery performance from your deliveries data: fill rate (units delivered divided by units ordered), on "
+            "time in full (units delivered on time and complete divided by units ordered) and backorders (units "
+            "ordered but not delivered), per month and per product, the last 3 months against the 3 before. The class "
+            "history reruns EMA's rules with each past month-end as the assessment date, so a class moves when the "
+            "data's windows move (notifications, market share); reviewer decisions are not applied to past months.",
+            "A company tool in SPP Navigator, not an EMA rule; the class history reruns EMA's rules",
+        ),
         "alerts": e(
             "Alerts",
             "A watchlist per person: a role (their sign-offs plus the tasks for anyone, as in My tasks), optionally "
@@ -732,6 +741,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "trends": "Fill rate, on time in full and backorders by month, and how risk classes moved over 12 months.",
         "alerts": "Each person chooses what to hear about and how often; a digest lists only what is new.",
         "supplier_documents": "Certificates and agreements each supplier must hold: valid, expiring within 60 days, expired or missing.",
         "risk_events": "Events you record that may disrupt supply, matched to your sites, with the products that would run short.",

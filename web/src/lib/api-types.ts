@@ -1357,6 +1357,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trends
+         * @description Delivery performance by month and product, and the class history over 12 months (step 51).
+         */
+        get: operations["trends_datasets__dataset_id__trends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/risk-events": {
         parameters: {
             query?: never;
@@ -2188,6 +2208,15 @@ export interface components {
             /** Link */
             link: string;
         };
+        /** ClassMonthOut */
+        ClassMonthOut: {
+            /** Month */
+            month: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+        };
         /** ColumnSpec */
         ColumnSpec: {
             /** Name */
@@ -2708,6 +2737,21 @@ export interface components {
             /** Final After */
             final_after: string;
         };
+        /** GroupKpiOut */
+        GroupKpiOut: {
+            /** Group Id */
+            group_id: string;
+            /** Inn */
+            inn: string;
+            /** Fill Rate Last3 */
+            fill_rate_last3: number | null;
+            /** Fill Rate Prev3 */
+            fill_rate_prev3: number | null;
+            /** Otif Last3 */
+            otif_last3: number | null;
+            /** Backorders Last3 */
+            backorders_last3: number;
+        };
         /** GroupResult */
         GroupResult: {
             /** Product Group Id */
@@ -3048,6 +3092,23 @@ export interface components {
              * @default
              */
             activation_time_days: string;
+        };
+        /** MonthKpiOut */
+        MonthKpiOut: {
+            /** Month */
+            month: string;
+            /** Ordered */
+            ordered: number;
+            /** Delivered */
+            delivered: number;
+            /** On Time */
+            on_time: number;
+            /** Backorders */
+            backorders: number;
+            /** Fill Rate Pct */
+            fill_rate_pct: number | null;
+            /** Otif Pct */
+            otif_pct: number | null;
         };
         /** NewDatasetRequest */
         NewDatasetRequest: {
@@ -4136,6 +4197,19 @@ export interface components {
             meets_stock_obligation: boolean | null;
             /** Renews Within 12 Months */
             renews_within_12_months: boolean;
+        };
+        /** TrendsOut */
+        TrendsOut: {
+            /** Delivery Months */
+            delivery_months: components["schemas"]["MonthKpiOut"][];
+            /** Delivery Groups */
+            delivery_groups: components["schemas"]["GroupKpiOut"][];
+            /** Class Months */
+            class_months: components["schemas"]["ClassMonthOut"][];
+            /** Class Changes */
+            class_changes: {
+                [key: string]: string;
+            }[];
         };
         /** Trigger */
         Trigger: {
@@ -7033,6 +7107,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StressTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trends_datasets__dataset_id__trends_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendsOut"];
                 };
             };
             /** @description Validation Error */

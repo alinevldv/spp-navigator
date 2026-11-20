@@ -1369,3 +1369,37 @@ class DigestPreview(BaseModel):
 class AlertRun(BaseModel):
     user: str = ""
     watcher_id: int | None = None  # send this person's digest now; without it, all that are due
+
+
+# ---- trends (step 51) ------------------------------------------------------------------------------
+
+
+class MonthKpiOut(BaseModel):
+    month: str
+    ordered: int
+    delivered: int
+    on_time: int
+    backorders: int
+    fill_rate_pct: float | None
+    otif_pct: float | None
+
+
+class GroupKpiOut(BaseModel):
+    group_id: str
+    inn: str
+    fill_rate_last3: float | None
+    fill_rate_prev3: float | None
+    otif_last3: float | None
+    backorders_last3: int
+
+
+class ClassMonthOut(BaseModel):
+    month: str
+    counts: dict[str, int]
+
+
+class TrendsOut(BaseModel):
+    delivery_months: list[MonthKpiOut]
+    delivery_groups: list[GroupKpiOut]
+    class_months: list[ClassMonthOut]
+    class_changes: list[dict[str, str]]

@@ -198,6 +198,15 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
         "note",
     ),
     "supply_plan": ("product_group_id", "month", "planned_units", "kind", "status", "note"),
+    "deliveries": (
+        "product_group_id",
+        "country",
+        "month",
+        "ordered_units",
+        "delivered_units",
+        "on_time_units",
+        "backorder_units",
+    ),
     "risk_events": (
         "event_id",
         "title",
@@ -251,6 +260,10 @@ INT_COLUMNS = {
     "activation_time_days",
     "confirm_every_days",
     "planned_units",
+    "ordered_units",
+    "delivered_units",
+    "on_time_units",
+    "backorder_units",
 }
 FLOAT_COLUMNS = {
     "volume_share_pct",

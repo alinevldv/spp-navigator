@@ -100,6 +100,11 @@ STAGES: list[tuple[str, list[tuple[str, str, str]]]] = [
                 "Shortage notifications",
                 "Each notification of an event to an authority.",
             ),
+            (
+                "deliveries",
+                "Deliveries",
+                "Ordered, delivered, on-time and backordered units per month (step 51).",
+            ),
         ],
     ),
     (
@@ -176,6 +181,10 @@ COLUMN_HELP = {
     "issued_on": "Date issued (YYYY-MM-DD)",
     "valid_until": "Expiry date (YYYY-MM-DD); empty if it does not expire",
     "issued_by": "Who issued it",
+    "ordered_units": "Units customers ordered that month",
+    "delivered_units": "Units delivered that month",
+    "on_time_units": "Units delivered on time and in full",
+    "backorder_units": "Units ordered but not delivered",
     "planned_units": "Units expected to arrive in the warehouse that month",
     "kind": "production, purchase order or transfer",
     "confirm_every_days": "Days between confirmations for this supplier; empty = the company default in config",

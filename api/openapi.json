@@ -4281,6 +4281,59 @@
         }
       }
     },
+    "/datasets/{dataset_id}/trends": {
+      "get": {
+        "summary": "Trends",
+        "description": "Delivery performance by month and product, and the class history over 12 months (step 51).",
+        "operationId": "trends_datasets__dataset_id__trends_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/risk-events": {
       "get": {
         "summary": "Risk Events",
@@ -6479,6 +6532,27 @@
         ],
         "title": "ChecklistStep"
       },
+      "ClassMonthOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "counts"
+        ],
+        "title": "ClassMonthOut"
+      },
       "ColumnSpec": {
         "properties": {
           "name": {
@@ -7930,6 +8004,65 @@
         ],
         "title": "GroupImpact"
       },
+      "GroupKpiOut": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "fill_rate_last3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Rate Last3"
+          },
+          "fill_rate_prev3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Rate Prev3"
+          },
+          "otif_last3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Otif Last3"
+          },
+          "backorders_last3": {
+            "type": "integer",
+            "title": "Backorders Last3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "inn",
+          "fill_rate_last3",
+          "fill_rate_prev3",
+          "otif_last3",
+          "backorders_last3"
+        ],
+        "title": "GroupKpiOut"
+      },
       "GroupResult": {
         "properties": {
           "product_group_id": {
@@ -8869,6 +9002,63 @@
           "active"
         ],
         "title": "MaterialAnswer"
+      },
+      "MonthKpiOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "ordered": {
+            "type": "integer",
+            "title": "Ordered"
+          },
+          "delivered": {
+            "type": "integer",
+            "title": "Delivered"
+          },
+          "on_time": {
+            "type": "integer",
+            "title": "On Time"
+          },
+          "backorders": {
+            "type": "integer",
+            "title": "Backorders"
+          },
+          "fill_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Rate Pct"
+          },
+          "otif_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Otif Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "ordered",
+          "delivered",
+          "on_time",
+          "backorders",
+          "fill_rate_pct",
+          "otif_pct"
+        ],
+        "title": "MonthKpiOut"
       },
       "NewDatasetRequest": {
         "properties": {
@@ -11673,6 +11863,49 @@
           "renews_within_12_months"
         ],
         "title": "TenderContract"
+      },
+      "TrendsOut": {
+        "properties": {
+          "delivery_months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthKpiOut"
+            },
+            "type": "array",
+            "title": "Delivery Months"
+          },
+          "delivery_groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupKpiOut"
+            },
+            "type": "array",
+            "title": "Delivery Groups"
+          },
+          "class_months": {
+            "items": {
+              "$ref": "#/components/schemas/ClassMonthOut"
+            },
+            "type": "array",
+            "title": "Class Months"
+          },
+          "class_changes": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Class Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "delivery_months",
+          "delivery_groups",
+          "class_months",
+          "class_changes"
+        ],
+        "title": "TrendsOut"
       },
       "Trigger": {
         "properties": {

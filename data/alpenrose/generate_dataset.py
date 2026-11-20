@@ -675,6 +675,30 @@ def supplier_documents():
                              valid_until="", issued_by="Alpenrose Quality Assurance", note="valid until terminated"))
     return rows
 
+# ---------------------------------------------------------------- deliveries (step 51)
+# What customers ordered and what was delivered, per product group, country and month, from the market
+# data (ordered = own units). Its own random generator, so no existing number changes. Planted: G01
+# delivered short during its sea-freight shortage (Oct-Nov 2025) and again in the last two months;
+# G12 has delivered short for the last four months.
+def deliveries(market):
+    rng = random.Random(51)
+    rows = []
+    for r in market:
+        ordered = r["own_units"]
+        if not ordered or r["country"] not in EU27 + EEA_NON_EU:
+            continue
+        g, m = r["product_group_id"], r["month"]
+        fill = rng.uniform(0.975, 1.0)
+        if g == "G01" and m in ("2025-10", "2025-11", MONTHS[-2], MONTHS[-1]):
+            fill = rng.uniform(0.70, 0.80)
+        if g == "G12" and m in MONTHS[-4:]:
+            fill = rng.uniform(0.82, 0.90)
+        delivered = int(ordered * fill)
+        on_time = int(delivered * rng.uniform(0.90, 0.99))
+        rows.append(dict(product_group_id=g, country=r["country"], month=m, ordered_units=ordered,
+                         delivered_units=delivered, on_time_units=on_time, backorder_units=ordered - delivered))
+    return rows
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -726,6 +750,7 @@ def main():
             notes.append(dict(notification_id=f"{e[0]}-{k+1}", event_id=e[0], authority=NCA[a_], country=a_, notified_on=d.isoformat()))
     tables.append(write("shortage_notifications.csv", notes))
     tables.append(write("market_volumes.csv", market))
+    tables.append(write("deliveries.csv", deliveries(market)))
     tables.append(write("national_critical_lists.csv", [dict(list_name=l[0], country=l[1], version=l[2], atc=l[3], substance=l[4], routes=l[5]) for l in NATIONAL_LISTS]))
     tables.append(write("crisis_list_info.csv", [dict(product_group_id=c[0], crisis_list=c[1], production_capacity=c[2], supply_capacity=c[3],
         alternative_fp_sites=c[4], alternative_api_sites=c[5], minimum_stock_level=c[6]) for c in CRISIS]))

@@ -49,6 +49,7 @@ select = ["E", "F", "I", "B", "UP"]
 "api/suppliers.py" = ["E501"]
 "api/alerts.py" = ["E501"]
 "src/spp_navigator/alerts.py" = ["E501"]
+"src/spp_navigator/trends.py" = ["E501"]
 "src/spp_navigator/stress_test.py" = ["E501"]  # messages and labels read best as whole sentences
 
 [tool.ruff.lint.flake8-bugbear]

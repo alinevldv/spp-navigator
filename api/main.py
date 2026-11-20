@@ -101,6 +101,7 @@ from spp_navigator.spp_document import export_blockers, shareable_groups
 from spp_navigator.stress_test import stress_test
 from spp_navigator.sub_tier import sub_tier_analysis
 from spp_navigator.tasks import for_role, task_list
+from spp_navigator.trends import class_history, delivery_kpis
 from spp_navigator.union_updates import batch_export, union_list_impact
 from spp_navigator.views import (
     STEP_NAMES,
@@ -897,6 +898,19 @@ def create_app(db_url: str | None = None) -> FastAPI:
             "sites": [asdict(s) for s in found["sites"]],
             "exposures": [asdict(x) for x in found["exposures"]],
             "horizon_months": found["horizon_months"],
+        }
+
+    @app.get("/datasets/{dataset_id}/trends", response_model=schemas.TrendsOut)
+    def trends(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Delivery performance by month and product, and the class history over 12 months (step 51)."""
+        ds, _ = e.assessed(dataset_id, as_of)
+        kpis = delivery_kpis(ds)
+        history = class_history(ds, e.current_union_list(), e.cfg, as_of)
+        return {
+            "delivery_months": [asdict(m) for m in kpis["months"]],
+            "delivery_groups": [asdict(g) for g in kpis["groups"]],
+            "class_months": [asdict(m) for m in history["months"]],
+            "class_changes": history["changes"],
         }
 
     @app.get("/datasets/{dataset_id}/risk-events", response_model=list[schemas.EventViewOut])

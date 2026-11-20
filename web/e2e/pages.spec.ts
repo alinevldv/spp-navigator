@@ -32,6 +32,7 @@ const PAGES: [string, string][] = [
   ["/import-inbox", "Import inbox"],
   ["/risk-events", "Risk events"],
   ["/alerts", "Alerts"],
+  ["/trends", "Trends"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -87,7 +88,7 @@ test("plan form shows G04 at 95% with M-02 missing", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Cannot provide it? Justify instead" })).toBeVisible();
 });
 
-for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/what-if", "/chain-constructor", "/company-data"]) {
+for (const path of ["/", "/groups/G01", "/early-warning", "/plan?group=G04", "/what-if", "/chain-constructor", "/company-data", "/trends"]) {
   test(`${path} passes the accessibility check in dark mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(path);
@@ -505,4 +506,13 @@ test("alerts: a watchlist previews its digest, sends it, then has nothing new", 
   await page.getByRole("button", { name: "Send now" }).click();
   await expect(page.getByText("Digest sent: it is in the Outbox.")).toBeVisible();
   await expect(page.getByRole("list", { name: "Next digest" })).toContainText("Nothing new since the last digest.");
+});
+
+test("trends: G01 has the lowest fill rate and G12's class change is listed", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/trends");
+  await expect(page.getByRole("region", { name: "Delivery by product" }).getByRole("row").nth(1)).toContainText("G01");
+  await expect(page.getByText(/G12 Vancomycin: MEDIUM → HIGH in 2025-12/)).toBeVisible();
+  await page.getByRole("figure", { name: "Fill rate by month" }).getByLabel(/^2026-10:/).hover();
+  await expect(page.getByRole("figure", { name: "Fill rate by month" })).toContainText("2026-10:");
 });
