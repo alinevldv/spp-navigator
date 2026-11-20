@@ -593,6 +593,30 @@ SUB_TIER = [
     ("S16", "Morphine hydrochloride", "Thebaine-rich poppy straw concentrate", "key starting material", "Tasman Alkaloids Pty Ltd", "Launceston", "AU", True, "2026-09-05"),
 ]
 
+# ---------------------------------------------------------------- supply plan (step 46)
+# Planned receipts into the EU warehouse for the next 12 months, per product group: production
+# batches and purchase orders. Its own random generator, so no existing number changes.
+# Planted: G01's next API delivery slipped by two months (nothing in Dec 2026 and Jan 2027), so its
+# low stock runs out; G12 is planned slightly below demand, so it falls under its target.
+PLAN_MONTHS = ["2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05",
+               "2027-06", "2027-07", "2027-08", "2027-09", "2027-10", "2027-11"]
+
+def supply_plan(stock):
+    rng = random.Random(46)
+    rows = []
+    for st in stock:
+        g, demand = st["product_group_id"], st["avg_monthly_demand_units"]
+        for i, month in enumerate(PLAN_MONTHS):
+            if g == "G01" and month in ("2026-12", "2027-01"):
+                continue  # delayed: the batch moved to March
+            level = 0.93 if g == "G12" else rng.uniform(0.98, 1.12)
+            units = int(demand * level) + (int(demand * 2.2) if g == "G01" and month == "2027-03" else 0)
+            kind = "production" if i % 3 else "purchase order"
+            rows.append(dict(product_group_id=g, month=month, planned_units=units, kind=kind,
+                             status="confirmed" if i < 3 else "planned",
+                             note="delayed API delivery from S11" if g == "G01" and month == "2027-03" else ""))
+    return rows
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -673,6 +697,7 @@ def main():
         stock.append(dict(product_group_id=g, location_site_id="S30", as_of=AS_OF.isoformat(), on_hand_units=int(demand * cover),
                           avg_monthly_demand_units=int(demand), months_of_cover=cover, safety_stock_target_months=target))
     tables.append(write("stock_positions.csv", stock))
+    tables.append(write("supply_plan.csv", supply_plan(stock)))
     tables.append(write("erp_material_map.csv", [dict(erp_material=e[0], erp_description=e[1], rim_product_code=e[2]) for e in ERP_MAP]))
     key = answer_key(union, market)
     fields = list(key[2].keys())

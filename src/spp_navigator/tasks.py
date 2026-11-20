@@ -34,6 +34,9 @@ def task_list(
     signoffs: dict[str, list[dict]],
     supplier_answers: dict[str, int] | None = None,
     suppliers_overdue: list[str] | None = None,
+    stockouts: list | None = None,
+    urgent_months: int = 3,
+    as_of=None,
 ) -> list[Task]:
     """All open tasks, most urgent first.
 
@@ -41,7 +44,8 @@ def task_list(
     stock: early_warning.stock_warnings; calendar: plan_versions.review_calendar;
     blockers: export_blockers per in-scope group; signoffs: views.signoff_status per in-scope group.
     supplier_answers: {site ID: open proposals} and suppliers_overdue: site IDs that did not answer
-    after every reminder (step 40).
+    after every reminder (step 40). stockouts: projections (step 46) with a projected stock-out; one
+    within urgent_months of as_of is urgent, a later one soon.
     """
     tasks: list[Task] = []
     for r in requests:  # R-G-3: two days to send the plan
@@ -73,6 +77,20 @@ def task_list(
                     "/early-warning",
                 )
             )
+    inn_of = {p["group"]: p["inn"] for p in portfolio}
+    for proj in stockouts or []:  # step 46: the plan says stock will run out
+        months_ahead = _months_between(as_of, proj.first_stockout) if as_of else 0
+        tasks.append(
+            Task(
+                URGENT if months_ahead <= urgent_months else SOON,
+                "stock",
+                proj.group_id,
+                f"Projected stock-out: {inn_of.get(proj.group_id, proj.group_id)} in {proj.first_stockout}",
+                f"{proj.short_units:,} units short over the next {len(proj.months)} months",
+                "Supply Chain",
+                f"/groups/{proj.group_id}",
+            )
+        )
     for p in portfolio:  # Q2 and other undefined cases: a person must decide (step 12)
         if p.get("needs_review") and p.get("review_status") != "decided":
             tasks.append(
@@ -84,7 +102,7 @@ def task_list(
                     p.get("review_status") or "open",
                     "",
                     f"/groups/{p['group']}",
-                )  # fmt: skip
+                )
             )
     for c in calendar:  # R-G-6 yearly review, R-G-7 review after a change
         if c.status in (OVERDUE, CHANGED):
@@ -132,7 +150,7 @@ def task_list(
                     problems[0] + more,
                     "",
                     f"/plan?group={gid}",
-                )  # fmt: skip
+                )
             )
     for gid, sections in signoffs.items():
         for s in sections:
@@ -146,7 +164,7 @@ def task_list(
                         "not signed",
                         s["owner_role"],
                         "/edit",
-                    )  # fmt: skip
+                    )
                 )
     return sorted(tasks, key=lambda t: _ORDER[t.priority])  # stable: keeps the order of kinds above
 
@@ -154,3 +172,9 @@ def task_list(
 def for_role(tasks: list[Task], role: str) -> list[Task]:
     """The tasks of one role, plus the tasks anyone can do. An empty role keeps everything."""
     return [t for t in tasks if not role or not t.owner_role or t.owner_role == role]
+
+
+def _months_between(as_of, month: str) -> int:
+    """Whole calendar months from as_of's month to 'YYYY-MM' (December 2026 from November = 1)."""
+    year, mon = int(month[:4]), int(month[5:7])
+    return (year - as_of.year) * 12 + mon - as_of.month

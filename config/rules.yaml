@@ -97,3 +97,7 @@ regulatory_lead_times:              # months before a site can supply (company e
   submitted_site_months: 6          # a site already submitted for approval: the rest of the assessment
   inactive_site_months: 3           # a registered site that is switched off, when no activation time is recorded
 
+projection:                         # stock projection and stress test (company policy, step 46)
+  horizon_months: 12                # months projected ahead from the assessment date
+  urgent_within_months: 3           # a projected stock-out this close is an urgent task
+

@@ -675,6 +675,19 @@ Asked by the owner (2026-11-20), with steps 45 and 46: the three biggest supply 
 
 ---
 
+## ☑ Step 46: Stock outlook and stress test
+
+**Goal:** see a shortage coming from the plan, and know which site would hurt most if it stopped and for how long.
+
+- **Data:** a new table `supply_plan` (product group, month, planned units, production / purchase order / transfer, planned / confirmed, note), made by `generate_dataset.py` with its own random generator so no existing number changes. Planted: G01's next API delivery slipped two months; G12 is planned slightly below demand.
+- **Stock outlook** (a tab on each product page): 12 months from the assessment date: planned receipts, demand (average monthly demand shaped by the product's seasonal pattern, step 17), stock and months of cover. Unmet demand is shown as units short and not carried forward. A projected stock-out becomes a task, urgent within 3 months (settings `projection`).
+- **Stress test** (Supply chain): every site that supplies a product now is stopped in turn. *Time to survive*: months until stock runs out with the planned receipts cut by the site's share. *Time to recover*: the fastest registered backup (switched off or submitted, its activation time) or a new site (regulatory lead times, step 45). A gap is expected when recovery takes longer than survival; units short is what the projection cannot supply in 12 months. Sites are ranked by the HIGH products, then all products, they would leave short. Other active sites are assumed to keep their volume, as in the what-if. No prices, so units rather than revenue.
+- Company planning, not an EMA rule: no score changes.
+
+**Done when:** tests show G01 running out in December 2026 until the delayed March batch, G12 below target without running out, a product without stock data skipped, a site stop cutting receipts only while it lasts, S16 ranked first with four HIGH products short, S11's G01 recovery as a new API site in 12 months, G14's way back through its registered S05 (270 days), and a projected stock-out as an urgent task; browser tests see G01's outlook and the stress test ranking.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

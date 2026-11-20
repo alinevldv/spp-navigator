@@ -88,6 +88,7 @@ from spp_navigator.loaders import Dataset
 from spp_navigator.pipeline import assess_dataset
 from spp_navigator.plan_versions import compare_snapshots, plan_snapshot, review_calendar
 from spp_navigator.procedures import groups_citing, next_doc_ref, procedure_library
+from spp_navigator.projection import project
 from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
 from spp_navigator.requests_workflow import can_submit, checklist, deadline, hours_left
@@ -95,6 +96,7 @@ from spp_navigator.review import demo_new_version, review_triggers
 from spp_navigator.search import search
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
+from spp_navigator.stress_test import stress_test
 from spp_navigator.sub_tier import sub_tier_analysis
 from spp_navigator.tasks import for_role, task_list
 from spp_navigator.union_updates import batch_export, union_list_impact
@@ -872,6 +874,25 @@ def create_app(db_url: str | None = None) -> FastAPI:
         found = sub_tier_analysis(ds, results, e.cfg)
         return {k: [asdict(x) for x in v] for k, v in found.items()}
 
+    @app.get("/datasets/{dataset_id}/groups/{gid}/projection", response_model=schemas.ProjectionOut | None)
+    def projection(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Stock month by month: receipts, demand, stock and cover (step 46). None without stock data."""
+        ds, results = e.assessed(dataset_id, as_of)
+        group_or_404(results, gid)
+        p = project(ds, gid, as_of, e.cfg)
+        return asdict(p) if p else None
+
+    @app.get("/datasets/{dataset_id}/stress-test", response_model=schemas.StressTestOut)
+    def stress(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Every site: time to survive against time to recover if it stopped (step 46)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        found = stress_test(ds, results, as_of, e.cfg)
+        return {
+            "sites": [asdict(s) for s in found["sites"]],
+            "exposures": [asdict(x) for x in found["exposures"]],
+            "horizon_months": found["horizon_months"],
+        }
+
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):
         """Everything that needs someone's action, most urgent first (step 31)."""
@@ -886,6 +907,9 @@ def create_app(db_url: str | None = None) -> FastAPI:
             blockers={g: export_blockers([g], ds, results) for g in in_scope},
             signoffs={g: signoff_status(ds, e.cfg, g) for g in in_scope},
             **supplier_api.task_inputs(e, dataset_id, ds),
+            stockouts=[p for g in in_scope if (p := project(ds, g, as_of, e.cfg)) and p.first_stockout],
+            urgent_months=e.cfg["projection"]["urgent_within_months"],
+            as_of=as_of,
         )
         return {
             "roles": sorted({r["owner_role"] for r in e.cfg.get("signoffs", [])}),

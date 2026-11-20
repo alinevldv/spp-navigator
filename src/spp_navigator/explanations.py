@@ -454,6 +454,27 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "projection": e(
+            "Stock outlook",
+            "Stock month by month: stock at the start, planned receipts from the supply plan, demand (the average "
+            "monthly demand shaped by the product's usual seasonal pattern), stock at the end and months of cover. "
+            "Demand that cannot be met is shown as units short and is not carried forward. A month below the "
+            "safety-stock target is flagged; a projected stock-out becomes a task, urgent when it is within 3 months. "
+            "This is company planning on your own data, not an EMA rule.",
+            "A company tool in SPP Navigator, not an EMA rule; supports measure M-02 (detecting supply disruptions)",
+        ),
+        "stress_test": e(
+            "Stress test",
+            "Every site that supplies a product now is stopped in turn. Time to survive: how many months the "
+            "product's stock lasts with the planned receipts cut by that site's share. Time to recover: how long "
+            "until the lost volume can come from elsewhere: the fastest registered site that is switched off or "
+            "submitted for approval, else a new site (company estimates for lead times). Other active sites are "
+            "assumed to keep their current volume. When recovery takes longer than survival, a shortage is expected "
+            "for the difference; units short is what the projection cannot supply in the next 12 months. Sites are "
+            "ranked by the HIGH products, then all products, they would leave short. No prices are used, so the "
+            "result is in units, not revenue.",
+            "A company tool in SPP Navigator, not an EMA rule; uses the what-if model and the regulatory lead times",
+        ),
         "lead_times": e(
             "Time until a site can supply",
             "A site helps only once it may supply. A registered site that is switched off needs its activation time. "
@@ -670,6 +691,8 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "projection": "Stock month by month from planned receipts and seasonal demand. Red: stock runs out; amber: below target.",
+        "stress_test": "Each site stopped in turn: how long stock lasts (survive) against how long until supply is back (recover).",
         "lead_times": "When a site could really supply: activation time, the rest of an approval, or about a year for a new site (company estimates).",
         "sub_tier": "Where your suppliers get their inputs. A hidden single source: all sites of a material rely on one company. Scores are unchanged.",
         "suppliers": f"Suppliers confirm their data through a personal e-mail link, about every {supplier_days} days. Their changes wait for your review.",

@@ -3431,6 +3431,129 @@
         }
       }
     },
+    "/datasets/{dataset_id}/groups/{gid}/projection": {
+      "get": {
+        "summary": "Projection",
+        "description": "Stock month by month: receipts, demand, stock and cover (step 46). None without stock data.",
+        "operationId": "projection_datasets__dataset_id__groups__gid__projection_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProjectionOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Projection Datasets  Dataset Id  Groups  Gid  Projection Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/stress-test": {
+      "get": {
+        "summary": "Stress",
+        "description": "Every site: time to survive against time to recover if it stopped (step 46).",
+        "operationId": "stress_datasets__dataset_id__stress_test_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StressTestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/tasks": {
       "get": {
         "summary": "Tasks",
@@ -6338,6 +6461,66 @@
         ],
         "title": "ExportRequest"
       },
+      "ExposureOut": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "lost_share_pct": {
+            "type": "number",
+            "title": "Lost Share Pct"
+          },
+          "survive_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survive Months"
+          },
+          "recover_months": {
+            "type": "number",
+            "title": "Recover Months"
+          },
+          "recovery_route": {
+            "type": "string",
+            "title": "Recovery Route"
+          },
+          "gap_months": {
+            "type": "number",
+            "title": "Gap Months"
+          },
+          "short_units": {
+            "type": "integer",
+            "title": "Short Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "group_id",
+          "final_class",
+          "lost_share_pct",
+          "survive_months",
+          "recover_months",
+          "recovery_route",
+          "gap_months",
+          "short_units"
+        ],
+        "title": "ExposureOut"
+      },
       "FieldChange": {
         "properties": {
           "field": {
@@ -8100,6 +8283,126 @@
         ],
         "title": "ProgrammeRequest"
       },
+      "ProjectionMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "start_units": {
+            "type": "integer",
+            "title": "Start Units"
+          },
+          "receipts": {
+            "type": "integer",
+            "title": "Receipts"
+          },
+          "demand": {
+            "type": "integer",
+            "title": "Demand"
+          },
+          "end_units": {
+            "type": "integer",
+            "title": "End Units"
+          },
+          "short_units": {
+            "type": "integer",
+            "title": "Short Units"
+          },
+          "cover_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Months"
+          },
+          "below_target": {
+            "type": "boolean",
+            "title": "Below Target"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "start_units",
+          "receipts",
+          "demand",
+          "end_units",
+          "short_units",
+          "cover_months",
+          "below_target"
+        ],
+        "title": "ProjectionMonth"
+      },
+      "ProjectionOut": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "on_hand": {
+            "type": "integer",
+            "title": "On Hand"
+          },
+          "monthly_demand": {
+            "type": "integer",
+            "title": "Monthly Demand"
+          },
+          "target_months": {
+            "type": "number",
+            "title": "Target Months"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectionMonth"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "first_below_target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Below Target"
+          },
+          "first_stockout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Stockout"
+          },
+          "short_units": {
+            "type": "integer",
+            "title": "Short Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "on_hand",
+          "monthly_demand",
+          "target_months",
+          "months",
+          "first_below_target",
+          "first_stockout",
+          "short_units"
+        ],
+        "title": "ProjectionOut"
+      },
       "ProposalDecision": {
         "properties": {
           "accept": {
@@ -8786,6 +9089,60 @@
         ],
         "title": "SiteDependency"
       },
+      "SiteStressOut": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "groups": {
+            "type": "integer",
+            "title": "Groups"
+          },
+          "groups_short": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups Short"
+          },
+          "high_short": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "High Short"
+          },
+          "worst_gap_months": {
+            "type": "number",
+            "title": "Worst Gap Months"
+          },
+          "short_units": {
+            "type": "integer",
+            "title": "Short Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "country",
+          "groups",
+          "groups_short",
+          "high_short",
+          "worst_gap_months",
+          "short_units"
+        ],
+        "title": "SiteStressOut"
+      },
       "StockWarning": {
         "properties": {
           "group_id": {
@@ -8858,6 +9215,35 @@
           "seasonal_factors"
         ],
         "title": "StockWarning"
+      },
+      "StressTestOut": {
+        "properties": {
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteStressOut"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "exposures": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureOut"
+            },
+            "type": "array",
+            "title": "Exposures"
+          },
+          "horizon_months": {
+            "type": "integer",
+            "title": "Horizon Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sites",
+          "exposures",
+          "horizon_months"
+        ],
+        "title": "StressTestOut"
       },
       "SubSupplierOut": {
         "properties": {

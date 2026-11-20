@@ -1082,6 +1082,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/groups/{gid}/projection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Projection
+         * @description Stock month by month: receipts, demand, stock and cover (step 46). None without stock data.
+         */
+        get: operations["projection_datasets__dataset_id__groups__gid__projection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/stress-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stress
+         * @description Every site: time to survive against time to recover if it stopped (step 46).
+         */
+        get: operations["stress_datasets__dataset_id__stress_test_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/tasks": {
         parameters: {
             query?: never;
@@ -2140,6 +2180,27 @@ export interface components {
              */
             format: "docx" | "pdf";
         };
+        /** ExposureOut */
+        ExposureOut: {
+            /** Site Id */
+            site_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Final Class */
+            final_class: string;
+            /** Lost Share Pct */
+            lost_share_pct: number;
+            /** Survive Months */
+            survive_months: number | null;
+            /** Recover Months */
+            recover_months: number;
+            /** Recovery Route */
+            recovery_route: string;
+            /** Gap Months */
+            gap_months: number;
+            /** Short Units */
+            short_units: number;
+        };
         /** FieldChange */
         FieldChange: {
             /** Field */
@@ -2807,6 +2868,44 @@ export interface components {
             /** User */
             user: string;
         };
+        /** ProjectionMonth */
+        ProjectionMonth: {
+            /** Month */
+            month: string;
+            /** Start Units */
+            start_units: number;
+            /** Receipts */
+            receipts: number;
+            /** Demand */
+            demand: number;
+            /** End Units */
+            end_units: number;
+            /** Short Units */
+            short_units: number;
+            /** Cover Months */
+            cover_months: number | null;
+            /** Below Target */
+            below_target: boolean;
+        };
+        /** ProjectionOut */
+        ProjectionOut: {
+            /** Group Id */
+            group_id: string;
+            /** On Hand */
+            on_hand: number;
+            /** Monthly Demand */
+            monthly_demand: number;
+            /** Target Months */
+            target_months: number;
+            /** Months */
+            months: components["schemas"]["ProjectionMonth"][];
+            /** First Below Target */
+            first_below_target: string | null;
+            /** First Stockout */
+            first_stockout: string | null;
+            /** Short Units */
+            short_units: number;
+        };
         /** ProposalDecision */
         ProposalDecision: {
             /** Accept */
@@ -3062,6 +3161,25 @@ export interface components {
             /** Single Point */
             single_point: boolean;
         };
+        /** SiteStressOut */
+        SiteStressOut: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** Country */
+            country: string;
+            /** Groups */
+            groups: number;
+            /** Groups Short */
+            groups_short: string[];
+            /** High Short */
+            high_short: string[];
+            /** Worst Gap Months */
+            worst_gap_months: number;
+            /** Short Units */
+            short_units: number;
+        };
         /** StockWarning */
         StockWarning: {
             /** Group Id */
@@ -3089,6 +3207,15 @@ export interface components {
             seasonal_factors: {
                 [key: string]: number;
             };
+        };
+        /** StressTestOut */
+        StressTestOut: {
+            /** Sites */
+            sites: components["schemas"]["SiteStressOut"][];
+            /** Exposures */
+            exposures: components["schemas"]["ExposureOut"][];
+            /** Horizon Months */
+            horizon_months: number;
         };
         /** SubSupplierOut */
         SubSupplierOut: {
@@ -5655,6 +5782,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubTierView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    projection_datasets__dataset_id__groups__gid__projection_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectionOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stress_datasets__dataset_id__stress_test_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StressTestOut"];
                 };
             };
             /** @description Validation Error */

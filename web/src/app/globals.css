@@ -293,3 +293,9 @@ tr.selected td { background: var(--brand-soft); }
 .compendium .term.on { background: var(--brand-soft); border-radius: 8px; padding-left: 10px; padding-right: 10px; }
 a.listbtn { text-decoration: none; }
 .info-tip span { display: block; }
+
+/* stock outlook and stress test (step 46) */
+.stock-bar { height: 10px; border-radius: 5px; }
+.stock-bar.ok { background: var(--low); }
+.stock-bar.low { background: var(--medium); }
+.stock-bar.out { background: var(--high); }

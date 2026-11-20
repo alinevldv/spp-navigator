@@ -11,7 +11,7 @@ import { api, unwrap, type GroupResult, type WhyEntry } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
-const TABS = ["Patient impact", "Supply chain risk", "Final class", "Sensitivity", "Recovery", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
+const TABS = ["Patient impact", "Supply chain risk", "Final class", "Sensitivity", "Stock outlook", "Recovery", "Supply chain map", "Product details", "Shortage history", "Measures"] as const;
 type Tab = (typeof TABS)[number];
 type Inputs = Record<string, unknown>;
 
@@ -76,6 +76,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
         </>
       )}
       {tab === "Sensitivity" && <Sensitivity gid={r.product_group_id} />}
+      {tab === "Stock outlook" && <StockOutlook gid={r.product_group_id} />}
       {tab === "Recovery" && <RecoveryTab gid={r.product_group_id} />}
       {tab === "Supply chain map" && <GroupMap gid={r.product_group_id} />}
       {tab === "Product details" && <Details gid={r.product_group_id} />}
@@ -409,6 +410,48 @@ function Measures({ r }: { r: GroupResult }) {
       {(r.data_gaps ?? []).length > 0 && (
         <><h3>Data gaps with justification<Info k="data_gaps" /></h3><DataTable rows={r.data_gaps ?? []} /></>
       )}
+    </>
+  );
+}
+
+// Stock outlook (step 46): month by month from planned receipts and seasonal demand.
+function StockOutlook({ gid }: { gid: string }) {
+  const { datasetId, asOf } = useSettings();
+  const p = useApi(
+    async () => unwrap(await api.GET("/datasets/{dataset_id}/groups/{gid}/projection", { params: { path: { dataset_id: datasetId, gid }, query: { as_of: asOf } } })),
+    [datasetId, gid, asOf],
+  );
+  if (p.loading && !p.data) return <Loading error={p.error} loading />;
+  if (!p.data) return <p className="muted">No stock position recorded for this product.<Info k="projection" /></p>;
+  const d = p.data;
+  const max = Math.max(1, ...d.months.map((m) => Math.max(m.start_units + m.receipts, m.demand)));
+  return (
+    <>
+      <p className="small" style={{ margin: "4px 0" }}>
+        On hand {d.on_hand.toLocaleString()} units · average demand {d.monthly_demand.toLocaleString()} a month · target {d.target_months} months of cover<Info k="projection" />
+        {d.first_stockout ? <b style={{ color: "var(--high)" }}> · stock runs out in {d.first_stockout} ({d.short_units.toLocaleString()} units short)</b>
+          : d.first_below_target ? <b style={{ color: "var(--medium)" }}> · below target from {d.first_below_target}</b> : <span> · stock lasts the whole period</span>}
+      </p>
+      <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Stock outlook">
+        <table className="compact">
+          <thead><tr><th>Month</th><th className="num">Receipts</th><th className="num">Demand</th><th className="num">Stock at end</th><th className="num">Cover (months)</th><th className="num">Short</th><th style={{ width: "30%" }}><span className="sr-only">Stock bar</span></th></tr></thead>
+          <tbody>
+            {d.months.map((m) => (
+              <tr key={m.month}>
+                <td>{m.month}</td>
+                <td className="num">{m.receipts.toLocaleString()}</td>
+                <td className="num">{m.demand.toLocaleString()}</td>
+                <td className="num">{m.end_units.toLocaleString()}</td>
+                <td className="num">{m.cover_months ?? "—"}</td>
+                <td className="num" style={{ color: m.short_units ? "var(--high)" : undefined }}>{m.short_units ? m.short_units.toLocaleString() : ""}</td>
+                <td aria-hidden="true">
+                  <div className={`stock-bar ${m.short_units ? "out" : m.below_target ? "low" : "ok"}`} style={{ width: `${Math.max(2, (100 * m.end_units) / max)}%` }} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

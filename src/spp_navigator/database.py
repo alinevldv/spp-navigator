@@ -52,6 +52,7 @@ KEY_COLUMNS = {
     "sites": ("site_id",),
     "site_aliases": ("alias",),
     "supplier_contacts": ("site_id",),
+    "supply_plan": ("product_group_id", "month", "kind"),
     "sub_tier_sources": ("site_id", "material", "input", "source_name"),
     "supply_links": ("product_group_id", "step_code", "material", "site_id"),
     "key_inputs": ("product_group_id", "material", "supplier_site_id"),

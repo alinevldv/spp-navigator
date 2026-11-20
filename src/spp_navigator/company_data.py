@@ -68,6 +68,11 @@ STAGES: list[tuple[str, list[tuple[str, str, str]]]] = [
             ),
             ("vulnerabilities", "Vulnerabilities", "Known weak points per site and step."),
             ("stock_positions", "Stock positions", "Stock on hand and months of cover per warehouse."),
+            (
+                "supply_plan",
+                "Supply plan",
+                "Planned production and purchase orders arriving each month (step 46).",
+            ),
         ],
     ),
     (
@@ -152,6 +157,8 @@ COLUMN_HELP = {
     "source_city": "City of that company's site",
     "source_country": "Two-letter country code of that site",
     "confirmed_on": "Date the supplier last confirmed this (YYYY-MM-DD)",
+    "planned_units": "Units expected to arrive in the warehouse that month",
+    "kind": "production, purchase order or transfer",
     "confirm_every_days": "Days between confirmations for this supplier; empty = the company default in config",
     "address": "Postal address",
     "ispoc_name": "Industry single point of contact (ISPOC): name",
@@ -223,6 +230,8 @@ CHOICES: dict[tuple[str, str], list[str]] = {
     ("vulnerabilities", "type"): list(VULNERABILITY_TYPES),
     ("vulnerabilities", "status"): ["open", "mitigated"],
     ("key_inputs", "input_type"): list(INPUT_TYPES),
+    ("supply_plan", "kind"): ["production", "purchase order", "transfer"],
+    ("supply_plan", "status"): ["planned", "confirmed"],
     ("sub_tier_sources", "input_type"): [
         "intermediate",
         "key starting material",

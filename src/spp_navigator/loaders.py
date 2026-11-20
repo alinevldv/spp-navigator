@@ -188,6 +188,7 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
         "confirmed_on",
     ),
     "supplier_contacts": ("site_id", "name", "email", "phone", "confirm_every_days"),
+    "supply_plan": ("product_group_id", "month", "planned_units", "kind", "status", "note"),
     "supply_links": (
         "product_group_id",
         "step_code",
@@ -226,6 +227,7 @@ INT_COLUMNS = {
     "avg_monthly_demand_units",
     "activation_time_days",
     "confirm_every_days",
+    "planned_units",
 }
 FLOAT_COLUMNS = {
     "volume_share_pct",

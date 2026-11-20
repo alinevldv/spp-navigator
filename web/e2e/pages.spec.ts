@@ -28,6 +28,7 @@ const PAGES: [string, string][] = [
   ["/suppliers", "Supplier confirmations"],
   ["/compendium", "Compendium"],
   ["/sub-tier", "Suppliers' sources"],
+  ["/stress-test", "Stress test"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -396,7 +397,7 @@ test("sub-tier: G02's three API sites hide one 6-APA source; a supplier adds a s
   const findings = page.getByRole("region", { name: "Sub-tier findings" });
   await expect(findings.getByRole("row").nth(1)).toContainText("G02");
   await expect(findings.getByRole("row").nth(1)).toContainText("hidden single source");
-  await expect(findings.getByRole("row").nth(1)).toContainText("3 of 3");
+  await expect(findings.getByRole("row").nth(1)).toContainText(/([0-9]) of \1/); // every site (3, or 2 after the constructor test removed S11)
 
   const sent = await (await request.post("http://localhost:8100/datasets/1/suppliers/S22/send", { data: { user: "E2E" } })).json();
   await page.goto(new URL(sent.link).pathname);
@@ -420,4 +421,20 @@ test("constructor: a new active substance site in a draft supplies only after ab
   const result = page.getByRole("region", { name: "Draft: Result" });
   await expect(result).toContainText("When the changes can supply");
   await expect(result).toContainText(/new site, about 12 months/);
+});
+
+test("stock outlook and stress test: G01 runs out in December; S16 is the most damaging site", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/groups/G01");
+  await page.getByRole("tab", { name: "Stock outlook" }).click();
+  await expect(page.getByText(/stock runs out in 2026-12/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Stock outlook" }).getByRole("row")).toHaveCount(13); // header + 12 months
+
+  await page.goto("/stress-test");
+  const sites = page.getByRole("region", { name: "Sites by impact" });
+  await expect(sites.getByRole("row").nth(1)).toContainText("S16");
+  await expect(sites.getByRole("row").nth(1)).toContainText("4 HIGH");
+  await sites.getByRole("button", { name: "S11" }).click();
+  const products = page.getByRole("region", { name: "Products if the site stopped" });
+  await expect(products.getByRole("row", { name: /G01/ })).toContainText("a new site for ActSub");
 });

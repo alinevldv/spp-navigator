@@ -1129,3 +1129,57 @@ class SubTierView(BaseModel):
     findings: list[SubTierFinding]
     sub_suppliers: list[SubSupplierOut]
     coverage: list[SubTierCoverage]
+
+
+# ---- stock projection and stress test (step 46) ----------------------------------------------
+
+
+class ProjectionMonth(BaseModel):
+    month: str
+    start_units: int
+    receipts: int
+    demand: int
+    end_units: int
+    short_units: int
+    cover_months: float | None
+    below_target: bool
+
+
+class ProjectionOut(BaseModel):
+    group_id: str
+    on_hand: int
+    monthly_demand: int
+    target_months: float
+    months: list[ProjectionMonth]
+    first_below_target: str | None
+    first_stockout: str | None
+    short_units: int
+
+
+class ExposureOut(BaseModel):
+    site_id: str
+    group_id: str
+    final_class: str
+    lost_share_pct: float
+    survive_months: float | None
+    recover_months: float
+    recovery_route: str
+    gap_months: float
+    short_units: int
+
+
+class SiteStressOut(BaseModel):
+    site_id: str
+    name: str
+    country: str
+    groups: int
+    groups_short: list[str]
+    high_short: list[str]
+    worst_gap_months: float
+    short_units: int
+
+
+class StressTestOut(BaseModel):
+    sites: list[SiteStressOut]
+    exposures: list[ExposureOut]
+    horizon_months: int
