@@ -454,6 +454,16 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "supplier_documents": e(
+            "Supplier documents",
+            "The certificates and agreements each external site must hold, by its relationship: GMP certificate and "
+            "quality agreement for contract manufacturers and suppliers, GDP certificate and quality agreement for "
+            "logistics partners (company policy in the settings). Each is valid, expiring (within 60 days), expired or "
+            "missing; a renewal replaces the old one. Suppliers can send new documents through their confirmation link "
+            "and you accept them like any other change; you can also add them here. Problems become tasks for Quality "
+            "Assurance.",
+            "A company tool in SPP Navigator, not an EMA rule; company policy in the settings",
+        ),
         "risk_events": e(
             "Risk events",
             "Events that may disrupt supply, such as a natural disaster, an authority's action against a site, a "
@@ -713,6 +723,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "supplier_documents": "Certificates and agreements each supplier must hold: valid, expiring within 60 days, expired or missing.",
         "risk_events": "Events you record that may disrupt supply, matched to your sites, with the products that would run short.",
         "import_inbox": "Exports from ERP or the regulatory system, mapped to tables and previewed. Nothing changes until you apply.",
         "projection": "Stock month by month from planned receipts and seasonal demand. Red: stock runs out; amber: below target.",

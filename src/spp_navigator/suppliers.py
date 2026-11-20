@@ -178,6 +178,18 @@ def confirmation_form(ds: Dataset, site_id: str) -> dict:
         ],
         "sub_tier_materials": sorted({m["material"] for m in links}),
         "input_types": list(CHOICES[("sub_tier_sources", "input_type")]),
+        "documents": [  # step 49
+            {
+                "row_key": f"{d['site_id']} | {d['doc_type']} | {d['reference']}",
+                "doc_type": d["doc_type"],
+                "reference": d["reference"],
+                "issued_on": d["issued_on"].isoformat() if d["issued_on"] else "",
+                "valid_until": d["valid_until"].isoformat() if d["valid_until"] else "",
+            }
+            for d in t.get("supplier_documents", [])
+            if d["site_id"] == site_id
+        ],
+        "doc_types": list(CHOICES[("supplier_documents", "doc_type")]),
         "vulnerability_types": list(VULNERABILITY_TYPES),
         "root_causes": list(CHOICES[("shortage_events", "root_cause_code")]),  # ESMP codes, section 7
     }
@@ -311,7 +323,34 @@ def proposals_from_answer(form: dict, answer: dict, today: date, request_id: int
                 )
             )
     out += _sub_tier_proposals(form, answer, today)
+    for d in answer.get("new_documents") or []:  # step 49: the file itself is stored by the API
+        if not (d.get("doc_type") and (d.get("reference") or "").strip()):
+            continue
+        row = {
+            "site_id": sid,
+            "doc_type": d["doc_type"],
+            "reference": d["reference"].strip(),
+            "issued_on": d.get("issued_on") or "",
+            "valid_until": d.get("valid_until") or "",
+            "issued_by": d.get("issued_by") or "",
+            "note": "sent by the supplier",
+        }
+        until = f", valid until {row['valid_until']}" if row["valid_until"] else ""
+        out.append(
+            Proposal(
+                "add_row",
+                "supplier_documents",
+                document_key(row),
+                row=row,
+                label=f"New document: {row['doc_type']} {row['reference']}{until}",
+            )
+        )
     return out
+
+
+def document_key(row: dict) -> str:
+    """The row key of a supplier document (database.KEY_COLUMNS order)."""
+    return f"{row['site_id']} | {row['doc_type']} | {row['reference']}"
 
 
 def _sub_tier_proposals(form: dict, answer: dict, today: date) -> list[Proposal]:

@@ -1001,6 +1001,14 @@ class FormContact(BaseModel):
     phone: str
 
 
+class FormDocument(BaseModel):
+    row_key: str
+    doc_type: str
+    reference: str
+    issued_on: str
+    valid_until: str
+
+
 class FormSubTier(BaseModel):
     row_key: str
     material: str
@@ -1027,6 +1035,8 @@ class SupplierFormOut(BaseModel):
     sub_tier: list["FormSubTier"] = []
     sub_tier_materials: list[str] = []
     input_types: list[str] = []
+    documents: list["FormDocument"] = []
+    doc_types: list[str] = []
 
 
 class MaterialAnswer(BaseModel):
@@ -1072,6 +1082,16 @@ class NewSubTier(BaseModel):
     single_source: str = "N"
 
 
+class NewDocument(BaseModel):
+    doc_type: str = ""
+    reference: str = ""
+    issued_on: str = ""
+    valid_until: str = ""
+    issued_by: str = ""
+    file_name: str = ""
+    file_base64: str = ""  # the file's content, base64-encoded; optional
+
+
 class AnswerBody(BaseModel):
     site: dict[str, str] = {}
     materials: dict[str, MaterialAnswer] = {}
@@ -1081,6 +1101,7 @@ class AnswerBody(BaseModel):
     contact: dict[str, str] = {}
     sub_tier: dict[str, SubTierAnswer] = {}
     new_sub_tier: list[NewSubTier] = []
+    new_documents: list[NewDocument] = []
 
 
 class SupplierAnswer(BaseModel):
@@ -1270,3 +1291,43 @@ class EventViewOut(BaseModel):
     sites: list[str]
     impacts: list[EventImpactOut]
     expected_shortage: bool
+
+
+# ---- supplier documents (step 49) --------------------------------------------------------------
+
+
+class RequirementOut(BaseModel):
+    doc_type: str
+    status: str  # valid, expiring, expired, missing
+    reference: str
+    valid_until: date | None
+
+
+class SiteDocumentsOut(BaseModel):
+    site_id: str
+    name: str
+    relationship: str
+    worst: str
+    requirements: list[RequirementOut]
+
+
+class DocumentOut(BaseModel):
+    row_key: str
+    site_id: str
+    doc_type: str
+    reference: str
+    issued_on: date | None
+    valid_until: date | None
+    issued_by: str
+    has_file: bool
+
+
+class SupplierDocumentsOut(BaseModel):
+    sites: list[SiteDocumentsOut]
+    documents: list[DocumentOut]
+    expiring_within_days: int
+
+
+class DocumentUpload(NewDocument):
+    site_id: str
+    user: str

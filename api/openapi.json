@@ -349,6 +349,139 @@
         }
       }
     },
+    "/datasets/{dataset_id}/supplier-documents": {
+      "get": {
+        "summary": "Documents",
+        "description": "Required documents per external site and their status, and every document on file (step 49).",
+        "operationId": "documents_datasets__dataset_id__supplier_documents_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDocumentsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload Document",
+        "description": "Add a document (and its file) for a site, as a logged row (step 49).",
+        "operationId": "upload_document_datasets__dataset_id__supplier_documents_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Upload Document Datasets  Dataset Id  Supplier Documents Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/supplier-documents/file": {
+      "get": {
+        "summary": "Document Download",
+        "operationId": "document_download_datasets__dataset_id__supplier_documents_file_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "row_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Row Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/supplier/{token}": {
       "get": {
         "summary": "Supplier Form",
@@ -5128,6 +5261,14 @@
             "type": "array",
             "title": "New Sub Tier",
             "default": []
+          },
+          "new_documents": {
+            "items": {
+              "$ref": "#/components/schemas/NewDocument"
+            },
+            "type": "array",
+            "title": "New Documents",
+            "default": []
           }
         },
         "type": "object",
@@ -6641,6 +6782,123 @@
         ],
         "title": "DeleteRowResponse"
       },
+      "DocumentOut": {
+        "properties": {
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "issued_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued On"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "issued_by": {
+            "type": "string",
+            "title": "Issued By"
+          },
+          "has_file": {
+            "type": "boolean",
+            "title": "Has File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_key",
+          "site_id",
+          "doc_type",
+          "reference",
+          "issued_on",
+          "valid_until",
+          "issued_by",
+          "has_file"
+        ],
+        "title": "DocumentOut"
+      },
+      "DocumentUpload": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type",
+            "default": ""
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference",
+            "default": ""
+          },
+          "issued_on": {
+            "type": "string",
+            "title": "Issued On",
+            "default": ""
+          },
+          "valid_until": {
+            "type": "string",
+            "title": "Valid Until",
+            "default": ""
+          },
+          "issued_by": {
+            "type": "string",
+            "title": "Issued By",
+            "default": ""
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name",
+            "default": ""
+          },
+          "file_base64": {
+            "type": "string",
+            "title": "File Base64",
+            "default": ""
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "user"
+        ],
+        "title": "DocumentUpload"
+      },
       "EarlyWarning": {
         "properties": {
           "stock": {
@@ -7133,6 +7391,39 @@
           "phone"
         ],
         "title": "FormContact"
+      },
+      "FormDocument": {
+        "properties": {
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "issued_on": {
+            "type": "string",
+            "title": "Issued On"
+          },
+          "valid_until": {
+            "type": "string",
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_key",
+          "doc_type",
+          "reference",
+          "issued_on",
+          "valid_until"
+        ],
+        "title": "FormDocument"
       },
       "FormIssue": {
         "properties": {
@@ -8314,6 +8605,47 @@
           "user"
         ],
         "title": "NewDatasetRequest"
+      },
+      "NewDocument": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type",
+            "default": ""
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference",
+            "default": ""
+          },
+          "issued_on": {
+            "type": "string",
+            "title": "Issued On",
+            "default": ""
+          },
+          "valid_until": {
+            "type": "string",
+            "title": "Valid Until",
+            "default": ""
+          },
+          "issued_by": {
+            "type": "string",
+            "title": "Issued By",
+            "default": ""
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name",
+            "default": ""
+          },
+          "file_base64": {
+            "type": "string",
+            "title": "File Base64",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "NewDocument"
       },
       "NewIssue": {
         "properties": {
@@ -9497,6 +9829,42 @@
         ],
         "title": "RequestOut"
       },
+      "RequirementOut": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_type",
+          "status",
+          "reference",
+          "valid_until"
+        ],
+        "title": "RequirementOut"
+      },
       "ReviewDecisionRequest": {
         "properties": {
           "decided_level": {
@@ -9930,6 +10298,42 @@
           "single_point"
         ],
         "title": "SiteDependency"
+      },
+      "SiteDocumentsOut": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "relationship": {
+            "type": "string",
+            "title": "Relationship"
+          },
+          "worst": {
+            "type": "string",
+            "title": "Worst"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementOut"
+            },
+            "type": "array",
+            "title": "Requirements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "relationship",
+          "worst",
+          "requirements"
+        ],
+        "title": "SiteDocumentsOut"
       },
       "SiteStressOut": {
         "properties": {
@@ -10388,6 +10792,35 @@
         ],
         "title": "SupplierAnswerResult"
       },
+      "SupplierDocumentsOut": {
+        "properties": {
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteDocumentsOut"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentOut"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "expiring_within_days": {
+            "type": "integer",
+            "title": "Expiring Within Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sites",
+          "documents",
+          "expiring_within_days"
+        ],
+        "title": "SupplierDocumentsOut"
+      },
       "SupplierFormOut": {
         "properties": {
           "status": {
@@ -10478,6 +10911,22 @@
             },
             "type": "array",
             "title": "Input Types",
+            "default": []
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/FormDocument"
+            },
+            "type": "array",
+            "title": "Documents",
+            "default": []
+          },
+          "doc_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Doc Types",
             "default": []
           }
         },

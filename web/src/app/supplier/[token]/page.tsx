@@ -5,6 +5,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loading } from "@/components/ui";
+import { fileToBase64 } from "@/lib/files";
 import { api, unwrap, type Schemas } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 
@@ -29,6 +30,7 @@ function unchanged(form: Form): Answer {
       form.sub_tier.map((r) => [r.row_key, { input_type: r.input_type, source_city: r.source_city, source_country: r.source_country, single_source: r.single_source, remove: false }]),
     ),
     new_sub_tier: [],
+    new_documents: [],
   };
 }
 
@@ -204,6 +206,38 @@ export default function SupplierPage() {
             + Add a source
           </button>
         )}
+      </fieldset>
+
+      <fieldset>
+        <legend>Your certificates and agreements</legend>
+        {f.documents.length > 0 ? (
+          <ul className="small" style={{ margin: "0 0 6px" }}>
+            {f.documents.map((d) => <li key={d.row_key}>{d.doc_type} {d.reference}{d.valid_until && ` · valid until ${d.valid_until}`}</li>)}
+          </ul>
+        ) : <p className="small muted" style={{ marginTop: 0 }}>None on file with us.</p>}
+        {(answer.new_documents ?? []).map((n, i) => {
+          const put = (patch: Partial<typeof n>) => set({ new_documents: (answer.new_documents ?? []).map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+          return (
+            <div key={i} className="grid4" style={{ marginTop: 6 }}>
+              <label className="small">Kind<br />
+                <select aria-label="Document kind" value={n.doc_type} onChange={(e) => put({ doc_type: e.target.value })}>{f.doc_types.map((t) => <option key={t}>{t}</option>)}</select>
+              </label>
+              <label className="small">Reference<br /><input aria-label="Document reference" value={n.reference} onChange={(e) => put({ reference: e.target.value })} /></label>
+              <label className="small">Issued<br /><input aria-label="Document issued on" type="date" value={n.issued_on} onChange={(e) => put({ issued_on: e.target.value })} /></label>
+              <label className="small">Valid until<br /><input aria-label="Document valid until" type="date" value={n.valid_until} onChange={(e) => put({ valid_until: e.target.value })} /></label>
+              <label className="small">File<br />
+                <input aria-label="Document file" type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) put({ file_name: file.name, file_base64: await fileToBase64(file) });
+                }} />
+              </label>
+            </div>
+          );
+        })}
+        <button type="button" className="secondary" style={{ marginTop: 8 }}
+          onClick={() => set({ new_documents: [...(answer.new_documents ?? []), { doc_type: f.doc_types[0] ?? "other", reference: "", issued_on: "", valid_until: "", issued_by: "", file_name: "", file_base64: "" }] })}>
+          + Send a document
+        </button>
       </fieldset>
 
       <fieldset>

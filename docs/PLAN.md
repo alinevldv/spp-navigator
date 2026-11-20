@@ -717,6 +717,19 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 ---
 
+## ☑ Step 49: Supplier documents with expiry
+
+**Goal:** know which suppliers hold the certificates and agreements they must, and which are about to lapse.
+
+- **Data:** a new table `supplier_documents` (site, kind, reference, issued, valid until, issued by, note) from `generate_dataset.py`, fictional; the file behind a document (a scanned certificate) is kept in the database, up to 5 MB.
+- **Required documents (company policy, settings `supplier_documents`):** GMP certificate and quality agreement for contract manufacturers and suppliers, GDP certificate and quality agreement for logistics partners. Each is valid, expiring (within 60 days), expired or missing; the longest-lasting one counts, so a renewal replaces the old certificate. Planted: S13 has no quality agreement, S31's GMP certificate expired, S11's expires on 31 Dec 2026.
+- **Suppliers send documents through their confirmation link** (step 40), file included; you accept them like any other change. You can also add them on the Suppliers page, Documents tab, where each file can be downloaded.
+- Problems become tasks for Quality Assurance (expired: soon; missing or expiring: to do).
+
+**Done when:** tests show the four planted cases, own plants not asked, a renewal replacing an expired certificate, a supplier's upload accepted with its file downloadable, a company upload, files over the limit refused, and the tasks; a browser test follows S13's quality agreement from missing to on file.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

@@ -466,3 +466,28 @@ test("risk events: the import alert on S13 comes first and shows G04 short", asy
   await events.getByRole("button", { name: "RE01" }).click();
   await expect(page.getByText(/Sites matched by city: S12/)).toBeVisible();
 });
+
+test("supplier documents: S13's missing quality agreement, sent by the supplier, accepted, then on file", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/suppliers");
+  await page.getByRole("tab", { name: "Documents" }).click();
+  const required = page.getByRole("region", { name: "Required documents" });
+  await expect(required.getByRole("row", { name: /S13/ })).toContainText("missing quality agreement");
+
+  const sent = await (await request.post("http://localhost:8100/datasets/1/suppliers/S13/send", { data: { user: "E2E" } })).json();
+  await page.goto(new URL(sent.link).pathname);
+  await page.getByRole("button", { name: "+ Send a document" }).click();
+  await page.getByLabel("Document kind").selectOption("quality agreement");
+  await page.getByLabel("Document reference").fill("QA-S13-2026");
+  await page.getByLabel("Document file").setInputFiles({ name: "qa.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 fictional") });
+  await page.getByRole("button", { name: "Send my answers" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
+
+  await page.goto("/suppliers");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E QA");
+  await page.getByRole("tab", { name: "Answers to review" }).click();
+  await page.getByRole("button", { name: /Accept: New document: quality agreement QA-S13-2026/ }).click();
+  await page.getByRole("tab", { name: "Documents" }).click();
+  await expect(required.getByRole("row", { name: /S13/ })).toContainText("valid quality agreement · QA-S13-2026");
+  await expect(required.getByRole("row", { name: /S13/ }).getByRole("link", { name: "file" })).toBeVisible();
+});

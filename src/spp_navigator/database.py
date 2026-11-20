@@ -52,6 +52,7 @@ KEY_COLUMNS = {
     "sites": ("site_id",),
     "site_aliases": ("alias",),
     "supplier_contacts": ("site_id",),
+    "supplier_documents": ("site_id", "doc_type", "reference"),
     "supply_plan": ("product_group_id", "month", "kind"),
     "risk_events": ("event_id",),
     "sub_tier_sources": ("site_id", "material", "input", "source_name"),
@@ -88,6 +89,7 @@ REFERENCES = {
         ("site_aliases", "site_id"),
         ("stock_positions", "location_site_id"),
         ("supplier_contacts", "site_id"),
+        ("supplier_documents", "site_id"),
         ("sub_tier_sources", "site_id"),
     ],
     "legal_entities": [("products", "mah_entity_id")],
@@ -319,6 +321,20 @@ class ImportBatchRecord(Base):
     summary: Mapped[str] = mapped_column(Text, default="")
 
 
+class DocumentFileRecord(Base):
+    """The file behind a supplier document row (step 49), e.g. a scanned certificate."""
+
+    __tablename__ = "document_files"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    row_key: Mapped[str] = mapped_column(String(500), index=True)  # supplier_documents row it belongs to
+    file_name: Mapped[str] = mapped_column(String(300))
+    content_type: Mapped[str] = mapped_column(String(100))
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    uploaded_by: Mapped[str] = mapped_column(String(200))
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -407,6 +423,7 @@ _PER_DATASET = (
     OutboxRecord,
     ImportProfileRecord,
     ImportBatchRecord,
+    DocumentFileRecord,
 )
 
 
@@ -2025,3 +2042,52 @@ def apply_import(
             delete_row(engine, dataset_id, table, e.key, user, cfg)
             removed += 1
     return {"added": len(adds), "changed": changed, "removed": removed}
+
+
+# ---- supplier document files (PLAN.md step 49) ------------------------------------------------
+
+
+def save_document_file(
+    engine: Engine,
+    dataset_id: int,
+    row_key: str,
+    file_name: str,
+    content_type: str,
+    content: bytes,
+    user: str,
+) -> None:
+    """Keep the file for a document row (a newer upload for the same row replaces it)."""
+    with Session(engine) as s, s.begin():
+        s.execute(
+            delete(DocumentFileRecord).where(
+                DocumentFileRecord.dataset_id == dataset_id, DocumentFileRecord.row_key == row_key
+            )
+        )
+        s.add(
+            DocumentFileRecord(
+                dataset_id=dataset_id,
+                row_key=row_key,
+                file_name=file_name,
+                content_type=content_type,
+                content=content,
+                uploaded_by=user,
+                uploaded_at=datetime.now(),
+            )
+        )
+
+
+def document_file(engine: Engine, dataset_id: int, row_key: str) -> tuple[bytes, str, str] | None:
+    with Session(engine) as s:
+        f = s.scalar(
+            select(DocumentFileRecord).where(
+                DocumentFileRecord.dataset_id == dataset_id, DocumentFileRecord.row_key == row_key
+            )
+        )
+        return (f.content, f.file_name, f.content_type) if f else None
+
+
+def document_files_held(engine: Engine, dataset_id: int) -> set[str]:
+    with Session(engine) as s:
+        return set(
+            s.scalars(select(DocumentFileRecord.row_key).where(DocumentFileRecord.dataset_id == dataset_id))
+        )

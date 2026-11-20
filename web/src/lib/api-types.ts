@@ -144,6 +144,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/supplier-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Documents
+         * @description Required documents per external site and their status, and every document on file (step 49).
+         */
+        get: operations["documents_datasets__dataset_id__supplier_documents_get"];
+        put?: never;
+        /**
+         * Upload Document
+         * @description Add a document (and its file) for a site, as a logged row (step 49).
+         */
+        post: operations["upload_document_datasets__dataset_id__supplier_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/supplier-documents/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Download */
+        get: operations["document_download_datasets__dataset_id__supplier_documents_file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/supplier/{token}": {
         parameters: {
             query?: never;
@@ -1678,6 +1719,11 @@ export interface components {
              * @default []
              */
             new_sub_tier: components["schemas"]["NewSubTier"][];
+            /**
+             * New Documents
+             * @default []
+             */
+            new_documents: components["schemas"]["NewDocument"][];
         };
         /** ApplyChainRequest */
         ApplyChainRequest: {
@@ -2231,6 +2277,67 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Row Key */
+            row_key: string;
+            /** Site Id */
+            site_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Reference */
+            reference: string;
+            /** Issued On */
+            issued_on: string | null;
+            /** Valid Until */
+            valid_until: string | null;
+            /** Issued By */
+            issued_by: string;
+            /** Has File */
+            has_file: boolean;
+        };
+        /** DocumentUpload */
+        DocumentUpload: {
+            /**
+             * Doc Type
+             * @default
+             */
+            doc_type: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /**
+             * Issued On
+             * @default
+             */
+            issued_on: string;
+            /**
+             * Valid Until
+             * @default
+             */
+            valid_until: string;
+            /**
+             * Issued By
+             * @default
+             */
+            issued_by: string;
+            /**
+             * File Name
+             * @default
+             */
+            file_name: string;
+            /**
+             * File Base64
+             * @default
+             */
+            file_base64: string;
+            /** Site Id */
+            site_id: string;
+            /** User */
+            user: string;
+        };
         /** EarlyWarning */
         EarlyWarning: {
             /** Stock */
@@ -2405,6 +2512,19 @@ export interface components {
             email: string;
             /** Phone */
             phone: string;
+        };
+        /** FormDocument */
+        FormDocument: {
+            /** Row Key */
+            row_key: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Reference */
+            reference: string;
+            /** Issued On */
+            issued_on: string;
+            /** Valid Until */
+            valid_until: string;
         };
         /** FormIssue */
         FormIssue: {
@@ -2841,6 +2961,44 @@ export interface components {
             name: string;
             /** User */
             user: string;
+        };
+        /** NewDocument */
+        NewDocument: {
+            /**
+             * Doc Type
+             * @default
+             */
+            doc_type: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /**
+             * Issued On
+             * @default
+             */
+            issued_on: string;
+            /**
+             * Valid Until
+             * @default
+             */
+            valid_until: string;
+            /**
+             * Issued By
+             * @default
+             */
+            issued_by: string;
+            /**
+             * File Name
+             * @default
+             */
+            file_name: string;
+            /**
+             * File Base64
+             * @default
+             */
+            file_base64: string;
         };
         /** NewIssue */
         NewIssue: {
@@ -3307,6 +3465,17 @@ export interface components {
             /** Checklist */
             checklist: components["schemas"]["ChecklistItem"][];
         };
+        /** RequirementOut */
+        RequirementOut: {
+            /** Doc Type */
+            doc_type: string;
+            /** Status */
+            status: string;
+            /** Reference */
+            reference: string;
+            /** Valid Until */
+            valid_until: string | null;
+        };
         /** ReviewDecisionRequest */
         ReviewDecisionRequest: {
             /**
@@ -3470,6 +3639,19 @@ export interface components {
             alternatives: string[];
             /** Single Point */
             single_point: boolean;
+        };
+        /** SiteDocumentsOut */
+        SiteDocumentsOut: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** Relationship */
+            relationship: string;
+            /** Worst */
+            worst: string;
+            /** Requirements */
+            requirements: components["schemas"]["RequirementOut"][];
         };
         /** SiteStressOut */
         SiteStressOut: {
@@ -3650,6 +3832,15 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SupplierDocumentsOut */
+        SupplierDocumentsOut: {
+            /** Sites */
+            sites: components["schemas"]["SiteDocumentsOut"][];
+            /** Documents */
+            documents: components["schemas"]["DocumentOut"][];
+            /** Expiring Within Days */
+            expiring_within_days: number;
+        };
         /** SupplierFormOut */
         SupplierFormOut: {
             /** Status */
@@ -3690,6 +3881,16 @@ export interface components {
              * @default []
              */
             input_types: string[];
+            /**
+             * Documents
+             * @default []
+             */
+            documents: components["schemas"]["FormDocument"][];
+            /**
+             * Doc Types
+             * @default []
+             */
+            doc_types: string[];
         };
         /** SupplierOverview */
         SupplierOverview: {
@@ -4220,6 +4421,105 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OutboxMessage"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    documents_datasets__dataset_id__supplier_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDocumentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_document_datasets__dataset_id__supplier_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUpload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_download_datasets__dataset_id__supplier_documents_file_get: {
+        parameters: {
+            query: {
+                row_key: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

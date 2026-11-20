@@ -658,6 +658,23 @@ RISK_EVENTS = [
     ("RE04", "Power outage, Brno industrial park", "other", "CZ", "Brno", "S01", "2026-03-02", "2026-03-04", "medium", "site", "closed", "Fictional. Resolved; no supply impact."),
 ]
 
+# ---------------------------------------------------------------- supplier documents (step 49)
+# Certificates and agreements per external site (fictional references). Planted: S11's GMP certificate
+# expires on 31 Dec 2026 (within 60 days of the assessment date), S31's expired on 30 Sep 2026, S13 has
+# no quality agreement, S30 (logistics) holds a GDP certificate instead of a GMP one.
+def supplier_documents():
+    rows = []
+    for i, s in enumerate(x for x in SITES if x[5] != "own"):
+        sid, rel = s[0], s[5]
+        cert = "GDP certificate" if rel == "3PL" else "GMP certificate"
+        valid = {"S11": "2026-12-31", "S31": "2026-09-30"}.get(sid, f"{2027 + i % 3}-{(i % 12) + 1:02d}-15")
+        rows.append(dict(site_id=sid, doc_type=cert, reference=f"{cert.split()[0]}-{sid}-{2024 + i % 3}", issued_on=f"{2024 + i % 3}-{(i % 12) + 1:02d}-15",
+                         valid_until=valid, issued_by="national inspectorate (fictional)", note=""))
+        if sid != "S13":
+            rows.append(dict(site_id=sid, doc_type="quality agreement", reference=f"QA-{sid}", issued_on="2025-01-10",
+                             valid_until="", issued_by="Alpenrose Quality Assurance", note="valid until terminated"))
+    return rows
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -691,6 +708,7 @@ def main():
     tables.append(write("sites.csv", [dict(site_id=s[0], name=s[1], city=s[2], country=s[3], role=s[4], relationship=s[5], gmp_status=s[6]) for s in SITES]))
     tables.append(write("site_aliases.csv", [dict(site_id=s, alias=a_, used_in=u) for s, a_, u in SITE_ALIASES]))
     tables.append(write("supplier_contacts.csv", supplier_contacts()))
+    tables.append(write("supplier_documents.csv", supplier_documents()))
     tables.append(write("sub_tier_sources.csv", [dict(site_id=t[0], material=t[1], input=t[2], input_type=t[3], source_name=t[4],
         source_city=t[5], source_country=t[6], single_source="Y" if t[7] else "N", confirmed_on=t[8]) for t in SUB_TIER]))
     tables.append(write("supply_links.csv", [dict(product_group_id=l[0], step_code=l[1], material=l[2], site_id=l[3], volume_share_pct=l[4],

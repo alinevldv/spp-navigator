@@ -6,20 +6,25 @@ shows and accepts the data of that one site.
 """
 
 import asyncio
+import base64
 import logging
 import os
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response
 
 from spp_navigator import database as db
+from spp_navigator.documents import document_status
 from spp_navigator.mailer import sending_enabled
 from spp_navigator.supplier_service import company_name, link, run_round, send_now
 from spp_navigator.suppliers import (
     ANSWERED,
     OPEN,
     confirmation_form,
+    document_key,
     external_sites,
     proposals_from_answer,
     site_status,
@@ -93,6 +98,25 @@ def task_inputs(e, dataset_id: int, ds) -> dict:
         if site_status(s, list(requests.values()), today, e.cfg)["status"] == "overdue"
     ]
     return {"supplier_answers": answers, "suppliers_overdue": overdue}
+
+
+def _decode_file(e, doc) -> bytes | None:
+    """The uploaded file's bytes, or None when no file was sent; too large is an error (step 49)."""
+    if not doc.file_base64:
+        return None
+    content = base64.b64decode(doc.file_base64, validate=False)
+    if len(content) > e.cfg["supplier_documents"]["max_file_mb"] * 1024 * 1024:
+        raise HTTPException(413, f"The file is larger than {e.cfg['supplier_documents']['max_file_mb']} MB")
+    return content
+
+
+def _content_type(name: str) -> str:
+    lower = name.lower()
+    if lower.endswith(".pdf"):
+        return "application/pdf"
+    if lower.endswith(".png"):
+        return "image/png"
+    return "image/jpeg" if lower.endswith((".jpg", ".jpeg")) else "application/octet-stream"
 
 
 def register(app: FastAPI) -> None:
@@ -253,6 +277,63 @@ def register(app: FastAPI) -> None:
         loaded(request, dataset_id)
         return db.list_outbox(engine(request).db, dataset_id)
 
+    @app.get("/datasets/{dataset_id}/supplier-documents", response_model=schemas.SupplierDocumentsOut)
+    def documents(dataset_id: int, request: Request):
+        """Required documents per external site and their status, and every document on file (step 49)."""
+        e, ds = engine(request), loaded(request, dataset_id)
+        held = db.document_files_held(e.db, dataset_id)
+        status = document_status(ds, datetime.now().date(), e.cfg)
+        docs = [
+            {
+                **{k: d.get(k) for k in ("site_id", "doc_type", "reference", "issued_on", "valid_until")},
+                "issued_by": d.get("issued_by") or "",
+                "row_key": document_key(d),
+                "has_file": document_key(d) in held,
+            }
+            for d in ds.tables.get("supplier_documents", [])
+        ]
+        return {
+            "sites": [{**asdict(x), "worst": x.worst} for x in status],
+            "documents": docs,
+            "expiring_within_days": e.cfg["supplier_documents"]["expiring_within_days"],
+        }
+
+    @app.post("/datasets/{dataset_id}/supplier-documents", status_code=201)
+    def upload_document(dataset_id: int, body: schemas.DocumentUpload, request: Request) -> dict[str, str]:
+        """Add a document (and its file) for a site, as a logged row (step 49)."""
+        e = engine(request)
+        content = _decode_file(e, body)
+        row = {
+            "site_id": body.site_id,
+            "doc_type": body.doc_type,
+            "reference": body.reference,
+            "issued_on": body.issued_on,
+            "valid_until": body.valid_until,
+            "issued_by": body.issued_by,
+            "note": "",
+        }
+        try:
+            key, _ = db.add_row(e.db, dataset_id, "supplier_documents", row, body.user, e.cfg)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        if content is not None:
+            db.save_document_file(
+                e.db, dataset_id, key, body.file_name, _content_type(body.file_name), content, body.user
+            )
+        return {"row_key": key}
+
+    @app.get("/datasets/{dataset_id}/supplier-documents/file", response_class=Response)
+    def document_download(dataset_id: int, row_key: str, request: Request):
+        found = db.document_file(engine(request).db, dataset_id, row_key)
+        if found is None:
+            raise HTTPException(404, "No file for this document")
+        content, name, kind = found
+        return Response(
+            content, media_type=kind, headers={"Content-Disposition": f'attachment; filename="{name}"'}
+        )
+
     # ---- the supplier's side: personal link, no sign-in -------------------------------------
 
     def open_request(request: Request, token: str) -> dict:
@@ -298,10 +379,26 @@ def register(app: FastAPI) -> None:
             }
             for p in found
         ]
+        for d in body.answer.new_documents:  # step 49: kept under the proposed row's key; shown once accepted
+            content = _decode_file(engine(request), d)
+            if content is not None and d.doc_type and d.reference.strip():
+                key = document_key(
+                    {"site_id": r["site_id"], "doc_type": d.doc_type, "reference": d.reference.strip()}
+                )
+                db.save_document_file(
+                    engine(request).db,
+                    r["dataset_id"],
+                    key,
+                    d.file_name,
+                    _content_type(d.file_name),
+                    content,
+                    f"supplier {r['site_id']}: {body.answered_by}",
+                )
+        answer_data = body.answer.model_dump(by_alias=True)
+        for d in answer_data.get("new_documents", []):
+            d.pop("file_base64", None)  # the file is stored once, not inside the answer record
         try:
-            n = db.save_supplier_answer(
-                engine(request).db, token, body.answered_by, body.answer.model_dump(by_alias=True), rows, now
-            )
+            n = db.save_supplier_answer(engine(request).db, token, body.answered_by, answer_data, rows, now)
         except ValueError as err:
             raise HTTPException(422, str(err)) from err
         return {"proposals": n, "status": ANSWERED}

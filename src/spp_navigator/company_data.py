@@ -27,6 +27,11 @@ STAGES: list[tuple[str, list[tuple[str, str, str]]]] = [
             ("sites", "Sites", "Every plant, supplier, contract manufacturer and warehouse."),
             ("site_aliases", "Site aliases", "Other names of a site in ERP, QMS or procurement."),
             (
+                "supplier_documents",
+                "Supplier documents",
+                "GMP/GDP certificates, quality agreements and other documents, with expiry (step 49).",
+            ),
+            (
                 "supplier_contacts",
                 "Supplier contacts",
                 "Who confirms each supplier's data, and how often (step 40).",
@@ -166,6 +171,11 @@ COLUMN_HELP = {
     "starts_on": "When it starts or started (YYYY-MM-DD)",
     "expected_end": "When it is expected to end (YYYY-MM-DD); empty if unknown",
     "severity": "low, medium or high",
+    "doc_type": "Kind of document",
+    "reference": "Certificate or document number",
+    "issued_on": "Date issued (YYYY-MM-DD)",
+    "valid_until": "Expiry date (YYYY-MM-DD); empty if it does not expire",
+    "issued_by": "Who issued it",
     "planned_units": "Units expected to arrive in the warehouse that month",
     "kind": "production, purchase order or transfer",
     "confirm_every_days": "Days between confirmations for this supplier; empty = the company default in config",
@@ -239,6 +249,14 @@ CHOICES: dict[tuple[str, str], list[str]] = {
     ("vulnerabilities", "type"): list(VULNERABILITY_TYPES),
     ("vulnerabilities", "status"): ["open", "mitigated"],
     ("key_inputs", "input_type"): list(INPUT_TYPES),
+    ("supplier_documents", "doc_type"): [
+        "GMP certificate",
+        "GDP certificate",
+        "quality agreement",
+        "business continuity plan",
+        "audit report",
+        "other",
+    ],
     ("risk_events", "kind"): [
         "natural disaster",
         "regulatory action",

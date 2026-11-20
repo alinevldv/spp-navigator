@@ -4,11 +4,12 @@
 import { useState } from "react";
 import { Info } from "@/components/Info";
 import { Loading, Tabs, Tile } from "@/components/ui";
-import { api, unwrap, type Schemas } from "@/lib/api";
+import { API_URL, api, unwrap, type Schemas } from "@/lib/api";
+import { fileToBase64 } from "@/lib/files";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
-type Tab = "Suppliers" | "Answers to review" | "Outbox";
+type Tab = "Suppliers" | "Answers to review" | "Documents" | "Outbox";
 type Msg = { ok: boolean; text: string } | null;
 
 function problem(error: unknown): string {
@@ -68,9 +69,10 @@ export default function SuppliersPage() {
             <Tile label="Overdue" value={count("overdue")} />
             <Tile label="Answers to review" value={o.open_proposals} />
           </div>
-          <Tabs tabs={["Suppliers", `Answers to review`, "Outbox"] as Tab[]} value={tab} onChange={setTab} />
+          <Tabs tabs={["Suppliers", `Answers to review`, "Documents", "Outbox"] as Tab[]} value={tab} onChange={setTab} />
           {tab === "Suppliers" && <SupplierTable sites={o.sites} onSent={(t) => (setMsg({ ok: true, text: t }), overview.reload())} onError={(t) => setMsg({ ok: false, text: t })} />}
           {tab === "Answers to review" && <Proposals onChange={overview.reload} />}
+          {tab === "Documents" && <Documents />}
           {tab === "Outbox" && <Outbox />}
         </>
       )}
@@ -215,6 +217,79 @@ function Outbox() {
             <pre className="fill mail-body" tabIndex={0} aria-label="E-mail text">{shown.body}</pre>
           </>
         ) : <p className="muted">Choose an e-mail.</p>}
+      </div>
+    </div>
+  );
+}
+
+const DOC_CLASS: Record<string, string> = { valid: "LOW", expiring: "prio-1", expired: "prio-0", missing: "prio-0" };
+
+function Documents() {
+  const { datasetId, user } = useSettings();
+  const docs = useApi(async () => unwrap(await api.GET("/datasets/{dataset_id}/supplier-documents", { params: { path: { dataset_id: datasetId } } })), [datasetId]);
+  const [form, setForm] = useState({ site_id: "", doc_type: "GMP certificate", reference: "", issued_on: "", valid_until: "" });
+  const [file, setFile] = useState<File | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
+  if (!docs.data) return <Loading error={docs.error} loading={docs.loading} />;
+  const d = docs.data;
+  const site = form.site_id || d.sites[0]?.site_id || "";
+  async function upload() {
+    const r = await api.POST("/datasets/{dataset_id}/supplier-documents", {
+      params: { path: { dataset_id: datasetId } },
+      body: { ...form, site_id: site, user, issued_by: "", file_name: file?.name ?? "", file_base64: file ? await fileToBase64(file) : "" },
+    });
+    setMsg(r.error ? { ok: false, text: problem(r.error) } : { ok: true, text: `Added ${form.doc_type} ${form.reference} for ${site}.` });
+    docs.reload();
+  }
+  return (
+    <div className="cols wide-left">
+      <div className="box panel">
+        <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Required documents">
+          <table className="compact">
+            <thead><tr><th>Site</th><th>Required documents<Info k="supplier_documents" /></th></tr></thead>
+            <tbody>
+              {d.sites.map((s) => (
+                <tr key={s.site_id}>
+                  <td><b>{s.site_id}</b> {s.name}<br /><span className="small muted">{s.relationship}</span></td>
+                  <td>
+                    {s.requirements.map((r) => {
+                      const held = d.documents.find((x) => x.site_id === s.site_id && x.doc_type === r.doc_type && x.reference === r.reference);
+                      return (
+                        <div key={r.doc_type} className="small">
+                          <span className={`badge ${DOC_CLASS[r.status]}`}>{r.status}</span> {r.doc_type}
+                          {r.reference && <> · {r.reference}</>}{r.valid_until && <> · until {r.valid_until}</>}
+                          {held?.has_file && <> · <a href={`${API_URL}/datasets/${datasetId}/supplier-documents/file?row_key=${encodeURIComponent(held.row_key)}`}>file</a></>}
+                        </div>
+                      );
+                    })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="box panel">
+        <h2 style={{ margin: 0 }}>Add a document</h2>
+        {msg && <div className={`alert ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</div>}
+        <div className="grid4">
+          <label className="small">Site<br />
+            <select value={site} onChange={(e) => setForm({ ...form, site_id: e.target.value })}>
+              {d.sites.map((s) => <option key={s.site_id} value={s.site_id}>{s.site_id} {s.name}</option>)}
+            </select>
+          </label>
+          <label className="small">Kind<br />
+            <select value={form.doc_type} onChange={(e) => setForm({ ...form, doc_type: e.target.value })}>
+              {["GMP certificate", "GDP certificate", "quality agreement", "business continuity plan", "audit report", "other"].map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </label>
+          <label className="small">Reference<br /><input value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} /></label>
+          <label className="small">Issued<br /><input type="date" value={form.issued_on} onChange={(e) => setForm({ ...form, issued_on: e.target.value })} /></label>
+          <label className="small">Valid until<br /><input type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} /></label>
+          <label className="small">File (optional)<br /><input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+        </div>
+        <button onClick={upload} disabled={!user || !form.reference.trim()}>Add document</button>
+        <p className="small muted" style={{ margin: 0 }}>Suppliers can also send documents through their confirmation link; you then accept them under Answers to review.</p>
       </div>
     </div>
   );

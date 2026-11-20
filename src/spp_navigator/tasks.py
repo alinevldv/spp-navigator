@@ -36,6 +36,7 @@ def task_list(
     suppliers_overdue: list[str] | None = None,
     stockouts: list | None = None,
     events: list | None = None,
+    documents: list | None = None,
     urgent_months: int = 3,
     as_of=None,
 ) -> list[Task]:
@@ -105,6 +106,22 @@ def task_list(
                 "/risk-events",
             )
         )
+    for site in documents or []:  # step 49: supplier documents missing, expired or expiring
+        for r in site.requirements:
+            if r.status == "valid":
+                continue
+            when = f" on {r.valid_until}" if r.valid_until else ""
+            tasks.append(
+                Task(
+                    SOON if r.status == "expired" else TODO,
+                    "supplier document",
+                    "",
+                    f"{r.doc_type} {r.status}: {site.site_id} {site.name}",
+                    f"{r.reference or 'none on file'}{when}",
+                    "Quality Assurance",
+                    "/suppliers",
+                )
+            )
     for p in portfolio:  # Q2 and other undefined cases: a person must decide (step 12)
         if p.get("needs_review") and p.get("review_status") != "decided":
             tasks.append(

@@ -101,3 +101,11 @@ projection:                         # stock projection and stress test (company 
   horizon_months: 12                # months projected ahead from the assessment date
   urgent_within_months: 3           # a projected stock-out this close is an urgent task
 
+supplier_documents:                 # documents each external site must hold (company policy, step 49)
+  expiring_within_days: 60          # flag a document this long before it expires
+  max_file_mb: 5                    # largest file a supplier or user may upload
+  required:                         # by the site's relationship (sites.relationship)
+    CMO: [GMP certificate, quality agreement]
+    supplier: [GMP certificate, quality agreement]
+    3PL: [GDP certificate, quality agreement]
+

@@ -80,6 +80,7 @@ from spp_navigator.database import (
 )
 from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
 from spp_navigator.dependencies import site_dependencies
+from spp_navigator.documents import document_status
 from spp_navigator.early_warning import stock_warnings, tender_contracts
 from spp_navigator.evidence import evidence_files, related_changes
 from spp_navigator.explanations import explanations
@@ -922,6 +923,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
             stockouts=[p for g in in_scope if (p := project(ds, g, as_of, e.cfg)) and p.first_stockout],
             urgent_months=e.cfg["projection"]["urgent_within_months"],
             events=[v for v in event_views(ds, results, as_of, e.cfg) if v.expected_shortage],
+            documents=document_status(ds, as_of, e.cfg),
             as_of=as_of,
         )
         return {
