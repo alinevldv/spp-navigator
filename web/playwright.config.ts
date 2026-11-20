@@ -10,7 +10,16 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: false,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:3100", trace: "retain-on-failure" },
+  use: {
+    baseURL: "http://localhost:3100",
+    trace: "retain-on-failure",
+    // Tests start as a returning user, so the first-visit tour does not cover the page under test.
+    // e2e/tour.spec.ts clears this to test the tour itself.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: "http://localhost:3100", localStorage: [{ name: "spp-navigator-tour-done", value: "e2e" }] }],
+    },
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {

@@ -424,6 +424,22 @@ Asked by the owner (2026-11-19): make it possible to create another dataset. Dec
 
 ---
 
+## ☑ Step 29: Training tour on first opening
+
+**Goal:** people new to SPPs and to the tool learn where everything is the first time they open it.
+
+Asked by the owner (2026-11-20): a training tour when the app is opened for the first time.
+
+- Opens by itself on the first visit in a browser; "Take the tour" at the bottom of the sidebar starts it again at any time.
+- Twelve steps: what the tool is for, the four sections, sub-tabs, the settings (dataset, assessment date, your name), the portfolio, the "i" icons, the risk matrix, authority requests (two-day deadline, R-G-3), filling in and exporting, the supply chain constructor, company data, and how to retake it.
+- Each step opens its page and highlights one part of it; the rest of the screen is dimmed. If that part is not there (an empty dataset has no portfolio table), the step shows in the middle.
+- Next, Back, Skip; arrow keys and Escape work; the step is announced to screen readers.
+- Remembered per browser (local storage), like the other settings; the tour texts are in the web app, the rule explanations stay in the "i" icons.
+
+**Done when:** a browser test on a first visit sees the tour, walks through every step across the pages and does not see it again after finishing; skipping closes it and the sidebar button reopens it; the open tour passes the accessibility check; all earlier tests pass.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

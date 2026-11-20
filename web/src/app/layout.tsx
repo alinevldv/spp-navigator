@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { SubTabs } from "@/components/SubTabs";
+import { TourProvider } from "@/components/Tour";
 import { ExplanationsProvider } from "@/lib/explanations";
 import { SettingsProvider } from "@/lib/settings";
 import "./globals.css";
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SettingsProvider>
           <ExplanationsProvider>
+          <TourProvider>
           <div className="shell">
             <Sidebar />
             <main>
@@ -27,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <div className="page">{children}</div>
             </main>
           </div>
+          </TourProvider>
           </ExplanationsProvider>
         </SettingsProvider>
       </body>

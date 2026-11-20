@@ -8,7 +8,7 @@ export function SubTabs() {
   const path = usePathname();
   const section = sectionFor(path);
   return (
-    <nav className="subtabs" aria-label={`${section.label} sub-tabs`}>
+    <nav className="subtabs" data-tour="subtabs" aria-label={`${section.label} sub-tabs`}>
       <span className="subtabs-section">{section.label}</span>
       {section.tabs.map((t) => (
         <Link key={t.href} href={t.href} className={isActive(t, path) ? "on" : ""} aria-current={isActive(t, path) ? "page" : undefined}>

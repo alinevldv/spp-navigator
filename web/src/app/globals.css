@@ -176,3 +176,15 @@ table.compact th { white-space: normal; }
 .addrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 10px; max-height: 42vh; overflow: auto; border-top: 1px solid var(--line); padding-top: 8px; flex-shrink: 0; }
 .addrow label { display: block; font-weight: 500; }
 .addrow input, .addrow select { width: 100%; }
+
+/* training tour (step 29) */
+.tour { position: fixed; inset: 0; z-index: 1000; }
+.tour-dim { position: fixed; inset: 0; background: rgba(10, 15, 30, 0.55); }
+.tour-hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(10, 15, 30, 0.55); outline: 3px solid var(--brand); transition: all 0.2s ease; }
+.tour-card { position: fixed; width: 340px; max-width: calc(100vw - 32px); background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3); }
+.tour-card:focus { outline: none; }
+.tour-card h2 { margin: 2px 0 6px; font-size: 17px; }
+.tour-card p { margin: 0 0 12px; }
+button.linklike { background: none; border: 0; color: var(--brand); padding: 4px 0; font-weight: 500; text-decoration: underline; }
+.tour-button { width: 100%; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }

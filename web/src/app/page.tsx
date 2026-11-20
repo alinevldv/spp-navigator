@@ -40,7 +40,7 @@ export default function PortfolioPage() {
       )}
       {data && data.rows.length > 0 && (
         <>
-          <div className="tiles">
+          <div className="tiles" data-tour="tiles">
             <Tile label="In scope" value={data.summary.in_scope} info="in_scope" />
             <Tile label="High" value={data.summary.HIGH} info="final_class" />
             <Tile label="Medium" value={data.summary.MEDIUM} info="final_class" />
@@ -50,7 +50,7 @@ export default function PortfolioPage() {
             <Tile label="Export blocked" value={data.summary.export_blocked} info="export_blocked" />
           </div>
           <div className="cols" style={{ gridTemplateColumns: "minmax(0, 7fr) minmax(300px, 3fr)" }}>
-            <div className="box">
+            <div className="box" data-tour="portfolio">
               <div className="row">
                 {CLASSES.map((c) => (
                   <button key={c} className={`chip ${classes.includes(c) ? "on" : ""}`} onClick={() => toggle(c)} aria-pressed={classes.includes(c)}>
@@ -104,7 +104,7 @@ export default function PortfolioPage() {
               </div>
               <p className="small muted" style={{ margin: 0 }}>Click a row to open the product.</p>
             </div>
-            <div className="box">
+            <div className="box" data-tour="risk-matrix">
               <h2>Risk matrix<Info k="risk_matrix" /></h2>
               {matrix.data && (
                 <RiskMatrix grid={matrix.data} selected={cell?.key ?? null} onSelect={(key, groups) => setCell(key ? { key, groups } : null)} />

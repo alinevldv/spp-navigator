@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { api, unwrap } from "@/lib/api";
 import { SECTIONS, sectionFor } from "@/lib/sections";
 import { useSettings } from "@/lib/settings";
+import { useTour } from "./Tour";
 import { useApi } from "@/lib/useApi";
 
 
@@ -11,19 +12,21 @@ import { useApi } from "@/lib/useApi";
 export function Sidebar() {
   const path = usePathname();
   const s = useSettings();
+  const tour = useTour();
   // Fetched again when the selected dataset changes, so a newly created dataset appears in the list.
   const datasets = useApi(async () => unwrap(await api.GET("/datasets")), [s.datasetId]);
   return (
     <aside className="side">
       <div className="brand">SPP Navigator</div>
       <div className="small muted">EU Shortage Prevention Plans, scored with EMA&apos;s rules (EMA/160238/2026).</div>
-      <nav aria-label="Sections">
+      <nav aria-label="Sections" data-tour="sections">
         {SECTIONS.map((sec) => (
           <Link key={sec.id} href={sec.tabs[0].href} className={sectionFor(path).id === sec.id ? "active" : ""}>
             {sec.label}
           </Link>
         ))}
       </nav>
+      <div data-tour="settings">
       <label htmlFor="dataset">Dataset</label>
       <select id="dataset" value={s.datasetId} onChange={(e) => s.set({ datasetId: Number(e.target.value) })}>
         {(datasets.data ?? [{ id: s.datasetId, name: "…" }]).map((d) => (
@@ -35,6 +38,8 @@ export function Sidebar() {
       <div className="small muted">Alpenrose&apos;s answer key assumes 2026-11-19.</div>
       <label htmlFor="user">Your name (for edits and sign-offs)</label>
       <input id="user" value={s.user} onChange={(e) => s.set({ user: e.target.value })} placeholder="e.g. M. Keller" />
+      </div>
+      <button className="secondary tour-button" onClick={tour.start}>Take the tour</button>
     </aside>
   );
 }
