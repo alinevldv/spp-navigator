@@ -97,7 +97,7 @@ export default function NotificationsPage() {
             <h2 style={{ margin: 0 }}>Shortages not yet notified everywhere</h2>
             {d.gaps.length === 0 && <p className="muted small">Every open shortage has been notified to every impacted authority.</p>}
             {d.gaps.map((g) => (
-              <div key={g.event_id} className="stack" style={{ gap: 4 }}>
+              <div key={g.event_id} className="stack" style={{ gap: 4 }} role="group" aria-label={`Shortage ${g.event_id}`}>
                 <div>
                   <b>{g.event_id}</b> · <Link href={`/groups/${g.group_id}`}>{g.group_id}</Link> · {g.status} from {g.start_date}
                   {g.crisis && <span className="badge HIGH crisis-badge">crisis: report immediately</span>}

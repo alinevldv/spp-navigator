@@ -544,7 +544,8 @@ test("notifications: draft SH19 for BfArM, mark the end date not yet known, reco
   const actions = page.getByRole("table", { name: "Market actions table" });
   await expect(actions.getByRole("row", { name: /MA02/ })).toContainText("overdue");
   await expect(actions.getByRole("row", { name: /MA01/ })).toContainText("2026-11-30");
-  await page.getByRole("button", { name: "Draft for BfArM (DE)" }).click();
+  const sh19 = page.getByRole("group", { name: "Shortage SH19" }); // other tests may leave open shortages too
+  await sh19.getByRole("button", { name: "Draft for BfArM (DE)" }).click();
   const draft = page.getByRole("region", { name: "Draft" });
   await expect(draft).toContainText("Still missing: Expected end date");
   await expect(draft.getByRole("button", { name: "Record as sent" })).toBeDisabled();
@@ -553,5 +554,5 @@ test("notifications: draft SH19 for BfArM, mark the end date not yet known, reco
   await draft.getByLabel("Authority's reference").fill("BfArM-TEST-1");
   await draft.getByRole("button", { name: "Record as sent" }).click();
   await expect(page.getByRole("status")).toContainText("BfArM notified of SH19");
-  await expect(page.getByRole("button", { name: "Draft for BfArM (DE)" })).toHaveCount(0); // no longer missing
+  await expect(sh19.getByRole("button", { name: "Draft for BfArM (DE)" })).toHaveCount(0); // no longer missing
 });
