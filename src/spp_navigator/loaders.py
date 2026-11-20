@@ -3,7 +3,7 @@
 import csv
 import io
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 # Files in a dataset folder that are not company data.
@@ -207,6 +207,36 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
         "on_time_units",
         "backorder_units",
     ),
+    "crisis_actions": (  # step 53: crisis and preparedness actions (R-CR-1)
+        "action_id",
+        "name",
+        "action_type",
+        "legal_basis",
+        "reference",
+        "launched_on",
+        "reporting_start_month",
+        "product_group_ids",
+        "atc_codes",
+        "routes",
+        "rehearsal",
+        "closed_on",
+    ),
+    "crisis_deadlines": (  # deadlines from the authority's request (R-CR-3)
+        "action_id",
+        "deadline_id",
+        "what",
+        "due_utc",
+        "repeat_days",
+        "source_reference",
+        "owner_role",
+    ),
+    "crisis_submissions": (  # what was sent for a deadline, by whom and when (R-CR-7)
+        "action_id",
+        "deadline_id",
+        "submitted_utc",
+        "submitted_by",
+        "what_sent",
+    ),
     "risk_events": (
         "event_id",
         "title",
@@ -264,6 +294,7 @@ INT_COLUMNS = {
     "delivered_units",
     "on_time_units",
     "backorder_units",
+    "repeat_days",
 }
 FLOAT_COLUMNS = {
     "volume_share_pct",
@@ -285,13 +316,18 @@ DATE_COLUMNS = {
     "expected_end",
     "issued_on",
     "valid_until",
+    "launched_on",
+    "closed_on",
 }
+# Moments in time (step 53, R-CR-8): stored in UTC, written YYYY-MM-DDTHH:MMZ.
+DATETIME_COLUMNS = {"due_utc", "submitted_utc"}
 BOOL_COLUMNS = {  # Y / N
     "active",
     "restricted_supply",
     "single_source",
     "in_place",
     "penalty_clause",
+    "rehearsal",
 }
 
 
@@ -422,9 +458,19 @@ def convert_value(column: str, value: str) -> int | float | date | bool | str | 
         return float(value) if value else None
     if column in DATE_COLUMNS:
         return date.fromisoformat(value) if value else None
+    if column in DATETIME_COLUMNS:
+        return _utc(value) if value else None
     if column in BOOL_COLUMNS:
         return _yes_no(value)
     return value  # text stays text; empty text stays ""
+
+
+def _utc(value: str) -> datetime:
+    """A moment in UTC (R-CR-8). Without a time zone, UTC is assumed; with one, it is converted."""
+    moment = datetime.fromisoformat(value.replace("Z", "+00:00").replace(" ", "T"))
+    if moment.tzinfo is None:
+        return moment.replace(tzinfo=UTC)
+    return moment.astimezone(UTC)
 
 
 def _yes_no(value: str) -> bool | None:
@@ -447,6 +493,8 @@ def type_name(column: str) -> str:
         return "number"
     if column in DATE_COLUMNS:
         return "date (YYYY-MM-DD)"
+    if column in DATETIME_COLUMNS:
+        return "date and time in UTC (YYYY-MM-DDTHH:MMZ)"
     return "Y/N value"
 
 

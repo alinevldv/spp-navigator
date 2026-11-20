@@ -651,6 +651,26 @@ def write_samples():
 # Events the company records or imports itself (no outside feeds). Fictional. RE02 is an authority's
 # import alert on S13 for six months; RE01 a typhoon warning near S12 (matched by city); RE03 port
 # congestion in the Netherlands (matched by country); RE04 is closed.
+# Step 53: one fictional crisis action covering G15 (already on a crisis list), with deadlines as the
+# fictional request sets them (UTC) and one submission made. Nothing here changes the answer key.
+CRISIS_ACTIONS = [
+    dict(action_id="CA01", name="Respiratory season 2026 (fictional)", action_type="public health emergency",
+         legal_basis="Regulation (EU) 2022/123, Articles 9 and 10", reference="EMA/MSSG/2026/014 (fictional)",
+         launched_on="2026-11-09", reporting_start_month="2026-12", product_group_ids="G15", atc_codes="", routes="",
+         rehearsal="N", closed_on=""),
+]
+CRISIS_DEADLINES = [
+    dict(action_id="CA01", deadline_id="D1", what="Availability and supply data in ESMP", due_utc="2026-11-13T09:00Z",
+         repeat_days=7, source_reference="EMA/MSSG/2026/014 (fictional), section 3", owner_role="SPP coordinator"),
+    dict(action_id="CA01", deadline_id="D2", what="Demand and supply forecast, December 2026 to May 2027",
+         due_utc="2026-11-27T16:00Z", repeat_days="", source_reference="EMA/MSSG/2026/014 (fictional), section 4",
+         owner_role="SPP coordinator"),
+]
+CRISIS_SUBMISSIONS = [
+    dict(action_id="CA01", deadline_id="D1", submitted_utc="2026-11-12T14:30Z", submitted_by="P. Costa",
+         what_sent="Availability, marketing status and manufacturing data for G15 (fictional)"),
+]
+
 RISK_EVENTS = [
     ("RE01", "Typhoon warning, Zhejiang coast", "natural disaster", "CN", "Hangzhou", "", "2026-11-25", "2026-12-10", "medium", "news", "watching", "Fictional. Plants may close for a few days."),
     ("RE02", "Import alert on Hyderabad Synthon Unit III", "regulatory action", "IN", "Hyderabad", "S13", "2026-11-10", "2027-05-10", "high", "authority", "active", "Fictional. No EU release of material from this site until the alert is lifted."),
@@ -784,6 +804,9 @@ def main():
     tables.append(write("supply_plan.csv", supply_plan(stock)))
     tables.append(write("risk_events.csv", [dict(event_id=e[0], title=e[1], kind=e[2], country=e[3], city=e[4], site_ids=e[5],
         starts_on=e[6], expected_end=e[7], severity=e[8], source=e[9], status=e[10], notes=e[11]) for e in RISK_EVENTS]))
+    tables.append(write("crisis_actions.csv", CRISIS_ACTIONS))
+    tables.append(write("crisis_deadlines.csv", CRISIS_DEADLINES))
+    tables.append(write("crisis_submissions.csv", CRISIS_SUBMISSIONS))
     tables.append(write("erp_material_map.csv", [dict(erp_material=e[0], erp_description=e[1], rim_product_code=e[2]) for e in ERP_MAP]))
     write_samples()
     key = answer_key(union, market)

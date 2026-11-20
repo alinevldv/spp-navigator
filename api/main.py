@@ -119,6 +119,7 @@ from spp_navigator.whatif import run_scenario
 
 from . import access, schemas
 from . import alerts as alert_api
+from . import crisis as crisis_api
 from . import imports as import_api
 from . import people as people_api
 from . import suppliers as supplier_api
@@ -205,6 +206,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     import_api.register(app)  # step 47: import inbox
     alert_api.register(app)  # step 50: alerts and watchlists
     people_api.register(app)  # step 52: people, roles, oversight
+    crisis_api.register(app)  # step 53: crisis actions and deadlines
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -943,6 +945,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
             events=[v for v in event_views(ds, results, as_of, e.cfg) if v.expected_shortage],
             documents=document_status(ds, as_of, e.cfg),
             oversight_due=people_api.oversight_status(e, dataset_id, as_of)["due"],
+            crisis=crisis_api.board_actions(e, dataset_id, as_of),
             as_of=as_of,
         )
 

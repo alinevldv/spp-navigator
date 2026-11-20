@@ -5,6 +5,7 @@ from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
+from .crisis import crisis_groups
 from .levels import Level, combine
 from .loaders import Dataset, load_dataset
 from .reference import UnionList, load_union_list_details, split_routes
@@ -174,6 +175,12 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     measures = ds.rows_for_group("management_measures", gid)
     procedure_ids = {p["procedure_id"] for p in t.get("procedures", [])}
     crisis_row = next((c for c in t.get("crisis_list_info", []) if c["product_group_id"] == gid), None)
+    # R-CR-4 (step 53): a product in an active crisis action needs the crisis-list block, even
+    # before anyone has entered a row for it (then all of CL-01 to CL-05 are missing).
+    in_crisis = crisis_groups(ds, as_of).get(gid, [])
+    on_crisis_list = crisis_row is not None  # its crisis-list information is recorded (R-G-7 compares this)
+    if crisis_row is None and in_crisis:
+        crisis_row = {"product_group_id": gid}
     completeness = measures_issues(final, measures, procedure_ids) + crisis_block_issues(
         crisis_row, justified
     )
@@ -187,6 +194,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     )
 
     result.update(
+        crisis_actions=in_crisis,
         union_list_match=match.on_union_list,
         pi1=pi1,
         eu_share_pct=ms.eu_share_pct,
@@ -205,7 +213,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
         sc_level=sc_level,
         needs_review=needs_review,
         final_class=final,
-        on_crisis_list=crisis_row is not None,
+        on_crisis_list=on_crisis_list,
         completeness_issues=completeness,
         data_gaps=gaps,
     )

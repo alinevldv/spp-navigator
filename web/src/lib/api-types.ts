@@ -505,6 +505,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/crisis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Crisis Board
+         * @description Every crisis action with its countdowns, and what each product in scope still lacks.
+         */
+        get: operations["crisis_board_datasets__dataset_id__crisis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/crisis-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Action
+         * @description Record a crisis or preparedness action (R-CR-1).
+         */
+        post: operations["new_action_datasets__dataset_id__crisis_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/crisis-actions/{action_id}/deadlines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Deadline
+         * @description Enter a deadline the request sets (R-CR-3).
+         */
+        post: operations["new_deadline_datasets__dataset_id__crisis_actions__action_id__deadlines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/crisis-actions/{action_id}/deadlines/{deadline_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit
+         * @description Record what was sent for a deadline, by whom and when (R-CR-7).
+         */
+        post: operations["submit_datasets__dataset_id__crisis_actions__action_id__deadlines__deadline_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/crisis-rehearsal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rehearsal
+         * @description Practise on a copy: a fictional crisis action on the HIGH products, with a 2-day request (D8).
+         */
+        post: operations["rehearsal_datasets__dataset_id__crisis_rehearsal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2446,6 +2546,197 @@ export interface components {
             /** Shortages */
             shortages: components["schemas"]["CountryShortage"][];
         };
+        /** CrisisActionIn */
+        CrisisActionIn: {
+            /**
+             * Action Id
+             * @default
+             */
+            action_id: string;
+            /** Name */
+            name: string;
+            /** Action Type */
+            action_type: string;
+            /** Legal Basis */
+            legal_basis: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Launched On
+             * Format: date
+             */
+            launched_on: string;
+            /**
+             * Reporting Start Month
+             * @default
+             */
+            reporting_start_month: string;
+            /**
+             * Product Group Ids
+             * @default []
+             */
+            product_group_ids: string[];
+            /**
+             * Atc Codes
+             * @default []
+             */
+            atc_codes: string[];
+            /**
+             * Routes
+             * @default
+             */
+            routes: string;
+            /**
+             * Rehearsal
+             * @default false
+             */
+            rehearsal: boolean;
+            /** User */
+            user: string;
+        };
+        /** CrisisActionOut */
+        CrisisActionOut: {
+            /** Action Id */
+            action_id: string;
+            /** Name */
+            name: string;
+            /** Action Type */
+            action_type: string;
+            /** Legal Basis */
+            legal_basis: string;
+            /** Reference */
+            reference: string;
+            /** Launched On */
+            launched_on: string | null;
+            /** Active */
+            active: boolean;
+            /** Rehearsal */
+            rehearsal: boolean;
+            /** Groups */
+            groups: string[];
+            /** Forecast Months */
+            forecast_months: string[];
+            /** Deadlines */
+            deadlines: components["schemas"]["CrisisDeadlineOut"][];
+            /** Needs Review */
+            needs_review: boolean;
+            /** Review Reason */
+            review_reason: string;
+            /** Immediate */
+            immediate: components["schemas"]["CrisisImmediate"][];
+        };
+        /** CrisisBoard */
+        CrisisBoard: {
+            /** Now Local */
+            now_local: string;
+            /** Actions */
+            actions: components["schemas"]["CrisisActionOut"][];
+            /** Products */
+            products: components["schemas"]["CrisisProduct"][];
+        };
+        /** CrisisDeadlineIn */
+        CrisisDeadlineIn: {
+            /**
+             * Deadline Id
+             * @default
+             */
+            deadline_id: string;
+            /** What */
+            what: string;
+            /** Due Local */
+            due_local: string;
+            /** Repeat Days */
+            repeat_days?: number | null;
+            /** Source Reference */
+            source_reference: string;
+            /**
+             * Owner Role
+             * @default SPP coordinator
+             */
+            owner_role: string;
+            /** User */
+            user: string;
+        };
+        /** CrisisDeadlineOut */
+        CrisisDeadlineOut: {
+            /** Action Id */
+            action_id: string;
+            /** Deadline Id */
+            deadline_id: string;
+            /** What */
+            what: string;
+            /**
+             * Due Utc
+             * Format: date-time
+             */
+            due_utc: string;
+            /** Due Local */
+            due_local: string;
+            /** Fixed */
+            fixed: boolean;
+            /** Source */
+            source: string;
+            /** Owner Role */
+            owner_role: string;
+            /** Repeat Days */
+            repeat_days: number | null;
+            /** Status */
+            status: string;
+            /** Hours Left */
+            hours_left: number;
+            /** Submissions */
+            submissions: components["schemas"]["CrisisSubmissionOut"][];
+        };
+        /** CrisisImmediate */
+        CrisisImmediate: {
+            /** Group Id */
+            group_id: string;
+            /** Why */
+            why: string;
+        };
+        /** CrisisProduct */
+        CrisisProduct: {
+            /** Group Id */
+            group_id: string;
+            /** Inn */
+            inn: string;
+            /** Final Class */
+            final_class: string | null;
+            /** Actions */
+            actions: string[];
+            /** Missing */
+            missing: string[];
+        };
+        /** CrisisSubmissionOut */
+        CrisisSubmissionOut: {
+            /**
+             * Submitted Utc
+             * Format: date-time
+             */
+            submitted_utc: string;
+            /** Submitted Local */
+            submitted_local: string;
+            /** Submitted By */
+            submitted_by: string;
+            /** What Sent */
+            what_sent: string;
+            /**
+             * For Due Utc
+             * Format: date-time
+             */
+            for_due_utc: string;
+            /** For Due Local */
+            for_due_local: string;
+            /** On Time */
+            on_time: boolean;
+        };
+        /** CrisisSubmitIn */
+        CrisisSubmitIn: {
+            /** What Sent */
+            what_sent: string;
+            /** User */
+            user: string;
+        };
         /** DataGapRequest */
         DataGapRequest: {
             /** Field Id */
@@ -2868,6 +3159,11 @@ export interface components {
             routes: string[];
             /** Product Ids */
             product_ids: string[];
+            /**
+             * Crisis Actions
+             * @default []
+             */
+            crisis_actions: string[];
             /** In Scope */
             in_scope: boolean;
             /** Scope Reason */
@@ -3611,6 +3907,11 @@ export interface components {
             data_gaps: number;
             /** Scope Reason */
             scope_reason: string;
+            /**
+             * Crisis
+             * @default false
+             */
+            crisis: boolean;
         };
         /** ProcedureCitation */
         ProcedureCitation: {
@@ -5612,6 +5913,203 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crisis_board_datasets__dataset_id__crisis_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrisisBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_action_datasets__dataset_id__crisis_actions_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrisisActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_deadline_datasets__dataset_id__crisis_actions__action_id__deadlines_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrisisDeadlineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_datasets__dataset_id__crisis_actions__action_id__deadlines__deadline_id__submit_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                action_id: string;
+                deadline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrisisSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rehearsal_datasets__dataset_id__crisis_rehearsal_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number | string;
                     };
                 };
             };

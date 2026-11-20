@@ -77,6 +77,7 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = Non
                 ),
                 "data_gaps": len(r.get("data_gaps", [])),
                 "scope_reason": r["scope_reason"],
+                "crisis": bool(r.get("crisis_actions")),  # in an active crisis action (step 53)
             }
         )
     return rows

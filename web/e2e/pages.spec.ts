@@ -34,6 +34,7 @@ const PAGES: [string, string][] = [
   ["/alerts", "Alerts"],
   ["/trends", "Trends"],
   ["/people", "People and roles"],
+  ["/crisis", "Crisis board"],
   ["/oversight", "Oversight summary"],
 ];
 
@@ -517,4 +518,21 @@ test("trends: G01 has the lowest fill rate and G12's class change is listed", as
   await expect(page.getByText(/G12 Vancomycin: MEDIUM → HIGH in 2025-12/)).toBeVisible();
   await page.getByRole("figure", { name: "Fill rate by month" }).getByLabel(/^2026-10:/).hover();
   await expect(page.getByRole("figure", { name: "Fill rate by month" })).toContainText("2026-10:");
+});
+
+test("crisis board: G15's update is due within a day, recording it moves the next one a week on", async ({ page }) => {
+  await page.goto("/crisis");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  const ca01 = page.getByRole("region", { name: "Crisis action CA01" });
+  const d1 = ca01.getByRole("row", { name: /Availability and supply data in ESMP/ });
+  await expect(d1).toContainText("20 Nov 2026, 10:00 Brussels time");
+  await expect(d1).toContainText("due soon");
+  await expect(d1).toContainText("22 h left");
+  await d1.getByLabel("What was sent for Availability and supply data in ESMP").fill("Weekly ESMP update for G15");
+  await d1.getByRole("button", { name: "Record as sent" }).click();
+  await expect(page.getByRole("status")).toContainText("sent by E2E tester");
+  await expect(d1).toContainText("27 Nov 2026, 10:00 Brussels time");
+  await expect(page.getByRole("region", { name: "Products in scope" })).toContainText("minimum stock level");
+  await page.goto("/");
+  await expect(page.getByRole("row", { name: /G15/ }).getByText("crisis", { exact: true })).toBeVisible();
 });

@@ -316,3 +316,5 @@ a.listbtn { text-decoration: none; }
 .minichart .series-bar.on, .minichart .series-dot.on { fill: var(--text); }
 .minichart g:focus { outline: none; }
 .minichart g:focus-visible rect { stroke: var(--brand); stroke-width: 2; }
+
+.crisis-badge { margin-left: 6px; font-size: 11px; padding: 0 7px; }

@@ -87,6 +87,8 @@ def plan_sections(ds: Dataset, result: dict, cfg: dict) -> list[SectionStatus]:
         SectionStatus("Management measures", owners.get("Management measures", ""), _measures(ds, result)),
     ]
     crisis = next((c for c in ds.tables.get("crisis_list_info", []) if c["product_group_id"] == gid), None)
+    if crisis is None and result.get("crisis_actions"):  # R-CR-4: in a crisis action, the block is required
+        crisis = {"product_group_id": gid}
     if crisis is not None:  # the crisis-list block exists only for products on a crisis list
         sections.append(
             SectionStatus(

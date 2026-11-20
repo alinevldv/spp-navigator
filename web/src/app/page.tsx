@@ -118,6 +118,7 @@ function GroupCell({ r }: { r: Row }) {
   return (
     <span className="group-cell">
       <b>{r.group}</b>
+      {r.crisis && <span className="badge HIGH crisis-badge" title="In a crisis action: see the Crisis board">crisis</span>}
       {r.near_threshold && <FlagTip title="Near the threshold" lines={r.near_reasons ?? []} k="near_threshold" />}
     </span>
   );

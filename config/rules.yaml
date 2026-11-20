@@ -117,6 +117,13 @@ roles:                              # who may change what (company policy, step 
     Commercial Excellence: [market_volumes, customers, sales_channels, deliveries]
     Supply Chain: [supply_links, sites, site_aliases, key_inputs, vulnerabilities, sub_tier_sources, stock_positions, supply_plan, risk_events, supplier_contacts]
     Quality Assurance: [management_measures, procedures, crisis_list_info, data_gaps, supplier_documents]
-    SPP coordinator: [shortage_events, shortage_notifications, data_gaps]
+    SPP coordinator: [shortage_events, shortage_notifications, data_gaps, crisis_actions, crisis_deadlines, crisis_submissions]
 
 
+crisis:                             # crisis and preparedness actions (step 53, R-CR-1 to R-CR-8)
+  pms_master_data_days: 14          # PMS master data correct within 2 weeks of launch (ESMP guide for MAHs §3.1)
+  forecast_months: 6                # forecasts cover 6 months from the announced start month (ESMP guide §3.4.5)
+  due_soon_hours: 24                # a deadline turns red this long before it is due (company policy)
+  time_zone: Europe/Brussels        # times are stored in UTC and shown in this zone (R-CR-8)
+  # Every other deadline and update interval comes only from the authority's request (R-CR-3):
+  # an action without one is flagged "deadline not recorded", never given a default.

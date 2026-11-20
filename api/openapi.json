@@ -1447,6 +1447,361 @@
         }
       }
     },
+    "/datasets/{dataset_id}/crisis": {
+      "get": {
+        "summary": "Crisis Board",
+        "description": "Every crisis action with its countdowns, and what each product in scope still lacks.",
+        "operationId": "crisis_board_datasets__dataset_id__crisis_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrisisBoard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/crisis-actions": {
+      "post": {
+        "summary": "New Action",
+        "description": "Record a crisis or preparedness action (R-CR-1).",
+        "operationId": "new_action_datasets__dataset_id__crisis_actions_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrisisActionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response New Action Datasets  Dataset Id  Crisis Actions Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/crisis-actions/{action_id}/deadlines": {
+      "post": {
+        "summary": "New Deadline",
+        "description": "Enter a deadline the request sets (R-CR-3).",
+        "operationId": "new_deadline_datasets__dataset_id__crisis_actions__action_id__deadlines_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Action Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrisisDeadlineIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response New Deadline Datasets  Dataset Id  Crisis Actions  Action Id  Deadlines Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/crisis-actions/{action_id}/deadlines/{deadline_id}/submit": {
+      "post": {
+        "summary": "Submit",
+        "description": "Record what was sent for a deadline, by whom and when (R-CR-7).",
+        "operationId": "submit_datasets__dataset_id__crisis_actions__action_id__deadlines__deadline_id__submit_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Action Id"
+            }
+          },
+          {
+            "name": "deadline_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Deadline Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrisisSubmitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Submit Datasets  Dataset Id  Crisis Actions  Action Id  Deadlines  Deadline Id  Submit Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/crisis-rehearsal": {
+      "post": {
+        "summary": "Rehearsal",
+        "description": "Practise on a copy: a fictional crisis action on the HIGH products, with a 2-day request (D8).",
+        "operationId": "rehearsal_datasets__dataset_id__crisis_rehearsal_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "title": "Response Rehearsal Datasets  Dataset Id  Crisis Rehearsal Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -7279,6 +7634,463 @@
         ],
         "title": "CountryView"
       },
+      "CrisisActionIn": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "action_type": {
+            "type": "string",
+            "title": "Action Type"
+          },
+          "legal_basis": {
+            "type": "string",
+            "title": "Legal Basis"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "launched_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Launched On"
+          },
+          "reporting_start_month": {
+            "type": "string",
+            "title": "Reporting Start Month",
+            "default": ""
+          },
+          "product_group_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Product Group Ids",
+            "default": []
+          },
+          "atc_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Atc Codes",
+            "default": []
+          },
+          "routes": {
+            "type": "string",
+            "title": "Routes",
+            "default": ""
+          },
+          "rehearsal": {
+            "type": "boolean",
+            "title": "Rehearsal",
+            "default": false
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "action_type",
+          "legal_basis",
+          "reference",
+          "launched_on",
+          "user"
+        ],
+        "title": "CrisisActionIn"
+      },
+      "CrisisActionOut": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "action_type": {
+            "type": "string",
+            "title": "Action Type"
+          },
+          "legal_basis": {
+            "type": "string",
+            "title": "Legal Basis"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "launched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launched On"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "rehearsal": {
+            "type": "boolean",
+            "title": "Rehearsal"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "forecast_months": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Forecast Months"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisDeadlineOut"
+            },
+            "type": "array",
+            "title": "Deadlines"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review"
+          },
+          "review_reason": {
+            "type": "string",
+            "title": "Review Reason"
+          },
+          "immediate": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisImmediate"
+            },
+            "type": "array",
+            "title": "Immediate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action_id",
+          "name",
+          "action_type",
+          "legal_basis",
+          "reference",
+          "launched_on",
+          "active",
+          "rehearsal",
+          "groups",
+          "forecast_months",
+          "deadlines",
+          "needs_review",
+          "review_reason",
+          "immediate"
+        ],
+        "title": "CrisisActionOut"
+      },
+      "CrisisBoard": {
+        "properties": {
+          "now_local": {
+            "type": "string",
+            "title": "Now Local"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisActionOut"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisProduct"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "now_local",
+          "actions",
+          "products"
+        ],
+        "title": "CrisisBoard"
+      },
+      "CrisisDeadlineIn": {
+        "properties": {
+          "deadline_id": {
+            "type": "string",
+            "title": "Deadline Id",
+            "default": ""
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "due_local": {
+            "type": "string",
+            "title": "Due Local"
+          },
+          "repeat_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeat Days"
+          },
+          "source_reference": {
+            "type": "string",
+            "title": "Source Reference"
+          },
+          "owner_role": {
+            "type": "string",
+            "title": "Owner Role",
+            "default": "SPP coordinator"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what",
+          "due_local",
+          "source_reference",
+          "user"
+        ],
+        "title": "CrisisDeadlineIn"
+      },
+      "CrisisDeadlineOut": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id"
+          },
+          "deadline_id": {
+            "type": "string",
+            "title": "Deadline Id"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "due_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due Utc"
+          },
+          "due_local": {
+            "type": "string",
+            "title": "Due Local"
+          },
+          "fixed": {
+            "type": "boolean",
+            "title": "Fixed"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "owner_role": {
+            "type": "string",
+            "title": "Owner Role"
+          },
+          "repeat_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeat Days"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "hours_left": {
+            "type": "number",
+            "title": "Hours Left"
+          },
+          "submissions": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisSubmissionOut"
+            },
+            "type": "array",
+            "title": "Submissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action_id",
+          "deadline_id",
+          "what",
+          "due_utc",
+          "due_local",
+          "fixed",
+          "source",
+          "owner_role",
+          "repeat_days",
+          "status",
+          "hours_left",
+          "submissions"
+        ],
+        "title": "CrisisDeadlineOut"
+      },
+      "CrisisImmediate": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "why"
+        ],
+        "title": "CrisisImmediate"
+      },
+      "CrisisProduct": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "final_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Class"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "inn",
+          "final_class",
+          "actions",
+          "missing"
+        ],
+        "title": "CrisisProduct"
+      },
+      "CrisisSubmissionOut": {
+        "properties": {
+          "submitted_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted Utc"
+          },
+          "submitted_local": {
+            "type": "string",
+            "title": "Submitted Local"
+          },
+          "submitted_by": {
+            "type": "string",
+            "title": "Submitted By"
+          },
+          "what_sent": {
+            "type": "string",
+            "title": "What Sent"
+          },
+          "for_due_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "For Due Utc"
+          },
+          "for_due_local": {
+            "type": "string",
+            "title": "For Due Local"
+          },
+          "on_time": {
+            "type": "boolean",
+            "title": "On Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "submitted_utc",
+          "submitted_local",
+          "submitted_by",
+          "what_sent",
+          "for_due_utc",
+          "for_due_local",
+          "on_time"
+        ],
+        "title": "CrisisSubmissionOut"
+      },
+      "CrisisSubmitIn": {
+        "properties": {
+          "what_sent": {
+            "type": "string",
+            "title": "What Sent"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what_sent",
+          "user"
+        ],
+        "title": "CrisisSubmitIn"
+      },
       "DataGapRequest": {
         "properties": {
           "field_id": {
@@ -8377,6 +9189,14 @@
             },
             "type": "array",
             "title": "Product Ids"
+          },
+          "crisis_actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Crisis Actions",
+            "default": []
           },
           "in_scope": {
             "type": "boolean",
@@ -10234,6 +11054,11 @@
           "scope_reason": {
             "type": "string",
             "title": "Scope Reason"
+          },
+          "crisis": {
+            "type": "boolean",
+            "title": "Crisis",
+            "default": false
           }
         },
         "type": "object",

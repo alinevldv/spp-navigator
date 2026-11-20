@@ -45,6 +45,7 @@ class PortfolioRow(BaseModel):
     share_by_country: dict[str, float] = {}  # R-PI-2 share per EU country, in %
     data_gaps: int
     scope_reason: str
+    crisis: bool = False  # in an active crisis action (step 53)
 
 
 class Portfolio(BaseModel):
@@ -71,6 +72,7 @@ class GroupResult(BaseModel):
     atc: str
     routes: list[str]
     product_ids: list[str]
+    crisis_actions: list[str] = []  # active crisis actions covering it (step 53)
     in_scope: bool
     scope_reason: str
     rx_countries: list[str]
@@ -1446,3 +1448,97 @@ class OversightOut(BaseModel):
     exports_blocked: int
     urgent_tasks: int
     shortages_12_months: int
+
+
+# ---- crisis actions and deadlines (step 53) ------------------------------------------------------
+
+
+class CrisisActionIn(BaseModel):
+    action_id: str = ""
+    name: str
+    action_type: str
+    legal_basis: str
+    reference: str
+    launched_on: date
+    reporting_start_month: str = ""
+    product_group_ids: list[str] = []
+    atc_codes: list[str] = []
+    routes: str = ""
+    rehearsal: bool = False
+    user: str
+
+
+class CrisisDeadlineIn(BaseModel):
+    deadline_id: str = ""
+    what: str
+    due_local: str  # Brussels time, YYYY-MM-DDTHH:MM
+    repeat_days: int | None = None
+    source_reference: str
+    owner_role: str = "SPP coordinator"
+    user: str
+
+
+class CrisisSubmitIn(BaseModel):
+    what_sent: str
+    user: str
+
+
+class CrisisSubmissionOut(BaseModel):
+    submitted_utc: datetime
+    submitted_local: str
+    submitted_by: str
+    what_sent: str
+    for_due_utc: datetime
+    for_due_local: str
+    on_time: bool
+
+
+class CrisisDeadlineOut(BaseModel):
+    action_id: str
+    deadline_id: str
+    what: str
+    due_utc: datetime
+    due_local: str
+    fixed: bool
+    source: str
+    owner_role: str
+    repeat_days: int | None
+    status: str
+    hours_left: float
+    submissions: list[CrisisSubmissionOut]
+
+
+class CrisisImmediate(BaseModel):
+    group_id: str
+    why: str
+
+
+class CrisisActionOut(BaseModel):
+    action_id: str
+    name: str
+    action_type: str
+    legal_basis: str
+    reference: str
+    launched_on: date | None
+    active: bool
+    rehearsal: bool
+    groups: list[str]
+    forecast_months: list[str]
+    deadlines: list[CrisisDeadlineOut]
+    needs_review: bool
+    review_reason: str
+    immediate: list[CrisisImmediate]
+
+
+class CrisisProduct(BaseModel):
+    group_id: str
+    inn: str
+    final_class: str | None
+    actions: list[str]
+    missing: list[str]
+
+
+class CrisisBoard(BaseModel):
+    now_local: str
+    actions: list[CrisisActionOut]
+    products: list[CrisisProduct]

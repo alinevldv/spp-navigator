@@ -35,6 +35,11 @@ export default function GroupPage() {
       <Loading error={result.error} loading={result.loading && !r} />
       {r && (
         <>
+          {r.crisis_actions.length > 0 && (
+            <div className="alert error" role="note">
+              <span className="badge HIGH">crisis</span> In {r.crisis_actions.join(", ")}: deadlines are on the <Link href="/crisis">Crisis board</Link>.
+            </div>
+          )}
           <div><b>{r.inn} · {r.pharmaceutical_form}</b> <span className="small muted">ATC {r.atc} · {r.routes.join(", ")} · products: {r.product_ids.join(", ")}</span></div>
           {!r.in_scope ? (
             <div className="alert warn"><Badge level="OUT OF SCOPE" /><Info k="out_of_scope" /> No SPP needed: {r.scope_reason}.</div>

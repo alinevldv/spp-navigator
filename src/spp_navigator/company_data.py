@@ -11,7 +11,15 @@ import csv
 import io
 
 from .constructor import APPROVAL, INPUT_TYPES, VULNERABILITY_TYPES
-from .loaders import BOOL_COLUMNS, DATE_COLUMNS, FLOAT_COLUMNS, INT_COLUMNS, LINE_PROBLEM, TABLE_COLUMNS
+from .loaders import (
+    BOOL_COLUMNS,
+    DATE_COLUMNS,
+    DATETIME_COLUMNS,
+    FLOAT_COLUMNS,
+    INT_COLUMNS,
+    LINE_PROBLEM,
+    TABLE_COLUMNS,
+)
 from .views import STEP_NAMES
 
 # The order to fill tables in, in five stages. A later table refers to rows of earlier ones.
@@ -120,6 +128,22 @@ STAGES: list[tuple[str, list[tuple[str, str, str]]]] = [
             ),
         ],
     ),
+    (
+        "6. Crisis actions",
+        [
+            (
+                "crisis_actions",
+                "Crisis actions",
+                "Crisis and preparedness actions of EMA or the MSSG, with the products in scope (step 53).",
+            ),
+            ("crisis_deadlines", "Crisis deadlines", "Deadlines the authority's request sets, in UTC."),
+            (
+                "crisis_submissions",
+                "Crisis submissions",
+                "What was sent for each deadline, by whom and when.",
+            ),
+        ],
+    ),
 ]
 
 # What each column holds. Columns with the same name mean the same thing in every table.
@@ -133,6 +157,24 @@ COLUMN_HELP = {
     "customer_id": "Customer ID, e.g. C01",
     "procedure_id": "The SOP that describes this measure (needed for M-02 to M-04 unless described)",
     "event_id": "Shortage event ID, e.g. SH01",
+    "action_id": "Crisis action ID, e.g. CA01",
+    "action_type": "public health emergency, major event, MSSG-led preparedness or critical shortage of Union concern",
+    "legal_basis": "The legal basis the request names, e.g. Regulation (EU) 2022/123, Article 9",
+    "launched_on": "When the action was launched (YYYY-MM-DD)",
+    "reporting_start_month": "First month forecasts must cover (YYYY-MM), as announced",
+    "product_group_ids": "Product groups in scope, separated by '; '",
+    "atc_codes": "ATC codes in scope, separated by '; ' (a code also covers its sub-codes)",
+    "rehearsal": "Y for a practice action on a copy of the data",
+    "closed_on": "When the action ended (YYYY-MM-DD); empty while it runs",
+    "deadline_id": "Deadline ID within the action, e.g. D1",
+    "what": "What is due",
+    "due_utc": "When it is due, in UTC (YYYY-MM-DDTHH:MMZ), as the request says",
+    "repeat_days": "Repeat every this many days (updates), as the request says; empty if once",
+    "source_reference": "Where the deadline comes from (the request's reference)",
+    "owner_role": "Who must act, e.g. SPP coordinator",
+    "submitted_utc": "When it was sent, in UTC (YYYY-MM-DDTHH:MMZ)",
+    "submitted_by": "Who sent it",
+    "what_sent": "What was sent",
     "notification_id": "Notification ID, e.g. N01",
     "vulnerability_id": "Vulnerability ID, e.g. V01",
     "inn": "Active substance (INN); several separated by commas",
@@ -177,7 +219,7 @@ COLUMN_HELP = {
     "expected_end": "When it is expected to end (YYYY-MM-DD); empty if unknown",
     "severity": "low, medium or high",
     "doc_type": "Kind of document",
-    "reference": "Certificate or document number",
+    "reference": "Certificate or document number; for a crisis action, the reference of the request",
     "issued_on": "Date issued (YYYY-MM-DD)",
     "valid_until": "Expiry date (YYYY-MM-DD); empty if it does not expire",
     "issued_by": "Who issued it",
@@ -266,6 +308,12 @@ CHOICES: dict[tuple[str, str], list[str]] = {
         "audit report",
         "other",
     ],
+    ("crisis_actions", "action_type"): [
+        "public health emergency",
+        "major event",
+        "MSSG-led preparedness",
+        "critical shortage of Union concern",
+    ],
     ("risk_events", "kind"): [
         "natural disaster",
         "regulatory action",
@@ -333,6 +381,7 @@ REFERS_TO: dict[str, str] = {
     "customer_id": "customers",
     "procedure_id": "procedures",
     "event_id": "shortage_events",
+    "action_id": "crisis_actions",
 }
 
 
@@ -385,6 +434,8 @@ def _kind(column: str) -> str:
         return "number"
     if column in DATE_COLUMNS:
         return "date"
+    if column in DATETIME_COLUMNS:
+        return "date and time (UTC)"
     if column in BOOL_COLUMNS:
         return "Y/N"
     return "text"

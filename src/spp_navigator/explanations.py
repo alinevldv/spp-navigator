@@ -472,6 +472,19 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "sends them. Nothing is sent when nothing is new.",
             "A company tool in SPP Navigator, not an EMA rule",
         ),
+        "crisis_board": e(
+            "Crisis board",
+            "Crisis and preparedness actions of EMA or the MSSG under the crisis-preparedness Regulation, with a "
+            "countdown for every deadline. PMS master data must be correct within 2 weeks of launch and forecasts "
+            "cover 6 months from the announced start month; every other deadline and update interval comes only "
+            "from the request, so an action without one is flagged instead of given a default. Products in scope "
+            "need the crisis-list information (capacities, alternative sites, minimum stock) before a plan can be "
+            "exported, and a stock warning or ongoing shortage of one must be reported to EMA immediately. Each "
+            "submission is kept with who sent what and when. Times are stored in UTC and shown in Brussels time. "
+            "A rehearsal practises all this on a copy of the data with a fictional action.",
+            "Regulation (EU) 2022/123, Articles 9 and 10; ESMP implementation guide for marketing authorisation "
+            "holders, sections 3.1 and 3.4.5; approved company policy for what the guidance leaves open",
+        ),
         "people_roles": e(
             "People and roles",
             "Each person holds one or more roles, and the roles decide what they may change: an area role "
@@ -763,6 +776,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
         "trends": "Fill rate, on time in full and backorders by month, and how risk classes moved over 12 months.",
         "alerts": "Each person chooses what to hear about and how often; a digest lists only what is new.",
+        "crisis_board": "Countdowns for each crisis action. Deadlines come from the request; PMS data within 2 weeks, forecasts for 6 months.",
         "people_roles": "Roles decide what each person may change. Nobody signs off a section only they changed (four eyes).",
         "oversight": "A yearly summary for senior management: where the plans stand. Their review is logged.",
         "supplier_documents": "Certificates and agreements each supplier must hold: valid, expiring within 60 days, expired or missing.",

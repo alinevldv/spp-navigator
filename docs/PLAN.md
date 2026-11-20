@@ -764,15 +764,26 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 **Done when:** tests show each role allowed and refused, the name check, four eyes, the Administrator managing people (logged), the test user, unsigned calls trusted and the oversight summary and its task; browser tests sign in as a person, see their roles, are refused in plain words and record the oversight review.
 
+## ☑ Step 53: Crisis actions and deadlines
+
+**Goal:** when EMA or the MSSG launches a crisis or preparedness action, every deadline counts down where everyone sees it, and nothing is assumed that the request does not say (R-CR-1 to R-CR-8 in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md`, approved with the recommended choices).
+
+- **Data:** three new tables (`crisis_actions`, `crisis_deadlines`, `crisis_submissions`, Company data → 6. Crisis actions). Times are stored in UTC and shown in Brussels time. Alpenrose has one fictional action, CA01 (respiratory season 2026, G15), with a weekly ESMP update due 20 Nov at 10:00 and a forecast due 27 Nov; the answer key is unchanged.
+- **Clocks** (`crisis.py`, `config/rules.yaml` → `crisis`): PMS master data within 2 weeks of launch (end of day, Brussels); forecasts for 6 months from the announced start month; every other deadline and update interval only from the request, and an action without one is flagged "deadline not recorded" instead of given a default. Repeating deadlines move on with each submission; each submission keeps who sent what, when, and whether on time.
+- **Products in scope** (listed, or matched by ATC code and route) need the crisis-list block CL-01 to CL-05 before export; recording an action gives each of them a row to fill. A stock warning or ongoing shortage of one becomes an "report to EMA immediately" task. A "crisis" badge shows on the dashboard and the product page.
+- **Crisis board** (Plans → Crisis board): one table of deadlines per action with status and time left (red within 24 hours or overdue), "Record as sent", what each product still lacks, forms to record an action and enter a deadline, and **rehearsal**: a copy of the dataset with a fictional public health emergency on the first three HIGH products and a request due in 2 days. Deadlines are urgent tasks in My tasks; only the SPP coordinator records actions, deadlines and submissions.
+
+**Done when:** tests show matching by list and ATC code and route, the 2-week PMS clock in Brussels time, a missing deadline flagged not defaulted, in-scope products needing CL-01 to CL-05 (and not once the action is closed), the 6 forecast months, immediate-report tasks, on-time, late and repeating submissions, UTC and Brussels time in summer and winter, the API board, badge and tasks, the SPP coordinator alone recording actions, and a rehearsal on a copy passing end to end; a browser test records G15's update and sees the next one a week later.
+
 ---
 
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices). Step 52 is done.
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices). Steps 52 and 53 are done.
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
-- **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).
+- ~~**Crisis-mode deadlines**~~: done as step 53.
 - ~~**Sign-in and roles in the web app**~~: done as step 52 with a demo sign-in; company single sign-on still needs a choice of identity provider.
 

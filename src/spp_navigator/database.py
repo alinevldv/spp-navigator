@@ -55,6 +55,9 @@ KEY_COLUMNS = {
     "supplier_documents": ("site_id", "doc_type", "reference"),
     "supply_plan": ("product_group_id", "month", "kind"),
     "risk_events": ("event_id",),
+    "crisis_actions": ("action_id",),
+    "crisis_deadlines": ("action_id", "deadline_id"),
+    "crisis_submissions": ("action_id", "deadline_id", "submitted_utc"),
     "deliveries": ("product_group_id", "country", "month"),
     "sub_tier_sources": ("site_id", "material", "input", "source_name"),
     "supply_links": ("product_group_id", "step_code", "material", "site_id"),
@@ -97,6 +100,7 @@ REFERENCES = {
     "procedures": [("management_measures", "procedure_id")],
     "customers": [("sales_channels", "customer_id")],
     "shortage_events": [("shortage_notifications", "event_id")],
+    "crisis_actions": [("crisis_deadlines", "action_id"), ("crisis_submissions", "action_id")],
 }
 
 

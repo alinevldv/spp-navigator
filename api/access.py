@@ -89,6 +89,11 @@ def _action(method: str, path: str, body: dict, request: Request) -> str | None:
         return "edit:supply_links"
     if re.fullmatch(r"/datasets/\d+/groups/\w+/data-gaps", path):
         return "edit:data_gaps"
+    if m := re.fullmatch(r"/datasets/\d+/crisis-actions(/[^/]+/deadlines(/[^/]+/submit)?)?", path):
+        table = "crisis_submissions" if m.group(2) else "crisis_deadlines" if m.group(1) else "crisis_actions"
+        return f"edit:{table}"
+    if re.fullmatch(r"/datasets/\d+/crisis-rehearsal", path):
+        return "requests"  # the SPP coordinator runs rehearsals
     if re.fullmatch(r"/datasets/\d+/signoffs", path):
         return f"signoff:{body.get('section', '')}"
     if re.fullmatch(r"/datasets/\d+/groups/\w+/review-decision", path):

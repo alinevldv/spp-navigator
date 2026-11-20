@@ -1,0 +1,3 @@
+action_id,deadline_id,what,due_utc,repeat_days,source_reference,owner_role
+CA01,D1,Availability and supply data in ESMP,2026-11-13T09:00Z,7,"EMA/MSSG/2026/014 (fictional), section 3",SPP coordinator
+CA01,D2,"Demand and supply forecast, December 2026 to May 2027",2026-11-27T16:00Z,,"EMA/MSSG/2026/014 (fictional), section 4",SPP coordinator
