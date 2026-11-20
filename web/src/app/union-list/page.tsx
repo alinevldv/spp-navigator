@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Info } from "@/components/Info";
 import { DataTable, Loading } from "@/components/ui";
-import { API_URL, api, unwrap } from "@/lib/api";
+import { API_URL, api, unwrap, whoHeaders } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
@@ -16,7 +16,7 @@ export default function UnionListPage() {
 
   async function upload(file: File) {
     // The file goes as the request body (no form encoding needed).
-    const res = await fetch(`${API_URL}/union-lists?user=${encodeURIComponent(user)}`, { method: "POST", body: await file.arrayBuffer() });
+    const res = await fetch(`${API_URL}/union-lists?user=${encodeURIComponent(user)}`, { method: "POST", body: await file.arrayBuffer(), headers: whoHeaders() });
     const body = await res.json();
     if (!res.ok) setMsg(typeof body.detail === "string" ? body.detail : "Not uploaded.");
     else {

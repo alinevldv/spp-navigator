@@ -350,6 +350,18 @@ class WatcherRecord(Base):
     created_by: Mapped[str] = mapped_column(String(200))
 
 
+class PersonRecord(Base):
+    """A person who may sign in to a dataset (company), with their roles (step 52)."""
+
+    __tablename__ = "people"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str] = mapped_column(String(300))
+    roles: Mapped[list] = mapped_column(JSON)
+    active: Mapped[bool] = mapped_column(default=True)
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -440,6 +452,7 @@ _PER_DATASET = (
     ImportBatchRecord,
     DocumentFileRecord,
     WatcherRecord,
+    PersonRecord,
 )
 
 
@@ -2162,3 +2175,153 @@ def mark_watcher_sent(engine: Engine, watcher_id: int, seen: list[str], when: da
     with Session(engine) as s, s.begin():
         w = s.get(WatcherRecord, watcher_id)
         w.seen, w.last_sent_at = seen, when
+
+
+# ---- people and roles (PLAN.md step 52) -------------------------------------------------------
+
+
+def list_people(engine: Engine, dataset_id: int) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(PersonRecord).where(PersonRecord.dataset_id == dataset_id).order_by(PersonRecord.id)
+        )
+        return [
+            {"id": r.id, "name": r.name, "email": r.email, "roles": list(r.roles), "active": r.active}
+            for r in rows
+        ]
+
+
+def person(engine: Engine, person_id: int) -> dict | None:
+    with Session(engine) as s:
+        r = s.get(PersonRecord, person_id)
+        return (
+            {
+                "id": r.id,
+                "dataset_id": r.dataset_id,
+                "name": r.name,
+                "email": r.email,
+                "roles": list(r.roles),
+                "active": r.active,
+            }
+            if r
+            else None
+        )
+
+
+def ensure_demo_people(engine: Engine, dataset_id: int, people: list[tuple[str, str, list[str]]]) -> None:
+    """Give a dataset its fictional demo people the first time someone signs in to it."""
+    with Session(engine) as s, s.begin():
+        if s.scalar(select(PersonRecord.id).where(PersonRecord.dataset_id == dataset_id)):
+            return
+        for name, email, roles in people:
+            s.add(PersonRecord(dataset_id=dataset_id, name=name, email=email, roles=roles, active=True))
+
+
+def save_person(
+    engine: Engine,
+    dataset_id: int,
+    name: str,
+    email: str,
+    roles: list[str],
+    user: str,
+    person_id: int | None = None,
+) -> int:
+    """Add a person or change one's roles, logged (R-RO-8)."""
+    if not name.strip():
+        raise ValueError("Give the person's name")
+    now = datetime.now()
+    with Session(engine) as s, s.begin():
+        if person_id is None:
+            r = PersonRecord(
+                dataset_id=dataset_id, name=name.strip(), email=email.strip(), roles=roles, active=True
+            )
+            s.add(r)
+            s.flush()
+            old = ""
+        else:
+            r = s.get(PersonRecord, person_id)
+            if r is None or r.dataset_id != dataset_id:
+                raise KeyError(f"Person {person_id} not found")
+            old = ", ".join(r.roles)
+            r.name, r.email, r.roles = name.strip(), email.strip(), roles
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="roles",
+                row_key=r.name,
+                old_value=old,
+                new_value=", ".join(roles),
+                detail=f"roles of {r.name}",
+            )
+        )
+        return r.id
+
+
+def section_editors_since(
+    engine: Engine, dataset_id: int, group_id: str, section: str, tables: list[str]
+) -> set[str]:
+    """Who changed the data of one group's section since that section's last sign-off (R-RO-4).
+
+    A change counts when it touched one of the section's tables and a row of this group: its own rows,
+    its products, the sites in its supply chain, its MAH or its procedures."""
+    with Session(engine) as s:
+        changes = s.scalars(
+            select(ChangeRecord).where(ChangeRecord.dataset_id == dataset_id).order_by(ChangeRecord.id)
+        ).all()
+        last_signoff = max(
+            (
+                c.id
+                for c in changes
+                if c.action == "sign_off" and (c.detail or "").startswith(f"{group_id} {section} ")
+            ),
+            default=0,
+        )
+
+        def rows(name: str) -> list[dict]:
+            return [
+                r.data
+                for r in s.scalars(
+                    select(Record).where(Record.dataset_id == dataset_id, Record.table_name == name)
+                )
+            ]
+
+        products = [p for p in rows("products") if p.get("product_group_id") == group_id]
+        related = {
+            group_id,
+            *(p["product_id"] for p in products),
+            *(p.get("mah_entity_id") for p in products),
+        }
+        related |= {lk["site_id"] for lk in rows("supply_links") if lk.get("product_group_id") == group_id}
+        related |= {
+            m.get("procedure_id")
+            for m in rows("management_measures")
+            if m.get("product_group_id") == group_id
+        }
+        editors = set()
+        for c in changes:
+            if (
+                c.id <= last_signoff
+                or c.table_name not in tables
+                or c.action not in ("edit", "add_row", "add_rows", "delete_row")
+            ):
+                continue
+            keys = (
+                json.loads(c.new_value)
+                if c.action == "add_rows" and c.new_value.startswith("[")
+                else [c.row_key or ""]
+            )
+            if any({part.strip() for part in k.split("|")} & related for k in keys):
+                editors.add(c.user.split(" (")[0])  # "M. Keller (from supplier S11, ...)" counts as M. Keller
+    return editors
+
+
+def log_change(engine: Engine, dataset_id: int, user: str, action: str, detail: str) -> None:
+    """Record an event that changes no data (an acknowledgment, for example) in the change history."""
+    with Session(engine) as s, s.begin():
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id, changed_at=datetime.now(), user=user, action=action, detail=detail
+            )
+        )

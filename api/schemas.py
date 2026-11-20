@@ -1403,3 +1403,46 @@ class TrendsOut(BaseModel):
     delivery_groups: list[GroupKpiOut]
     class_months: list[ClassMonthOut]
     class_changes: list[dict[str, str]]
+
+
+# ---- people, roles and oversight (step 52) --------------------------------------------------------
+
+
+class RoleOut(BaseModel):
+    role: str
+    text: str
+
+
+class PersonOut(BaseModel):
+    id: int
+    name: str
+    email: str
+    roles: list[str]
+    active: bool
+
+
+class PersonIn(BaseModel):
+    name: str
+    email: str = ""
+    roles: list[str]
+    user: str
+
+
+class MeOut(BaseModel):
+    name: str
+    roles: list[str]
+    signed_in: bool
+
+
+class OversightOut(BaseModel):
+    last_by: str
+    last_on: date | None
+    due: bool
+    every_months: int
+    products_in_scope: int
+    classes: dict[str, int]
+    open_reviews: int
+    plans_to_review: int
+    exports_blocked: int
+    urgent_tasks: int
+    shortages_12_months: int

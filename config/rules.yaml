@@ -109,3 +109,14 @@ supplier_documents:                 # documents each external site must hold (co
     supplier: [GMP certificate, quality agreement]
     3PL: [GDP certificate, quality agreement]
 
+roles:                              # who may change what (company policy, step 52; owner's choices of 20 Nov 2026)
+  four_eyes: true                   # a section cannot be signed off by the only person who changed its data
+  oversight_every_months: 12        # senior management acknowledges the oversight summary this often
+  areas:                            # the tables each area role may change (sections' sign-off tables plus related ones)
+    Regulatory Affairs: [product_groups, products, pack_sizes, legal_entities, erp_material_map, national_critical_lists]
+    Commercial Excellence: [market_volumes, customers, sales_channels, deliveries]
+    Supply Chain: [supply_links, sites, site_aliases, key_inputs, vulnerabilities, sub_tier_sources, stock_positions, supply_plan, risk_events, supplier_contacts]
+    Quality Assurance: [management_measures, procedures, crisis_list_info, data_gaps, supplier_documents]
+    SPP coordinator: [shortage_events, shortage_notifications, data_gaps]
+
+

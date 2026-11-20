@@ -117,9 +117,10 @@ from spp_navigator.views import (
 )
 from spp_navigator.whatif import run_scenario
 
+from . import access, schemas
 from . import alerts as alert_api
 from . import imports as import_api
-from . import schemas
+from . import people as people_api
 from . import suppliers as supplier_api
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -175,6 +176,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     """Build the API. Tests pass 'sqlite://' for a throwaway in-memory database."""
     url = db_url or os.environ.get("SPP_DB_URL", f"sqlite:///{ROOT / 'spp_navigator.sqlite'}")
     app = FastAPI(
+        dependencies=[Depends(access.guard)],  # step 52: every change is checked against roles
         lifespan=supplier_api.reminder_timer,
         title="SPP Navigator API",
         version="0.1.0",
@@ -202,6 +204,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     supplier_api.register(app)  # step 40: supplier confirmations
     import_api.register(app)  # step 47: import inbox
     alert_api.register(app)  # step 50: alerts and watchlists
+    people_api.register(app)  # step 52: people, roles, oversight
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -939,6 +942,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
             urgent_months=e.cfg["projection"]["urgent_within_months"],
             events=[v for v in event_views(ds, results, as_of, e.cfg) if v.expected_shortage],
             documents=document_status(ds, as_of, e.cfg),
+            oversight_due=people_api.oversight_status(e, dataset_id, as_of)["due"],
             as_of=as_of,
         )
 

@@ -51,12 +51,22 @@ export function Sidebar() {
       <label htmlFor="asof">Assessment date</label>
       <input id="asof" type="date" value={s.asOf} onChange={(e) => e.target.value && s.set({ asOf: e.target.value })} />
       <div className="small muted">Alpenrose&apos;s answer key assumes 2026-11-19.</div>
-      <label htmlFor="user">Your name (for edits and sign-offs)</label>
-      <input id="user" value={s.user} onChange={(e) => s.set({ user: e.target.value })} placeholder="e.g. M. Keller" />
+      {session.mode === "test" && (
+        <>
+          <label htmlFor="user">Your name (for edits and sign-offs)</label>
+          <input id="user" value={s.user} onChange={(e) => s.set({ user: e.target.value })} placeholder="e.g. M. Keller" />
+        </>
+      )}
       </div>
       <button className="secondary tour-button" onClick={tour.start}>Take the tour</button>
       <div className="small muted" style={{ marginTop: 10 }}>
-        Signed in for testing · <button className="linklike small" onClick={session.signOut}>Sign out</button>
+        {session.mode === "test" ? "Signed in for testing" : <>Signed in as <b>{session.name}</b></>} ·{" "}
+        <button className="linklike small" onClick={session.signOut}>Sign out</button>
+        {session.mode !== "test" && (
+          <div className="role-chips" aria-label="Your roles" style={{ marginTop: 4 }}>
+            {session.roles.map((r) => <span key={r} className="role-chip">{r}</span>)}
+          </div>
+        )}
       </div>
     </aside>
   );

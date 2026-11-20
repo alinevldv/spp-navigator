@@ -606,7 +606,7 @@ Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an auto
 
 **Goal:** opening the site shows a sign-in window; testers get in with one click and no credentials.
 
-- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 52).
+- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which stays planned; step 52 added sign-in as a demo person with roles.
 - The choice is remembered in the browser; "Sign out" in the sidebar shows the window again. The training tour starts after signing in.
 - Supplier links open without the window and without the company menu.
 
@@ -753,15 +753,26 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 **Done when:** tests show monthly fill rate, on time in full and backorders adding up, G01 and G12 worst, the month-ends, the history ending at the answer key's totals, one extra notification moving G03 from LOW to MEDIUM in the month it starts counting, and the endpoint; browser tests check the page, its accessibility in light and dark mode and one-screen fit.
 
+## ☑ Step 52: Roles and demo sign-in
+
+**Goal:** each person changes only what their role allows, as approved in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (R-RO-1 to R-RO-9; company policy, not an EMA rule).
+
+- **Roles** (`roles.py`, `config/rules.yaml` → `roles`): Regulatory Affairs, Commercial Excellence, Supply Chain and Quality Assurance change their own tables and sign off their own section; the Reviewer decides open cases; the SPP coordinator logs authority requests; Senior management acknowledges the yearly oversight summary; the Administrator manages people, datasets and the Union list but changes no company data; a Viewer only looks. A person may hold several roles.
+- **Demo sign-in:** the sign-in window lists eight fictional people with their roles, besides "I'm here to test" (every role but Viewer, editable name). Company single sign-on stays planned. The web app sends the person with every call; the API checks every change (`api/access.py`): the role, that the change carries the signed-in name, and four eyes on sign-offs (nobody signs off a section only they changed since its last sign-off). Calls without sign-in (tests, scripts, Streamlit on your own machine) stay trusted unless `SPP_REQUIRE_SIGN_IN=true`.
+- **People and roles** (Data and governance): who holds which role; the Administrator ticks roles and adds people, every change logged.
+- **Oversight** (Overview): products by class, open decisions, plans due, blocked exports, urgent tasks and shortages in 12 months; Senior management records their review, and a task appears when the last one is over 12 months old.
+
+**Done when:** tests show each role allowed and refused, the name check, four eyes, the Administrator managing people (logged), the test user, unsigned calls trusted and the oversight summary and its task; browser tests sign in as a person, see their roles, are refused in plain words and record the oversight review.
+
 ---
 
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices).
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices). Step 52 is done.
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).
-- **Sign-in and roles in the web app:** sign-off rights from the user's role (needs a choice of identity provider).
+- ~~**Sign-in and roles in the web app**~~: done as step 52 with a demo sign-in; company single sign-on still needs a choice of identity provider.
 

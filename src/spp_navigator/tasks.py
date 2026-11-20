@@ -37,6 +37,7 @@ def task_list(
     stockouts: list | None = None,
     events: list | None = None,
     documents: list | None = None,
+    oversight_due: bool = False,
     urgent_months: int = 3,
     as_of=None,
 ) -> list[Task]:
@@ -122,6 +123,18 @@ def task_list(
                     "/suppliers",
                 )
             )
+    if oversight_due:  # step 52, R-RO-9: senior management oversees the plans
+        tasks.append(
+            Task(
+                TODO,
+                "oversight",
+                "",
+                "Review and acknowledge the oversight summary",
+                "due yearly",
+                "Senior management",
+                "/oversight",
+            )
+        )
     for p in portfolio:  # Q2 and other undefined cases: a person must decide (step 12)
         if p.get("needs_review") and p.get("review_status") != "decided":
             tasks.append(

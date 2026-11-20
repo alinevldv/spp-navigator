@@ -33,6 +33,8 @@ const PAGES: [string, string][] = [
   ["/risk-events", "Risk events"],
   ["/alerts", "Alerts"],
   ["/trends", "Trends"],
+  ["/people", "People and roles"],
+  ["/oversight", "Oversight summary"],
 ];
 
 function watchErrors(page: Page): string[] {

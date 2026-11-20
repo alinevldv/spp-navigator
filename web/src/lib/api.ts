@@ -6,6 +6,25 @@ import type { components, paths } from "./api-types";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export const api = createClient<paths>({ baseUrl: API_URL });
 
+/** Who is signed in, sent with every call so the API can check roles (step 52). The demo sign-in
+ * keeps the person's ID (or "test") in the browser; the name is URL-encoded so any letters work. */
+export function whoHeaders(): Record<string, string> {
+  try {
+    const who = window.localStorage.getItem("spp-navigator-signed-in");
+    const user = JSON.parse(window.localStorage.getItem("spp-navigator-settings") ?? "{}").user ?? "";
+    return { ...(who ? { "X-Person": who } : {}), ...(user ? { "X-User": encodeURIComponent(user) } : {}) };
+  } catch {
+    return {};
+  }
+}
+
+api.use({
+  onRequest({ request }) {
+    for (const [k, v] of Object.entries(whoHeaders())) request.headers.set(k, v);
+    return request;
+  },
+});
+
 export type Schemas = components["schemas"];
 export type Portfolio = Schemas["Portfolio"];
 export type PortfolioRow = Schemas["PortfolioRow"];

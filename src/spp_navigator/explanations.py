@@ -472,6 +472,26 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "sends them. Nothing is sent when nothing is new.",
             "A company tool in SPP Navigator, not an EMA rule",
         ),
+        "people_roles": e(
+            "People and roles",
+            "Each person holds one or more roles, and the roles decide what they may change: an area role "
+            "(Regulatory Affairs, Commercial Excellence, Supply Chain, Quality Assurance) changes its own data and "
+            "signs off its own section; the Reviewer decides the cases EMA's rules leave open; the SPP coordinator "
+            "logs authority requests and records plans as sent; Senior management acknowledges the yearly oversight "
+            "summary; the Administrator manages people and datasets but changes no company data; a Viewer only looks. "
+            "Four eyes: nobody signs off a section when they alone changed its data since the last sign-off. Every "
+            "change of roles is logged. In this demo the people are fictional and signing in needs no password; real "
+            "use would take people and roles from company sign-in.",
+            "Company policy in SPP Navigator, not an EMA rule",
+        ),
+        "oversight": e(
+            "Oversight summary",
+            "Once a year senior management looks at where the plans stand: products in scope by class, cases waiting "
+            "for a decision, plans due for review, exports still blocked, urgent tasks and shortages in the last 12 "
+            "months. They confirm they have reviewed it; the confirmation is logged, and a task appears when the last "
+            "one is more than 12 months old.",
+            "Company policy in SPP Navigator, not an EMA rule",
+        ),
         "supplier_documents": e(
             "Supplier documents",
             "The certificates and agreements each external site must hold, by its relationship: GMP certificate and "
@@ -743,6 +763,8 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
         "trends": "Fill rate, on time in full and backorders by month, and how risk classes moved over 12 months.",
         "alerts": "Each person chooses what to hear about and how often; a digest lists only what is new.",
+        "people_roles": "Roles decide what each person may change. Nobody signs off a section only they changed (four eyes).",
+        "oversight": "A yearly summary for senior management: where the plans stand. Their review is logged.",
         "supplier_documents": "Certificates and agreements each supplier must hold: valid, expiring within 60 days, expired or missing.",
         "risk_events": "Events you record that may disrupt supply, matched to your sites, with the products that would run short.",
         "import_inbox": "Exports from ERP or the regulatory system, mapped to tables and previewed. Nothing changes until you apply.",
