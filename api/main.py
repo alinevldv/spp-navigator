@@ -86,6 +86,7 @@ from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
 from spp_navigator.requests_workflow import can_submit, checklist, deadline, hours_left
 from spp_navigator.review import demo_new_version, review_triggers
+from spp_navigator.search import search
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
 from spp_navigator.tasks import for_role, task_list
@@ -773,6 +774,12 @@ def create_app(db_url: str | None = None) -> FastAPI:
         ds, results = e.assessed(dataset_id, as_of)
         now = datetime.now()
         return [request_out(r, ds, results, now) for r in list_requests(e.db, dataset_id)]
+
+    @app.get("/datasets/{dataset_id}/search", response_model=list[schemas.SearchHit])
+    def find(dataset_id: int, q: str = "", e: Engine = Depends(engine)):
+        """Product groups, products, sites, countries, procedures and events matching every word (step 33)."""
+        dataset_exists(e, dataset_id)
+        return [asdict(h) for h in search(load_from_db(e.db, dataset_id), q)]
 
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):

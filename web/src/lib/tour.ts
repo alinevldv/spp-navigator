@@ -27,6 +27,12 @@ export const TOUR_STEPS: TourStep[] = [
     target: '[data-tour="sections"]',
   },
   {
+    title: "Search",
+    text: "Find any product, site (also by the names other systems use), country or page. Press Ctrl+K (Cmd+K on a Mac) anywhere.",
+    path: "/",
+    target: '[data-tour="search"]',
+  },
+  {
     title: "Sub-tabs",
     text: "Each section has sub-tabs along the top. Every sub-tab fits on one screen; long lists scroll inside their own box.",
     path: "/",

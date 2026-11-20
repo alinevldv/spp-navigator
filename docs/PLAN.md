@@ -482,6 +482,19 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 33: Search everywhere
+
+**Goal:** jump to any product, site or page without knowing where it lives.
+
+- Ctrl+K (Cmd+K on a Mac) anywhere, or "Search" at the top of the sidebar, opens a search box.
+- It finds pages (by sub-tab and section name), product groups (ID, substance, form, ATC, route), products (ID, trade name, RIM code, MA number), sites (ID, name, city, country and the other names used for them in ERP, QMS or procurement), countries where products are sold, procedures and shortage events. Every word must match, in any order; an exact ID comes first.
+- Each result opens where it is shown: a group's product page, a site's what-if, a country's view.
+- The training tour has a step for it (now 13 steps).
+
+**Done when:** tests show a substance finding its groups and products, exact IDs first, a site found by its alias with the groups that use it, every word required; a browser test opens the box with Ctrl+K, finds S05 by "LSB Bergamo" and opens its what-if, and the box passes the accessibility check.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { SECTIONS, sectionFor } from "@/lib/sections";
 import { useSettings } from "@/lib/settings";
+import { useSearch } from "./Search";
 import { useTour } from "./Tour";
 import { useApi } from "@/lib/useApi";
 
@@ -14,6 +15,9 @@ export function Sidebar() {
   const path = usePathname();
   const s = useSettings();
   const tour = useTour();
+  const search = useSearch();
+  const [mac, setMac] = useState(false);
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
   // Fetched again when the selected dataset changes, so a newly created dataset appears in the list.
   const datasets = useApi(async () => unwrap(await api.GET("/datasets")), [s.datasetId]);
   // The selected dataset was deleted (or this browser remembers one from another database): pick the first.
@@ -25,6 +29,9 @@ export function Sidebar() {
     <aside className="side">
       <div className="brand">SPP Navigator</div>
       <div className="small muted">EU Shortage Prevention Plans, scored with EMA&apos;s rules (EMA/160238/2026).</div>
+      <button className="secondary search-button" onClick={search.open} data-tour="search">
+        <span>Search</span><kbd className="small">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+      </button>
       <nav aria-label="Sections" data-tour="sections">
         {SECTIONS.map((sec) => (
           <Link key={sec.id} href={sec.tabs[0].href} className={sectionFor(path).id === sec.id ? "active" : ""}>

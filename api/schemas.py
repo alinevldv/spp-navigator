@@ -603,6 +603,14 @@ class RequestOut(BaseModel):
     checklist: list[ChecklistItem]
 
 
+class SearchHit(BaseModel):
+    kind: str
+    id: str
+    label: str
+    detail: str
+    link: str
+
+
 class Task(BaseModel):
     priority: Literal["urgent", "soon", "to do"]
     kind: str

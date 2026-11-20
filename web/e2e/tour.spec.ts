@@ -8,7 +8,7 @@ test("the tour opens on the first visit, visits the pages and does not come back
   await page.goto("/");
   const tour = page.getByRole("dialog");
   await expect(tour).toContainText("Welcome to SPP Navigator");
-  await expect(tour).toContainText("Step 1 of 12");
+  await expect(tour).toContainText("Step 1 of 13");
 
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const serious = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -19,7 +19,7 @@ test("the tour opens on the first visit, visits the pages and does not come back
   await expect(tour.getByRole("heading", { name: "Four sections" })).toBeVisible();
   await page.keyboard.press("ArrowLeft"); // the keyboard moves too
   await expect(tour.getByRole("heading", { name: "Welcome to SPP Navigator" })).toBeVisible();
-  for (let i = 0; i < 7; i++) await next.click();
+  for (let i = 0; i < 8; i++) await next.click();
   await expect(page).toHaveURL(/\/requests$/);
   await expect(tour.getByRole("heading", { name: "Authority requests" })).toBeVisible();
   await next.click();
@@ -41,7 +41,7 @@ test("skipping closes the tour, and the sidebar button starts it again", async (
   await page.getByRole("dialog").getByRole("button", { name: "Skip tour" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Take the tour" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Step 1 of 12");
+  await expect(page.getByRole("dialog")).toContainText("Step 1 of 13");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 });

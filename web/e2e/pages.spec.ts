@@ -219,3 +219,22 @@ test("datasets: copy Alpenrose, rename the copy, import files, delete with confi
   await expect(page.getByText('Deleted "E2E scenario 2027".')).toBeVisible();
   await expect(table.getByRole("row", { name: /E2E scenario 2027/ })).toHaveCount(0);
 });
+
+test("search: Ctrl+K finds a site by its alias and opens the what-if for it", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const box = page.getByRole("dialog", { name: "Search" });
+  await box.getByRole("combobox").fill("LSB Bergamo");
+  await expect(box.getByRole("option").first()).toContainText("S05");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/what-if\?site=S05/);
+  await expect(page.getByRole("dialog", { name: "Search" })).toBeHidden();
+
+  await page.getByRole("button", { name: /^Search/ }).click();
+  await box.getByRole("combobox").fill("sign off");
+  await expect(box.getByRole("option", { name: /Edit and sign-off/ })).toBeVisible();
+  const result = await new AxeBuilder({ page }).include(".search-box").withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Search" })).toBeHidden();
+});
