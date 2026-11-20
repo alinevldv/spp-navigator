@@ -213,3 +213,4 @@ button.secondary.danger { background: var(--panel); color: var(--danger); border
 .search-kind { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; padding-top: 2px; }
 .search-label { font-weight: 600; }
 .search-button { width: 100%; display: flex; justify-content: space-between; margin-top: 12px; }
+tr.selected td { background: var(--brand-soft); }

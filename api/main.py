@@ -72,6 +72,7 @@ from spp_navigator.database import (
     stored_tables,
     union_list_content,
     update_value,
+    update_values,
 )
 from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
 from spp_navigator.dependencies import site_dependencies
@@ -305,6 +306,19 @@ def create_app(db_url: str | None = None) -> FastAPI:
         except KeyError as err:
             raise HTTPException(404, str(err.args[0])) from err
         return asdict(result)
+
+    @app.patch("/datasets/{dataset_id}/tables/{table}/rows", response_model=schemas.EditRowResponse)
+    def edit_row(dataset_id: int, table: str, body: schemas.EditRowRequest, e: Engine = Depends(engine)):
+        """Change several values of one row; all are checked before any is saved (step 34)."""
+        try:
+            changed, cleared = update_values(
+                e.db, dataset_id, table, body.row_key, body.values, body.user, e.cfg
+            )
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        return {"changed": changed, "cleared_signoffs": cleared}
 
     @app.delete("/datasets/{dataset_id}/tables/{table}/rows", response_model=schemas.DeleteRowResponse)
     def delete_table_row(dataset_id: int, table: str, row_key: str, user: str, e: Engine = Depends(engine)):

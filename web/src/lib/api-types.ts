@@ -207,7 +207,11 @@ export interface paths {
         delete: operations["delete_table_row_datasets__dataset_id__tables__table__rows_delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Edit Row
+         * @description Change several values of one row; all are checked before any is saved (step 34).
+         */
+        patch: operations["edit_row_datasets__dataset_id__tables__table__rows_patch"];
         trace?: never;
     };
     "/datasets/{dataset_id}/tables/{table}/bulk": {
@@ -1700,6 +1704,26 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** EditRowRequest */
+        EditRowRequest: {
+            /** Row Key */
+            row_key: string;
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
+            /** User */
+            user: string;
+        };
+        /** EditRowResponse */
+        EditRowResponse: {
+            /** Changed */
+            changed: components["schemas"]["FieldChange"][];
+            /** Cleared Signoffs */
+            cleared_signoffs: {
+                [key: string]: unknown;
+            }[];
+        };
         /** EvaluateRequest */
         EvaluateRequest: {
             chain: components["schemas"]["Chain"];
@@ -1732,6 +1756,15 @@ export interface components {
              * @enum {string}
              */
             format: "docx" | "pdf";
+        };
+        /** FieldChange */
+        FieldChange: {
+            /** Field */
+            field: string;
+            /** Old */
+            old: string;
+            /** New */
+            new: string;
         };
         /** GroupImpact */
         GroupImpact: {
@@ -3011,6 +3044,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeleteRowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_row_datasets__dataset_id__tables__table__rows_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditRowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditRowResponse"];
                 };
             };
             /** @description Validation Error */

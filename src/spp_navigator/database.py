@@ -780,6 +780,53 @@ def _describe(row: dict) -> str:
     return "; ".join(f"{k}={v}" for k, v in row.items() if v)[:500]
 
 
+def update_values(
+    engine: Engine,
+    dataset_id: int,
+    table: str,
+    row_key: str,
+    values: dict[str, str],
+    user: str,
+    cfg: dict,
+) -> tuple[list[dict], list[dict]]:
+    """Change several values of one row (PLAN.md step 34): all are checked before any is saved.
+
+    Each changed value is logged on its own (as update_value does), so each can be undone.
+    Returns ([{field, old, new}], cleared sign-offs).
+    """
+    if not user.strip():
+        raise ValueError("Say who is making the change")
+    with Session(engine) as s:
+        record = s.scalar(
+            select(Record).where(
+                Record.dataset_id == dataset_id, Record.table_name == table, Record.row_key == row_key
+            )
+        )
+        if record is None:
+            raise KeyError(f"{table} row {row_key} not found")
+        current = dict(record.data)
+    changed = {}
+    for field, raw in values.items():
+        value = str(raw).strip()
+        if field not in current:
+            raise KeyError(f"{table} has no column {field}")
+        if current[field] == value:
+            continue
+        if field in KEY_COLUMNS.get(table, ()):
+            raise ValueError(f"{field} identifies the row and cannot be edited")
+        try:
+            convert_value(field, value)
+        except ValueError as e:
+            raise ValueError(f"'{value}' is not a valid {type_name(field)} for {field}") from e
+        changed[field] = value
+    done, cleared = [], []
+    for field, value in changed.items():
+        result = update_value(engine, dataset_id, table, row_key, field, value, user, cfg)
+        done.append({"field": field, "old": result.old_value, "new": result.new_value})
+        cleared += result.cleared_signoffs
+    return done, cleared
+
+
 def sign_off(
     engine: Engine, dataset_id: int, group_id: str, section: str, user: str, cfg: dict, on: date | None = None
 ) -> None:

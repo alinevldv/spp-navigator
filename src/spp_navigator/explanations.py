@@ -467,7 +467,8 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "market data, shortage history and the plan's management measures. Each row is checked when you add it "
             "and logged in the change history; adding or deleting a row clears the sign-offs of the sections that use "
             "it. To add many rows at once, paste them from Excel or choose a CSV file under 'Add many rows': each line "
-            "is checked first and only lines without problems are added. A row that other rows still point to (a site "
+            "is checked first and only lines without problems are added. 'Edit' opens all of a row's fields; every "
+            "change is checked before any is saved. A row that other rows still point to (a site "
             "used in a supply chain) cannot be deleted. Scores update "
             "as soon as a group has products with a legal status.",
             "Company tool (PLAN.md step 28)",

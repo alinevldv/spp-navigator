@@ -112,6 +112,7 @@ function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: Table
   }, [datasetId, referred.join()]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [mode, setMode] = useState<AddMode>("Add a row");
+  const [editing, setEditing] = useState<Row | null>(null);
 
   async function remove(rowKey: string) {
     const r = await api.DELETE("/datasets/{dataset_id}/tables/{table}/rows", {
@@ -147,8 +148,9 @@ function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: Table
                 <tr><td colSpan={shown.length + 2} className="muted">No rows yet. Add the first one below.</td></tr>
               )}
               {rows.data.map((r) => (
-                <tr key={String(r.row_key)}>
-                  <td>
+                <tr key={String(r.row_key)} className={editing?.row_key === r.row_key ? "selected" : ""}>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <button className="secondary" onClick={() => setEditing(r)} aria-label={`Edit ${r.row_key}`}>Edit</button>{" "}
                     <button className="secondary" onClick={() => remove(String(r.row_key))} disabled={!user} aria-label={`Delete ${r.row_key}`}>Delete</button>
                   </td>
                   {shown.map((c) => <td key={c.name}>{String(r[c.name] ?? "")}</td>)}
@@ -159,8 +161,20 @@ function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: Table
           </table>
         </div>
       )}
-      <Tabs tabs={["Add a row", "Add many rows"] as AddMode[]} value={mode} onChange={setMode} />
-      {mode === "Add a row" ? (
+      {editing ? (
+        <EditRow
+          key={String(editing.row_key)}
+          spec={spec}
+          specs={specs}
+          row={editing}
+          options={options.data ?? {}}
+          onDone={(text) => (setEditing(null), text && (setMsg({ ok: true, text }), rows.reload(), onChanged()))}
+          onError={(text) => setMsg({ ok: false, text })}
+        />
+      ) : (
+        <Tabs tabs={["Add a row", "Add many rows"] as AddMode[]} value={mode} onChange={setMode} />
+      )}
+      {editing ? null : mode === "Add a row" ? (
         <AddRow
           spec={spec}
           specs={specs}
@@ -176,6 +190,56 @@ function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: Table
         />
       )}
     </div>
+  );
+}
+
+/** Step 34: change any value of a row in one form; identifying fields cannot change. */
+function EditRow({ spec, specs, row, options, onDone, onError }: {
+  spec: TableSpec;
+  specs: TableSpec[];
+  row: Row;
+  options: Record<string, { value: string; label: string }[]>;
+  onDone: (text: string) => void;
+  onError: (text: string) => void;
+}) {
+  const { datasetId, user } = useSettings();
+  const original = Object.fromEntries(spec.columns.map((c) => [c.name, String(row[c.name] ?? "")]));
+  const [values, setValues] = useState<Record<string, string>>(original);
+  const changed = spec.columns.filter((c) => values[c.name] !== original[c.name]);
+
+  async function save() {
+    const r = await api.PATCH("/datasets/{dataset_id}/tables/{table}/rows", {
+      params: { path: { dataset_id: datasetId, table: spec.table } },
+      body: { row_key: String(row.row_key), values: Object.fromEntries(changed.map((c) => [c.name, values[c.name]])), user },
+    });
+    if (r.error || !r.data) return onError(problem(r.error));
+    const list = r.data.changed.map((c) => `${c.field}: '${c.old}' → '${c.new}'`).join("; ");
+    onDone(`Saved ${row.row_key}: ${list}. Scores are recalculated.${cleared(r.data.cleared_signoffs)}`);
+  }
+
+  return (
+    <form className="addrow" aria-label={`Edit ${row.row_key}`} onSubmit={(e) => { e.preventDefault(); save(); }}>
+      <div className="small" style={{ gridColumn: "1 / -1" }}>
+        <b>Editing {String(row.row_key)}</b> <span className="muted">· fields marked * identify the row and cannot change; delete and add the row instead.</span>
+      </div>
+      {spec.columns.map((c) =>
+        c.key ? (
+          <div key={c.name}>
+            <label className="small" htmlFor={`e-${c.name}`}>{c.name} *</label>
+            <input id={`e-${c.name}`} value={values[c.name]} readOnly disabled />
+          </div>
+        ) : (
+          <Field key={c.name} idPrefix="e" column={c} value={values[c.name]} options={c.refers_to ? (options[c.refers_to] ?? []) : undefined}
+            referredTitle={specs.find((x) => x.table === c.refers_to)?.title}
+            onChange={(v) => setValues((vs) => ({ ...vs, [c.name]: v }))} />
+        ),
+      )}
+      <div style={{ gridColumn: "1 / -1" }} className="row">
+        <button type="submit" disabled={!user || changed.length === 0}>Save {changed.length || ""} change{changed.length === 1 ? "" : "s"}</button>
+        <button type="button" className="secondary" onClick={() => onDone("")}>Cancel</button>
+        {!user && <span className="small muted">Enter your name in the sidebar to save.</span>}
+      </div>
+    </form>
   );
 }
 
@@ -302,14 +366,15 @@ function example(help: string): string {
   return m ? m[1] : "";
 }
 
-function Field({ column, value, options, referredTitle, onChange }: {
+function Field({ column, value, options, referredTitle, onChange, idPrefix = "f" }: {
+  idPrefix?: string;
   column: ColumnSpec;
   value: string;
   options?: { value: string; label: string }[];
   referredTitle?: string;
   onChange: (v: string) => void;
 }) {
-  const id = `f-${column.name}`;
+  const id = `${idPrefix}-${column.name}`;
   const hint = [column.help, column.kind !== "text" ? `(${column.kind}${column.kind === "date" ? ", YYYY-MM-DD" : ""})` : ""].filter(Boolean).join(" ");
   const label = <label htmlFor={id} className="small" title={hint}>{column.name}{column.key ? " *" : ""}</label>;
   if (column.choices.length > 0 || options) {

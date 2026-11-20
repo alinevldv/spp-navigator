@@ -447,6 +447,63 @@
           }
         }
       },
+      "patch": {
+        "summary": "Edit Row",
+        "description": "Change several values of one row; all are checked before any is saved (step 34).",
+        "operationId": "edit_row_datasets__dataset_id__tables__table__rows_patch",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Table"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditRowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditRowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "summary": "Delete Table Row",
         "description": "Delete one row; refused while other rows still point to it.",
@@ -5073,6 +5130,57 @@
         ],
         "title": "EditResponse"
       },
+      "EditRowRequest": {
+        "properties": {
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_key",
+          "values",
+          "user"
+        ],
+        "title": "EditRowRequest"
+      },
+      "EditRowResponse": {
+        "properties": {
+          "changed": {
+            "items": {
+              "$ref": "#/components/schemas/FieldChange"
+            },
+            "type": "array",
+            "title": "Changed"
+          },
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changed",
+          "cleared_signoffs"
+        ],
+        "title": "EditRowResponse"
+      },
       "EvaluateRequest": {
         "properties": {
           "chain": {
@@ -5164,6 +5272,29 @@
           "group_ids"
         ],
         "title": "ExportRequest"
+      },
+      "FieldChange": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old": {
+            "type": "string",
+            "title": "Old"
+          },
+          "new": {
+            "type": "string",
+            "title": "New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "old",
+          "new"
+        ],
+        "title": "FieldChange"
       },
       "GroupImpact": {
         "properties": {

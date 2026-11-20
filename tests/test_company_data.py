@@ -332,3 +332,38 @@ def test_api_bulk_preview_then_apply():
     assert applied["added"] == 2
     assert client.post(url, json={"text": "colour\nred\n"}).status_code == 422
     assert client.post(url, json={"text": text, "apply": True}).status_code == 422  # who is adding?
+
+
+# ---- step 34: edit a row in place --------------------------------------------------------------
+
+
+def test_edit_row_checks_every_value_before_saving_any(engine, blank, cfg):
+    build_small_company(engine, blank, cfg)
+    with pytest.raises(ValueError, match="not a valid number"):
+        db.update_values(engine, blank, "supply_links", "Q01 | FinProdMan | Finished product | T1",
+                         {"activation_time_days": "30", "volume_share_pct": "lots"}, USER, cfg)  # fmt: skip
+    row = db.rows_for_editing(engine, blank, "supply_links")[0]
+    assert row["activation_time_days"] == ""  # nothing saved
+    with pytest.raises(ValueError, match="identifies the row"):
+        db.update_values(engine, blank, "sites", "T1", {"site_id": "T2"}, USER, cfg)
+
+
+def test_edit_row_saves_changed_values_each_logged(engine, blank, cfg):
+    build_small_company(engine, blank, cfg)
+    db.sign_off(engine, blank, "Q01", "Supply chain map", USER, cfg)
+    changed, cleared = db.update_values(
+        engine,
+        blank,
+        "sites",
+        "T1",
+        {"site_id": "T1", "name": "Test plant", "city": "Leiden", "gmp_status": "GMP valid"},
+        USER,
+        cfg,
+    )
+    assert changed == [
+        {"field": "city", "old": "Utrecht", "new": "Leiden"},
+        {"field": "gmp_status", "old": "", "new": "GMP valid"},
+    ]
+    assert [c["section"] for c in cleared] == ["Supply chain map"]
+    edits = [c for c in db.change_history(engine, blank) if c["action"] == "edit"]
+    assert {c["field"] for c in edits} == {"city", "gmp_status"}

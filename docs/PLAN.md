@@ -495,6 +495,18 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 34: Edit rows in place
+
+**Goal:** change a row where it is shown, with all its fields visible, instead of one value at a time on another tab.
+
+- In Company data each row has "Edit": a form with every column (also those not shown in the table), with the same dropdowns and descriptions as when adding. Identifying fields are shown but cannot change (delete and re-add instead).
+- All changed values are checked first; if one is wrong, none is saved. Each saved value is logged on its own (so each can be undone, step 35) and clears the sign-offs of the sections that use the table.
+- "Edit a value" in Edit and sign-off stays for single changes.
+
+**Done when:** tests show a wrong value stopping the whole save, identifiers refused, and two changed values logged separately with the sign-off cleared; a browser test edits two fields of a product.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

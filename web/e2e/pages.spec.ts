@@ -135,6 +135,16 @@ test("company data: create an empty dataset, add a group and a product, see it s
   await products.getByRole("button", { name: "Add row" }).click();
   await expect(page.getByText("Added X1.")).toBeVisible();
 
+  // Step 34: edit a row in place; the identifier cannot change.
+  await page.getByRole("button", { name: "Edit X1" }).click();
+  const edit = page.getByRole("form", { name: "Edit X1" });
+  await expect(edit.getByLabel("product_id *")).toBeDisabled();
+  await edit.getByLabel("trade_name").fill("Testolol 10 mg tablets");
+  await edit.getByLabel("markets").fill("DE; FR");
+  await edit.getByRole("button", { name: "Save 2 changes" }).click();
+  await expect(page.getByText(/Saved X1: trade_name: '' → 'Testolol 10 mg tablets'; markets: '' → 'DE; FR'/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Products rows" })).toContainText("Testolol 10 mg tablets");
+
   // A wrong value is refused with the reason.
   await tables.getByRole("button", { name: /Pack sizes/ }).click();
   const packs = page.getByRole("form", { name: "Add a row to Pack sizes" });

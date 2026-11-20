@@ -306,6 +306,23 @@ class BulkResponse(BaseModel):
     cleared_signoffs: list[dict[str, Any]]
 
 
+class EditRowRequest(BaseModel):
+    row_key: str
+    values: dict[str, str]
+    user: str
+
+
+class FieldChange(BaseModel):
+    field: str
+    old: str
+    new: str
+
+
+class EditRowResponse(BaseModel):
+    changed: list[FieldChange]
+    cleared_signoffs: list[dict[str, Any]]
+
+
 class DeleteRowResponse(BaseModel):
     cleared_signoffs: list[dict[str, Any]]
 
