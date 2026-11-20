@@ -2807,6 +2807,71 @@
         }
       }
     },
+    "/datasets/{dataset_id}/groups/{gid}/evidence-pack": {
+      "get": {
+        "summary": "Evidence Pack",
+        "description": "A zip for an inspection: plan, reasons, sign-offs, decisions, changes, requests (step 37).",
+        "operationId": "evidence_pack_datasets__dataset_id__groups__gid__evidence_pack_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "gid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Gid"
+            }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "User"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/tasks": {
       "get": {
         "summary": "Tasks",

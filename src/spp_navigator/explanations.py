@@ -441,6 +441,15 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "evidence_pack": e(
+            "Evidence pack",
+            "One zip file for an inspection or audit of one product group: the current plan in EMA's template (or, if "
+            "it cannot be exported yet, what blocks it), every score with the rule, its source and the inputs used, "
+            "who signed which section and when, reviewer decisions with their reasons, the changes to the data the plan "
+            "uses (the group, its products, sites, MAH and procedures), the stored plan versions and the authority "
+            "requests that included it.",
+            "Company tool (PLAN.md step 37); R-G-8",
+        ),
         "plan_checklist": e(
             "Checklist",
             "For one product group, the steps from a new product to a plan that can be exported, in the order to do "

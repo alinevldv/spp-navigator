@@ -858,6 +858,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/groups/{gid}/evidence-pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evidence Pack
+         * @description A zip for an inspection: plan, reasons, sign-offs, decisions, changes, requests (step 37).
+         */
+        get: operations["evidence_pack_datasets__dataset_id__groups__gid__evidence_pack_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/tasks": {
         parameters: {
             query?: never;
@@ -4429,6 +4449,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ChecklistStep"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evidence_pack_datasets__dataset_id__groups__gid__evidence_pack_get: {
+        parameters: {
+            query?: {
+                user?: string;
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                gid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

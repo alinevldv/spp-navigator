@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { GroupPicker } from "@/components/GroupPicker";
 import { Loading } from "@/components/ui";
-import { api, unwrap } from "@/lib/api";
+import { API_URL, api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
@@ -87,7 +87,7 @@ function SaveVersion({ groups }: { groups: string[] }) {
 
 function Export() {
   const params = useSearchParams();
-  const { datasetId, asOf } = useSettings();
+  const { datasetId, asOf, user } = useSettings();
   const [gid, setGid] = useState(params.get("group") ?? "G01");
   const [extra, setExtra] = useState<string[]>([]);
   const [done, setDone] = useState<{ format: string; seconds: string } | null>(null);
@@ -131,6 +131,14 @@ function Export() {
       </p>
       <div className="row">
         <GroupPicker value={gid} onChange={(g) => (setGid(g), setExtra([]), setDone(null))} inScopeOnly />
+        <a
+          className="button secondary"
+          href={`${API_URL}/datasets/${datasetId}/groups/${gid}/evidence-pack?as_of=${asOf}&user=${encodeURIComponent(user || "unknown")}`}
+          download
+        >
+          Download evidence pack
+        </a>
+        <Info k="evidence_pack" />
       </div>
       <Loading error={check.error} loading={check.loading && !check.data} />
       {check.data && (

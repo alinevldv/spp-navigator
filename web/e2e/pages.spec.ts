@@ -280,3 +280,11 @@ test("checklist: G04's next step is its management measures, and the link opens 
   await next.getByRole("link").click();
   await expect(page).toHaveURL(/\/plan\?group=G04/);
 });
+
+test("export page offers the evidence pack for the chosen group", async ({ page }) => {
+  await page.goto("/export?group=G01");
+  const link = page.getByRole("link", { name: "Download evidence pack" });
+  await expect(link).toHaveAttribute("href", /\/datasets\/1\/groups\/G01\/evidence-pack\?as_of=2026-11-19/);
+  const response = await page.request.get((await link.getAttribute("href"))!);
+  expect(response.headers()["content-type"]).toBe("application/zip");
+});

@@ -64,6 +64,7 @@ from spp_navigator.database import (
     plan_version_file,
     record_review_decision,
     rename_dataset,
+    review_decision_history,
     rows_for_editing,
     save_chain_draft,
     save_data_gap,
@@ -79,6 +80,7 @@ from spp_navigator.database import (
 from spp_navigator.decisions import apply_decisions, decision_problems, review_fingerprint
 from spp_navigator.dependencies import site_dependencies
 from spp_navigator.early_warning import stock_warnings, tender_contracts
+from spp_navigator.evidence import evidence_files, related_changes
 from spp_navigator.explanations import explanations
 from spp_navigator.export import export_spp
 from spp_navigator.loaders import Dataset
@@ -806,6 +808,37 @@ def create_app(db_url: str | None = None) -> FastAPI:
             ds, result, e.cfg, export_blockers([gid], ds, results), signoff_status(ds, e.cfg, gid)
         )
         return [asdict(i) for i in items]
+
+    @app.get("/datasets/{dataset_id}/groups/{gid}/evidence-pack", response_class=Response)
+    def evidence_pack(
+        dataset_id: int, gid: str, user: str = "", as_of: date = AsOf, e: Engine = Depends(engine)
+    ):
+        """A zip for an inspection: plan, reasons, sign-offs, decisions, changes, requests (step 37)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        result = group_or_404(results, gid)
+        files = evidence_files(
+            dataset_name=dataset_out(e, dataset_id)["name"],
+            gid=gid,
+            result=result,
+            as_of=as_of,
+            generated_at=datetime.now(),
+            user=user or "unknown",
+            export=export_spp([gid], ds, results, e.cfg, as_of),
+            signoffs=signoff_status(ds, e.cfg, gid),
+            decisions=review_decision_history(e.db, dataset_id, gid),
+            changes=related_changes(ds, gid, change_history(e.db, dataset_id, limit=100_000)),
+            versions=list_plan_versions(e.db, dataset_id, gid),
+            requests=[r for r in list_requests(e.db, dataset_id) if gid in r["group_ids"]],
+        )
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, content in files.items():
+                z.writestr(f"evidence_{gid}/{name}", content)
+        return Response(
+            buffer.getvalue(),
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="evidence_{gid}_{as_of.isoformat()}.zip"'},
+        )
 
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):

@@ -1109,6 +1109,30 @@ def latest_review_decisions(engine: Engine, dataset_id: int) -> list[dict]:
     return list(latest.values())
 
 
+def review_decision_history(engine: Engine, dataset_id: int, group_id: str) -> list[dict]:
+    """Every decision ever made on one group's review case, oldest first (for the evidence pack)."""
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(ReviewDecisionRecord)
+            .where(
+                ReviewDecisionRecord.dataset_id == dataset_id,
+                ReviewDecisionRecord.product_group_id == group_id,
+            )
+            .order_by(ReviewDecisionRecord.id)
+        )
+        return [
+            {
+                "decided_at": r.decided_at,
+                "user": r.user,
+                "computed_level": r.computed_level,
+                "decided_level": r.decided_level,
+                "reason": r.reason,
+                "fingerprint": r.fingerprint,
+            }
+            for r in rows
+        ]
+
+
 # ---- data-gap justifications (R-G-8) ------------------------------------------------------------
 
 

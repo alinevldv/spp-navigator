@@ -533,6 +533,21 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 37: Evidence pack for an inspection
+
+**Goal:** answer an auditor's "show me how this plan was made" with one file.
+
+- On the Export page, "Download evidence pack" gives a zip for the chosen product group:
+  - the plan in EMA's template (Word and PDF), or `export_blocked.txt` with what blocks it (R-G-8, R-MM-1);
+  - `scores_and_reasons.csv`: every score with its rule, source and the inputs used (the "why");
+  - `signoffs.csv`, `review_decisions.csv` (every decision, with reasons), `plan_versions.csv`, `authority_requests.csv`;
+  - `change_history.csv`: the changes to the data the plan uses: the group, its products, its sites (supply chain and key inputs), its MAH and its procedures, plus sign-offs naming the group;
+  - `README.txt`: what is inside, the dataset, the assessment date, who generated it and when.
+
+**Done when:** tests show the related IDs and changes picked correctly (another group's site left out), and the pack for G01 holding the plan, the reasons with R-G-1 to R-FC-1 and a site edit, while G04's pack explains the block; a browser test downloads it from the Export page.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
