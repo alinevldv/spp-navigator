@@ -159,7 +159,7 @@ test("company data: create an empty dataset, add a group and a product, see it s
   await expect(page.getByText(/'lots' is not a valid whole number/)).toBeVisible();
 
   await page.goto("/");
-  await expect(page.getByRole("row", { name: /Q01 Testolol Tablet/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Q01 .*Testolol Tablet/ })).toBeVisible(); // a near-threshold flag may sit after the ID
 });
 
 test("company data: paste rows from Excel, check them, add the good ones", async ({ page }) => {
@@ -337,4 +337,37 @@ test("suppliers: a supplier reports an interruption, the company accepts it as a
   await expect(page.getByText(/change\(s\) accepted: the data is updated/)).toBeVisible();
   await page.getByRole("tab", { name: "Outbox" }).click();
   await expect(page.getByRole("region", { name: "Outbox" })).toContainText("please confirm your supply data for Rhône Synthèse SAS");
+});
+
+test("dashboard: scope and class filters, country share, near flag, matrix, tasks and suppliers", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const table = page.getByRole("region", { name: "Product groups" });
+  await expect(page.getByRole("button", { name: /In scope 19/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(table.getByRole("row", { name: /^G01 Amoxicillin Hard capsule HIGH patient impact HIGH, supply risk HIGH/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /^HIGH 8/ }).click(); // hide HIGH
+  await expect(table.getByRole("row", { name: /^G01 / })).toHaveCount(0);
+  await page.getByRole("button", { name: /^HIGH 8/ }).click();
+
+  await page.getByLabel("Marketed in").selectOption("PT");
+  await expect(table.getByRole("columnheader", { name: /Share PT %/ })).toBeVisible();
+  await expect(table.getByRole("row", { name: /^G01 / })).toContainText("55.0");
+  await page.getByLabel("Marketed in").selectOption("");
+
+  await table.getByRole("button", { name: /Near the threshold: one more counted notification \(5 -> 6\)/ }).hover();
+  await expect(page.getByRole("tooltip")).toContainText("supply risk MEDIUM → HIGH");
+
+  await page.getByRole("button", { name: /Patient impact LOW, supply risk LOW: 3 product group/ }).click();
+  await expect(table.getByRole("row")).toHaveCount(4); // header + G03, G20, G21
+  await page.getByRole("button", { name: "Show all" }).click();
+
+  await page.getByRole("button", { name: /Out of scope 2/ }).click();
+  await expect(table.getByRole("columnheader", { name: /Why no SPP is needed/ })).toBeVisible();
+  await expect(table.getByRole("row")).toHaveCount(3);
+
+  await expect(page.getByRole("list", { name: "Most urgent tasks" })).toContainText("Stock below one month: Amoxicillin");
+  const suppliers = page.getByRole("list", { name: "Suppliers" });
+  await page.getByLabel("Sort suppliers").selectOption("review");
+  await expect(suppliers.getByRole("listitem").first()).toBeVisible();
 });

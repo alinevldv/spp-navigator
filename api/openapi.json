@@ -7756,6 +7756,22 @@
             "title": "Near Threshold",
             "default": false
           },
+          "near_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Near Reasons",
+            "default": []
+          },
+          "share_by_country": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Share By Country",
+            "default": {}
+          },
           "data_gaps": {
             "type": "integer",
             "title": "Data Gaps"
@@ -9010,6 +9026,11 @@
                 "type": "null"
               }
             ]
+          },
+          "open_proposals": {
+            "type": "integer",
+            "title": "Open Proposals",
+            "default": 0
           }
         },
         "type": "object",

@@ -41,6 +41,8 @@ class PortfolioRow(BaseModel):
     completeness_issues: int
     completeness_pct: int | None = None  # share of required plan fields filled or justified (step 13)
     near_threshold: bool = False  # a small change would move one of its scores (step 14)
+    near_reasons: list[str] = []  # those small changes, in words
+    share_by_country: dict[str, float] = {}  # R-PI-2 share per EU country, in %
     data_gaps: int
     scope_reason: str
 
@@ -888,6 +890,7 @@ class SupplierSiteOut(BaseModel):
     next_due: date | None
     status: str  # no contact, never confirmed, waiting for answer, overdue, due, confirmed
     open_request: OpenRequestOut | None
+    open_proposals: int = 0  # changes from this supplier's answers waiting for review
 
 
 class SupplierOverview(BaseModel):

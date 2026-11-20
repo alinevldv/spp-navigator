@@ -606,7 +606,7 @@ Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an auto
 
 **Goal:** opening the site shows a sign-in window; testers get in with one click and no credentials.
 
-- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 42, proposal).
+- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 43, proposal).
 - The choice is remembered in the browser; "Sign out" in the sidebar shows the window again. The training tour starts after signing in.
 - Supplier links open without the window and without the company menu.
 
@@ -614,11 +614,28 @@ Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an auto
 
 ---
 
+## ☑ Step 42: Dashboard as the first page
+
+**Goal:** the first page shows only what matters, once.
+
+Asked by the owner (2026-11-20).
+
+- **Filters, each shown once:** In scope / Out of scope (with counts); when in scope, the classes HIGH, MEDIUM, LOW (with counts) can be switched on and off; a country filter. The "needs review" and "export blocked" tiles are gone from this page (still in My tasks, the product page and Export).
+- **Table:** the group ID with a small white warning flag when the product is near a threshold; hovering or tabbing to it says which small change would move which score, and the final class if it moves (step 14, no new rule). The active substance in bold, its form underneath in small italics. The final class as a large badge with "patient impact × supply risk" underneath; the separate patient, supply and review columns are gone. Share, notifications, completeness, issues and data gaps stay, narrower. With a country chosen, the share column shows that country's R-PI-2 share (EU countries only, Q11). Out of scope shows why no SPP is needed.
+- **Risk matrix:** a heat map: each cell shows only its count, shaded by that count and coloured by the final class it gives (matrix M), so it stays readable with thousands of products. Clicking a cell filters the table.
+- **My tasks** (step 31): urgent, soon and to-do counts and the most urgent items, with a link to all.
+- **Supplier answers** (step 40): every supplier with its status or changes to review, sorted unanswered first, to review first, or by site.
+- The sub-tab is now called "Dashboard"; it still fits one screen.
+
+**Done when:** tests show the per-country shares and the near-threshold reasons with what they move (G05: one more notification moves supply risk MEDIUM → HIGH), and changes to review counted per supplier; a browser test uses the scope and class filters, the PT share, the flag's hover text, a matrix cell, the out-of-scope view, tasks and supplier sorting; all pages still pass the accessibility and one-screen checks.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 42 to 44.
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 43 to 45.
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).

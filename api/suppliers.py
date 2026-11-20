@@ -113,6 +113,12 @@ def register(app: FastAPI) -> None:
         e, ds = engine(request), loaded(request, dataset_id)
         requests = db.list_supplier_requests(e.db, dataset_id)
         today = datetime.now().date()
+        proposals = db.list_supplier_proposals(e.db, dataset_id)
+        by_request = {r["id"]: r["site_id"] for r in requests}
+        waiting: dict[str, int] = {}
+        for p in proposals:
+            if p["status"] == "open":
+                waiting[by_request[p["request_id"]]] = waiting.get(by_request[p["request_id"]], 0) + 1
         rows = []
         for site in external_sites(ds):
             st = site_status(site, requests, today, e.cfg)
@@ -128,6 +134,7 @@ def register(app: FastAPI) -> None:
                     "last_confirmed": st["last_confirmed"],
                     "next_due": st["next_due"],
                     "status": st["status"],
+                    "open_proposals": waiting.get(site["site_id"], 0),
                     "open_request": None
                     if not open_
                     else {
@@ -138,7 +145,6 @@ def register(app: FastAPI) -> None:
                     },
                 }
             )
-        proposals = db.list_supplier_proposals(e.db, dataset_id)
         return {
             "enabled": db.supplier_programme_enabled(e.db, dataset_id),
             "sending_enabled": sending_enabled(),

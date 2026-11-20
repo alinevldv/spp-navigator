@@ -11,7 +11,7 @@ from .decisions import review_open
 from .levels import Level
 from .loaders import Dataset
 from .rules import notification_decisions
-from .sensitivity import is_near
+from .sensitivity import sensitivity
 
 # ESMP point-in-supply-chain codes in process order (SPP_REQUIREMENTS.md section 6).
 STEP_NAMES = {
@@ -47,6 +47,8 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = Non
             {c.strip() for p in products for c in (p.get("markets") or "").split(";") if c.strip()}
         )
         in_scope = r["in_scope"]
+        # What would move a score (step 14), in words, for the "near the threshold" flag's hover text.
+        near = [_near_text(c) for c in sensitivity(r, cfg) if c.near] if in_scope and cfg is not None else []
         rows.append(
             {
                 "group": gid,
@@ -62,9 +64,14 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = Non
                 "needs_review": review_open(r) if in_scope else False,
                 "review_status": r.get("review_status") if in_scope else None,
                 "eu_share_pct": round(r["eu_share_pct"], 1) if in_scope else None,
+                # R-PI-2 share per EU country, for the dashboard's country filter (EU-27 only, Q11).
+                "share_by_country": {c: round(v, 1) for c, v in r.get("market_share_by_country", {}).items()}
+                if in_scope
+                else {},
                 "notifications": r["notification_count"] if in_scope else None,
                 "completeness_issues": len(r.get("completeness_issues", [])),
-                "near_threshold": is_near(r, cfg) if in_scope and cfg is not None else False,
+                "near_threshold": bool(near),
+                "near_reasons": near,
                 "completeness_pct": (
                     completeness_percent(plan_sections(ds, r, cfg)) if in_scope and cfg is not None else None
                 ),
@@ -73,6 +80,18 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = Non
             }
         )
     return rows
+
+
+_SCORE_NAMES = {"PI-2": "market share level", "SC": "supply risk"}
+
+
+def _near_text(change) -> str:
+    """'one more counted notification (5 -> 6): supply risk MEDIUM → HIGH (final class HIGH)'."""
+    score = _SCORE_NAMES.get(change.score, change.score)
+    text = f"{change.description}: {score} {change.score_before} → {change.score_after}"
+    if change.final_before != change.final_after:
+        text += f", final class {change.final_before} → {change.final_after}"
+    return text
 
 
 def summary_counts(rows: list[dict]) -> dict[str, int]:

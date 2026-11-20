@@ -2648,6 +2648,18 @@ export interface components {
              * @default false
              */
             near_threshold: boolean;
+            /**
+             * Near Reasons
+             * @default []
+             */
+            near_reasons: string[];
+            /**
+             * Share By Country
+             * @default {}
+             */
+            share_by_country: {
+                [key: string]: number;
+            };
             /** Data Gaps */
             data_gaps: number;
             /** Scope Reason */
@@ -3094,6 +3106,11 @@ export interface components {
             /** Status */
             status: string;
             open_request: components["schemas"]["OpenRequestOut"] | null;
+            /**
+             * Open Proposals
+             * @default 0
+             */
+            open_proposals: number;
         };
         /** SupplyMap */
         SupplyMap: {
