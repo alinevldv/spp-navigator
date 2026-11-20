@@ -50,7 +50,8 @@ def project(
     """The projection for one group, or None without stock data.
 
     lost_share and stop_months model a site stop (stress test): for the first stop_months months the
-    planned receipts are cut by lost_share (0.4 = the site made 40% of the volume), then they are back.
+    planned receipts are cut by lost_share (0.4 = the site made 40% of the volume), then they are back;
+    a partly stopped month is cut in proportion.
     """
     stock = ds.rows_for_group("stock_positions", gid)
     if not stock:
@@ -69,7 +70,9 @@ def project(
     demands = [demand * shape.get(int(m[-2:]), 1.0) for m in months]
     for i, m in enumerate(months):
         start = units
-        receipts = plan.get(m, 0) * ((1 - lost_share) if i < stop_months else 1.0)
+        # The part of this month the site is down (a two-week stop cuts half a month's receipts).
+        down = min(1.0, max(0.0, stop_months - i))
+        receipts = plan.get(m, 0) * (1 - lost_share * down)
         need = demands[i]
         available = start + receipts
         short = max(0.0, need - available)

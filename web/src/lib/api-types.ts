@@ -1241,6 +1241,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/risk-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Risk Events
+         * @description Recorded risk events, the sites they hit and what they would do to supply (step 48).
+         */
+        get: operations["risk_events_datasets__dataset_id__risk_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/tasks": {
         parameters: {
             query?: never;
@@ -2265,6 +2285,54 @@ export interface components {
         /** EvaluateRequest */
         EvaluateRequest: {
             chain: components["schemas"]["Chain"];
+        };
+        /** EventImpactOut */
+        EventImpactOut: {
+            /** Group Id */
+            group_id: string;
+            /** Final Class */
+            final_class: string;
+            /** Site Id */
+            site_id: string;
+            /** Lost Share Pct */
+            lost_share_pct: number;
+            /** Survive Months */
+            survive_months: number | null;
+            /** Back After Months */
+            back_after_months: number;
+            /** How Back */
+            how_back: string;
+            /** Gap Months */
+            gap_months: number;
+            /** Short Units */
+            short_units: number;
+        };
+        /** EventViewOut */
+        EventViewOut: {
+            /** Event Id */
+            event_id: string;
+            /** Title */
+            title: string;
+            /** Kind */
+            kind: string;
+            /** Severity */
+            severity: string;
+            /** Status */
+            status: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** Expected End */
+            expected_end: string | null;
+            /** Months */
+            months: number;
+            /** Matched By */
+            matched_by: string;
+            /** Sites */
+            sites: string[];
+            /** Impacts */
+            impacts: components["schemas"]["EventImpactOut"][];
+            /** Expected Shortage */
+            expected_shortage: boolean;
         };
         /** Explanation */
         Explanation: {
@@ -6347,6 +6415,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StressTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    risk_events_datasets__dataset_id__risk_events_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventViewOut"][];
                 };
             };
             /** @description Validation Error */

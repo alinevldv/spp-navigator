@@ -3914,6 +3914,63 @@
         }
       }
     },
+    "/datasets/{dataset_id}/risk-events": {
+      "get": {
+        "summary": "Risk Events",
+        "description": "Recorded risk events, the sites they hit and what they would do to supply (step 48).",
+        "operationId": "risk_events_datasets__dataset_id__risk_events_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventViewOut"
+                  },
+                  "title": "Response Risk Events Datasets  Dataset Id  Risk Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/tasks": {
       "get": {
         "summary": "Tasks",
@@ -6730,6 +6787,156 @@
           "chain"
         ],
         "title": "EvaluateRequest"
+      },
+      "EventImpactOut": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "lost_share_pct": {
+            "type": "number",
+            "title": "Lost Share Pct"
+          },
+          "survive_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survive Months"
+          },
+          "back_after_months": {
+            "type": "number",
+            "title": "Back After Months"
+          },
+          "how_back": {
+            "type": "string",
+            "title": "How Back"
+          },
+          "gap_months": {
+            "type": "number",
+            "title": "Gap Months"
+          },
+          "short_units": {
+            "type": "integer",
+            "title": "Short Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "final_class",
+          "site_id",
+          "lost_share_pct",
+          "survive_months",
+          "back_after_months",
+          "how_back",
+          "gap_months",
+          "short_units"
+        ],
+        "title": "EventImpactOut"
+      },
+      "EventViewOut": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "expected_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected End"
+          },
+          "months": {
+            "type": "number",
+            "title": "Months"
+          },
+          "matched_by": {
+            "type": "string",
+            "title": "Matched By"
+          },
+          "sites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "impacts": {
+            "items": {
+              "$ref": "#/components/schemas/EventImpactOut"
+            },
+            "type": "array",
+            "title": "Impacts"
+          },
+          "expected_shortage": {
+            "type": "boolean",
+            "title": "Expected Shortage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "title",
+          "kind",
+          "severity",
+          "status",
+          "starts_on",
+          "expected_end",
+          "months",
+          "matched_by",
+          "sites",
+          "impacts",
+          "expected_shortage"
+        ],
+        "title": "EventViewOut"
       },
       "Explanation": {
         "properties": {

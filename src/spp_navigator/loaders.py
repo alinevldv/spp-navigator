@@ -189,6 +189,20 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
     ),
     "supplier_contacts": ("site_id", "name", "email", "phone", "confirm_every_days"),
     "supply_plan": ("product_group_id", "month", "planned_units", "kind", "status", "note"),
+    "risk_events": (
+        "event_id",
+        "title",
+        "kind",
+        "country",
+        "city",
+        "site_ids",
+        "starts_on",
+        "expected_end",
+        "severity",
+        "source",
+        "status",
+        "notes",
+    ),
     "supply_links": (
         "product_group_id",
         "step_code",
@@ -245,6 +259,8 @@ DATE_COLUMNS = {
     "as_of",
     "contract_end",
     "confirmed_on",
+    "starts_on",
+    "expected_end",
 }
 BOOL_COLUMNS = {  # Y / N
     "active",

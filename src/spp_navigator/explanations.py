@@ -454,6 +454,17 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "risk_events": e(
+            "Risk events",
+            "Events that may disrupt supply, such as a natural disaster, an authority's action against a site, a "
+            "quality problem or port congestion, recorded or imported by you (Company data → Risk events). An event "
+            "hits the sites it names; if it names none, the sites in its city; if it gives no city, every site in "
+            "its country. For each product a hit site supplies, the stress test gives the share lost, how long stock "
+            "lasts and how long a backup takes. Supply is back when the event ends or the backup is ready, whichever "
+            "comes first; a shortage is expected if stock runs out before that or the stock outlook cannot meet "
+            "demand meanwhile. Such events become tasks: urgent when active, soon when watched.",
+            "A company tool in SPP Navigator, not an EMA rule; a local stand-in for live risk feeds",
+        ),
         "import_inbox": e(
             "Import inbox",
             "Regular exports from other systems, such as the ERP stock report or the regulatory system's product list, "
@@ -702,6 +713,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "risk_events": "Events you record that may disrupt supply, matched to your sites, with the products that would run short.",
         "import_inbox": "Exports from ERP or the regulatory system, mapped to tables and previewed. Nothing changes until you apply.",
         "projection": "Stock month by month from planned receipts and seasonal demand. Red: stock runs out; amber: below target.",
         "stress_test": "Each site stopped in turn: how long stock lasts (survive) against how long until supply is back (recover).",

@@ -93,6 +93,7 @@ from spp_navigator.recovery import recovery_options
 from spp_navigator.reference import UnionList, load_union_list_details
 from spp_navigator.requests_workflow import can_submit, checklist, deadline, hours_left
 from spp_navigator.review import demo_new_version, review_triggers
+from spp_navigator.risk_events import event_views
 from spp_navigator.search import search
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
@@ -895,6 +896,15 @@ def create_app(db_url: str | None = None) -> FastAPI:
             "horizon_months": found["horizon_months"],
         }
 
+    @app.get("/datasets/{dataset_id}/risk-events", response_model=list[schemas.EventViewOut])
+    def risk_events(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Recorded risk events, the sites they hit and what they would do to supply (step 48)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        return [
+            {**asdict(v), "expected_shortage": v.expected_shortage}
+            for v in event_views(ds, results, as_of, e.cfg)
+        ]
+
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):
         """Everything that needs someone's action, most urgent first (step 31)."""
@@ -911,6 +921,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
             **supplier_api.task_inputs(e, dataset_id, ds),
             stockouts=[p for g in in_scope if (p := project(ds, g, as_of, e.cfg)) and p.first_stockout],
             urgent_months=e.cfg["projection"]["urgent_within_months"],
+            events=[v for v in event_views(ds, results, as_of, e.cfg) if v.expected_shortage],
             as_of=as_of,
         )
         return {

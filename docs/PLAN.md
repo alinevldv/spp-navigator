@@ -704,6 +704,19 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 ---
 
+## ☑ Step 48: Risk-event register
+
+**Goal:** see what a disruption in the world would do to supply, from events the company records itself (no outside feeds, owner's decision).
+
+- **Data:** a new table `risk_events` (ID, title, kind, country, city, site IDs, start, expected end, severity, source, status watching / active / closed, notes), entered in Company data or pasted from a spreadsheet; fictional examples from `generate_dataset.py` (an import alert on S13 for six months, a typhoon warning near Hangzhou, port congestion in the Netherlands, a closed outage).
+- **Matching:** the sites an event names; if none, the sites in its city; if no city, every site in its country.
+- **Effect:** for each product a hit site supplies, the stress test (step 46) gives the share lost, how long stock lasts and how long a backup takes. Supply is back when the event ends or the backup is ready, whichever is first; a shortage is expected if stock runs out before that or the stock outlook cannot meet demand meanwhile (a partly stopped month cuts receipts in proportion).
+- **Risk events** sub-tab in Supply chain; an open event with an expected shortage becomes a task (urgent when active, soon when watched).
+
+**Done when:** tests show matching by named site, city and country, the S13 import alert leaving G04 short and listed first, closed and short events without effect, a long event waiting for a new site instead, and the urgent task; a browser test sees RE02 first and RE01 matched by city.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

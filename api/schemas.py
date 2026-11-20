@@ -1240,3 +1240,33 @@ class ImportBatchOut(BaseModel):
     problems: list[str]
     counts: dict[str, int]
     entries: list[ImportEntry]
+
+
+# ---- risk events (step 48) ----------------------------------------------------------------------
+
+
+class EventImpactOut(BaseModel):
+    group_id: str
+    final_class: str
+    site_id: str
+    lost_share_pct: float
+    survive_months: float | None
+    back_after_months: float
+    how_back: str
+    gap_months: float
+    short_units: int
+
+
+class EventViewOut(BaseModel):
+    event_id: str
+    title: str
+    kind: str
+    severity: str
+    status: str
+    starts_on: date | None
+    expected_end: date | None
+    months: float
+    matched_by: str
+    sites: list[str]
+    impacts: list[EventImpactOut]
+    expected_shortage: bool

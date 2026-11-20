@@ -1,0 +1,5 @@
+event_id,title,kind,country,city,site_ids,starts_on,expected_end,severity,source,status,notes
+RE01,"Typhoon warning, Zhejiang coast",natural disaster,CN,Hangzhou,,2026-11-25,2026-12-10,medium,news,watching,Fictional. Plants may close for a few days.
+RE02,Import alert on Hyderabad Synthon Unit III,regulatory action,IN,Hyderabad,S13,2026-11-10,2027-05-10,high,authority,active,Fictional. No EU release of material from this site until the alert is lifted.
+RE03,"Port congestion, Rotterdam",logistics,NL,,,2026-11-15,2026-12-15,low,logistics partner,watching,Fictional. Inbound containers delayed by about two weeks.
+RE04,"Power outage, Brno industrial park",other,CZ,Brno,S01,2026-03-02,2026-03-04,medium,site,closed,Fictional. Resolved; no supply impact.

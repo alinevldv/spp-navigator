@@ -35,6 +35,7 @@ def task_list(
     supplier_answers: dict[str, int] | None = None,
     suppliers_overdue: list[str] | None = None,
     stockouts: list | None = None,
+    events: list | None = None,
     urgent_months: int = 3,
     as_of=None,
 ) -> list[Task]:
@@ -89,6 +90,19 @@ def task_list(
                 f"{proj.short_units:,} units short over the next {len(proj.months)} months",
                 "Supply Chain",
                 f"/groups/{proj.group_id}",
+            )
+        )
+    for ev in events or []:  # step 48: a recorded risk event expected to cause a shortage
+        groups = sorted({i.group_id for i in ev.impacts if i.gap_months > 0 or i.short_units > 0})
+        tasks.append(
+            Task(
+                URGENT if ev.status == "active" else SOON,
+                "risk event",
+                "",
+                f"Risk event {ev.event_id}: {ev.title}",
+                f"shortage expected for {', '.join(groups)}",
+                "Supply Chain",
+                "/risk-events",
             )
         )
     for p in portfolio:  # Q2 and other undefined cases: a person must decide (step 12)

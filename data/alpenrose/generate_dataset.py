@@ -647,6 +647,17 @@ def write_samples():
                 status["FI"] = "Rx"  # new market notified in the regulatory system
             w.writerow([pid, f"RIM-{pid}", p[2], p[5], "; ".join(sorted(status)), "; ".join(f"{c}:{x}" for c, x in sorted(status.items()))])
 
+# ---------------------------------------------------------------- risk events (step 48)
+# Events the company records or imports itself (no outside feeds). Fictional. RE02 is an authority's
+# import alert on S13 for six months; RE01 a typhoon warning near S12 (matched by city); RE03 port
+# congestion in the Netherlands (matched by country); RE04 is closed.
+RISK_EVENTS = [
+    ("RE01", "Typhoon warning, Zhejiang coast", "natural disaster", "CN", "Hangzhou", "", "2026-11-25", "2026-12-10", "medium", "news", "watching", "Fictional. Plants may close for a few days."),
+    ("RE02", "Import alert on Hyderabad Synthon Unit III", "regulatory action", "IN", "Hyderabad", "S13", "2026-11-10", "2027-05-10", "high", "authority", "active", "Fictional. No EU release of material from this site until the alert is lifted."),
+    ("RE03", "Port congestion, Rotterdam", "logistics", "NL", "", "", "2026-11-15", "2026-12-15", "low", "logistics partner", "watching", "Fictional. Inbound containers delayed by about two weeks."),
+    ("RE04", "Power outage, Brno industrial park", "other", "CZ", "Brno", "S01", "2026-03-02", "2026-03-04", "medium", "site", "closed", "Fictional. Resolved; no supply impact."),
+]
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -728,6 +739,8 @@ def main():
                           avg_monthly_demand_units=int(demand), months_of_cover=cover, safety_stock_target_months=target))
     tables.append(write("stock_positions.csv", stock))
     tables.append(write("supply_plan.csv", supply_plan(stock)))
+    tables.append(write("risk_events.csv", [dict(event_id=e[0], title=e[1], kind=e[2], country=e[3], city=e[4], site_ids=e[5],
+        starts_on=e[6], expected_end=e[7], severity=e[8], source=e[9], status=e[10], notes=e[11]) for e in RISK_EVENTS]))
     tables.append(write("erp_material_map.csv", [dict(erp_material=e[0], erp_description=e[1], rim_product_code=e[2]) for e in ERP_MAP]))
     write_samples()
     key = answer_key(union, market)

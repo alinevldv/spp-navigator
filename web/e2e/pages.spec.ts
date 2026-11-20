@@ -30,6 +30,7 @@ const PAGES: [string, string][] = [
   ["/sub-tier", "Suppliers' sources"],
   ["/stress-test", "Stress test"],
   ["/import-inbox", "Import inbox"],
+  ["/risk-events", "Risk events"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -453,4 +454,15 @@ test("import inbox: an ERP stock report is previewed, then applied", async ({ pa
   await expect(preview.getByRole("row", { name: /G01 \| S30/ })).toContainText("on_hand_units");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText(/Applied erp_stock_report_2026-12-01.csv: 0 added, 5 changed, 0 removed, 3 left out/)).toBeVisible();
+});
+
+test("risk events: the import alert on S13 comes first and shows G04 short", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/risk-events");
+  const events = page.getByRole("region", { name: "Events" });
+  await expect(events.getByRole("row").nth(1)).toContainText("RE02");
+  await expect(events.getByRole("row").nth(1)).toContainText("shortage expected");
+  await expect(page.getByRole("region", { name: "Products hit" }).getByRole("row", { name: /G04/ })).toContainText("event ends");
+  await events.getByRole("button", { name: "RE01" }).click();
+  await expect(page.getByText(/Sites matched by city: S12/)).toBeVisible();
 });
