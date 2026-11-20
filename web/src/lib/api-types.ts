@@ -1062,6 +1062,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/sub-tier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sub Tier
+         * @description Suppliers' own sources: hidden single sources, shared sources, coverage (step 44).
+         */
+        get: operations["sub_tier_datasets__dataset_id__sub_tier_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/tasks": {
         parameters: {
             query?: never;
@@ -1467,6 +1487,18 @@ export interface components {
             contact: {
                 [key: string]: string;
             };
+            /**
+             * Sub Tier
+             * @default {}
+             */
+            sub_tier: {
+                [key: string]: components["schemas"]["SubTierAnswer"];
+            };
+            /**
+             * New Sub Tier
+             * @default []
+             */
+            new_sub_tier: components["schemas"]["NewSubTier"][];
         };
         /** ApplyChainRequest */
         ApplyChainRequest: {
@@ -2175,6 +2207,25 @@ export interface components {
             /** Gmp Status */
             gmp_status: string;
         };
+        /** FormSubTier */
+        FormSubTier: {
+            /** Row Key */
+            row_key: string;
+            /** Material */
+            material: string;
+            /** Input */
+            input: string;
+            /** Input Type */
+            input_type: string;
+            /** Source Name */
+            source_name: string;
+            /** Source City */
+            source_city: string;
+            /** Source Country */
+            source_country: string;
+            /** Single Source */
+            single_source: string;
+        };
         /** GroupImpact */
         GroupImpact: {
             /** Group Id */
@@ -2445,6 +2496,44 @@ export interface components {
             user: string;
             /** Received At */
             received_at?: string | null;
+        };
+        /** NewSubTier */
+        NewSubTier: {
+            /**
+             * Material
+             * @default
+             */
+            material: string;
+            /**
+             * Input
+             * @default
+             */
+            input: string;
+            /**
+             * Input Type
+             * @default other
+             */
+            input_type: string;
+            /**
+             * Source Name
+             * @default
+             */
+            source_name: string;
+            /**
+             * Source City
+             * @default
+             */
+            source_city: string;
+            /**
+             * Source Country
+             * @default
+             */
+            source_country: string;
+            /**
+             * Single Source
+             * @default N
+             */
+            single_source: string;
         };
         /** NewVersionRequest */
         NewVersionRequest: {
@@ -2976,6 +3065,92 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** SubSupplierOut */
+        SubSupplierOut: {
+            /** Source */
+            source: string;
+            /** Country */
+            country: string;
+            /** Inputs */
+            inputs: string[];
+            /** Via Sites */
+            via_sites: string[];
+            /** Groups */
+            groups: string[];
+            /** High Groups */
+            high_groups: string[];
+        };
+        /** SubTierAnswer */
+        SubTierAnswer: {
+            /**
+             * Input Type
+             * @default
+             */
+            input_type: string;
+            /**
+             * Source City
+             * @default
+             */
+            source_city: string;
+            /**
+             * Source Country
+             * @default
+             */
+            source_country: string;
+            /**
+             * Single Source
+             * @default
+             */
+            single_source: string;
+            /**
+             * Remove
+             * @default false
+             */
+            remove: boolean;
+        };
+        /** SubTierCoverage */
+        SubTierCoverage: {
+            /** Group Id */
+            group_id: string;
+            /** Sites External */
+            sites_external: number;
+            /** Sites Mapped */
+            sites_mapped: number;
+            /** Unmapped */
+            unmapped: string[];
+        };
+        /** SubTierFinding */
+        SubTierFinding: {
+            /** Group Id */
+            group_id: string;
+            /** Final Class */
+            final_class: string;
+            /** Step Code */
+            step_code: string;
+            /** Material */
+            material: string;
+            /** Input */
+            input: string;
+            /** Source */
+            source: string;
+            /** Country */
+            country: string;
+            /** Kind */
+            kind: string;
+            /** Sites Using */
+            sites_using: string[];
+            /** Sites Total */
+            sites_total: number;
+        };
+        /** SubTierView */
+        SubTierView: {
+            /** Findings */
+            findings: components["schemas"]["SubTierFinding"][];
+            /** Sub Suppliers */
+            sub_suppliers: components["schemas"]["SubSupplierOut"][];
+            /** Coverage */
+            coverage: components["schemas"]["SubTierCoverage"][];
+        };
         /** SubmitRequest */
         SubmitRequest: {
             /** User */
@@ -3038,6 +3213,21 @@ export interface components {
             vulnerability_types: string[];
             /** Root Causes */
             root_causes: string[];
+            /**
+             * Sub Tier
+             * @default []
+             */
+            sub_tier: components["schemas"]["FormSubTier"][];
+            /**
+             * Sub Tier Materials
+             * @default []
+             */
+            sub_tier_materials: string[];
+            /**
+             * Input Types
+             * @default []
+             */
+            input_types: string[];
         };
         /** SupplierOverview */
         SupplierOverview: {
@@ -5406,6 +5596,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sub_tier_datasets__dataset_id__sub_tier_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubTierView"];
                 };
             };
             /** @description Validation Error */

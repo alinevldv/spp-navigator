@@ -34,6 +34,7 @@ export const SECTIONS: Section[] = [
       { href: "/chain-constructor", label: "Constructor" },
       { href: "/supply-map", label: "Supply chain map" },
       { href: "/dependencies", label: "Single points of failure" },
+      { href: "/sub-tier", label: "Sub-tier" },
       { href: "/what-if", label: "What-if" },
       { href: "/suppliers", label: "Suppliers" },
     ],

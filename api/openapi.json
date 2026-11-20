@@ -3378,6 +3378,59 @@
         }
       }
     },
+    "/datasets/{dataset_id}/sub-tier": {
+      "get": {
+        "summary": "Sub Tier",
+        "description": "Suppliers' own sources: hidden single sources, shared sources, coverage (step 44).",
+        "operationId": "sub_tier_datasets__dataset_id__sub_tier_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubTierView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/tasks": {
       "get": {
         "summary": "Tasks",
@@ -4519,6 +4572,22 @@
             "type": "object",
             "title": "Contact",
             "default": {}
+          },
+          "sub_tier": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SubTierAnswer"
+            },
+            "type": "object",
+            "title": "Sub Tier",
+            "default": {}
+          },
+          "new_sub_tier": {
+            "items": {
+              "$ref": "#/components/schemas/NewSubTier"
+            },
+            "type": "array",
+            "title": "New Sub Tier",
+            "default": []
           }
         },
         "type": "object",
@@ -6444,6 +6513,54 @@
         ],
         "title": "FormSite"
       },
+      "FormSubTier": {
+        "properties": {
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "input": {
+            "type": "string",
+            "title": "Input"
+          },
+          "input_type": {
+            "type": "string",
+            "title": "Input Type"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_city": {
+            "type": "string",
+            "title": "Source City"
+          },
+          "source_country": {
+            "type": "string",
+            "title": "Source Country"
+          },
+          "single_source": {
+            "type": "string",
+            "title": "Single Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_key",
+          "material",
+          "input",
+          "input_type",
+          "source_name",
+          "source_city",
+          "source_country",
+          "single_source"
+        ],
+        "title": "FormSubTier"
+      },
       "GroupImpact": {
         "properties": {
           "group_id": {
@@ -7228,6 +7345,47 @@
           "user"
         ],
         "title": "NewRequest"
+      },
+      "NewSubTier": {
+        "properties": {
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": ""
+          },
+          "input": {
+            "type": "string",
+            "title": "Input",
+            "default": ""
+          },
+          "input_type": {
+            "type": "string",
+            "title": "Input Type",
+            "default": "other"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name",
+            "default": ""
+          },
+          "source_city": {
+            "type": "string",
+            "title": "Source City",
+            "default": ""
+          },
+          "source_country": {
+            "type": "string",
+            "title": "Source Country",
+            "default": ""
+          },
+          "single_source": {
+            "type": "string",
+            "title": "Single Source",
+            "default": "N"
+          }
+        },
+        "type": "object",
+        "title": "NewSubTier"
       },
       "NewVersionRequest": {
         "properties": {
@@ -8649,6 +8807,211 @@
         ],
         "title": "StockWarning"
       },
+      "SubSupplierOut": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "via_sites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Via Sites"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "high_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "High Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "country",
+          "inputs",
+          "via_sites",
+          "groups",
+          "high_groups"
+        ],
+        "title": "SubSupplierOut"
+      },
+      "SubTierAnswer": {
+        "properties": {
+          "input_type": {
+            "type": "string",
+            "title": "Input Type",
+            "default": ""
+          },
+          "source_city": {
+            "type": "string",
+            "title": "Source City",
+            "default": ""
+          },
+          "source_country": {
+            "type": "string",
+            "title": "Source Country",
+            "default": ""
+          },
+          "single_source": {
+            "type": "string",
+            "title": "Single Source",
+            "default": ""
+          },
+          "remove": {
+            "type": "boolean",
+            "title": "Remove",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SubTierAnswer"
+      },
+      "SubTierCoverage": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "sites_external": {
+            "type": "integer",
+            "title": "Sites External"
+          },
+          "sites_mapped": {
+            "type": "integer",
+            "title": "Sites Mapped"
+          },
+          "unmapped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unmapped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "sites_external",
+          "sites_mapped",
+          "unmapped"
+        ],
+        "title": "SubTierCoverage"
+      },
+      "SubTierFinding": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "final_class": {
+            "type": "string",
+            "title": "Final Class"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "input": {
+            "type": "string",
+            "title": "Input"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "sites_using": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sites Using"
+          },
+          "sites_total": {
+            "type": "integer",
+            "title": "Sites Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "final_class",
+          "step_code",
+          "material",
+          "input",
+          "source",
+          "country",
+          "kind",
+          "sites_using",
+          "sites_total"
+        ],
+        "title": "SubTierFinding"
+      },
+      "SubTierView": {
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/SubTierFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "sub_suppliers": {
+            "items": {
+              "$ref": "#/components/schemas/SubSupplierOut"
+            },
+            "type": "array",
+            "title": "Sub Suppliers"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/SubTierCoverage"
+            },
+            "type": "array",
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "findings",
+          "sub_suppliers",
+          "coverage"
+        ],
+        "title": "SubTierView"
+      },
       "SubmitRequest": {
         "properties": {
           "user": {
@@ -8812,6 +9175,30 @@
             },
             "type": "array",
             "title": "Root Causes"
+          },
+          "sub_tier": {
+            "items": {
+              "$ref": "#/components/schemas/FormSubTier"
+            },
+            "type": "array",
+            "title": "Sub Tier",
+            "default": []
+          },
+          "sub_tier_materials": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sub Tier Materials",
+            "default": []
+          },
+          "input_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Input Types",
+            "default": []
           }
         },
         "type": "object",

@@ -1,0 +1,16 @@
+site_id,material,input,input_type,source_name,source_city,source_country,single_source,confirmed_on
+S11,Amoxicillin trihydrate,6-APA,intermediate,"Yellow River Penicillin Intermediates Co., Ltd.",Shijiazhuang,CN,Y,2026-09-12
+S13,Amoxicillin trihydrate,6-APA,intermediate,"Yellow River Penicillin Intermediates Co., Ltd.",Shijiazhuang,CN,Y,2026-08-30
+S15,Amoxicillin trihydrate,6-APA,intermediate,"Yellow River Penicillin Intermediates Co., Ltd.",Shijiazhuang,CN,N,2026-10-02
+S15,Amoxicillin trihydrate,6-APA,intermediate,Iberia Biofermentación S.L.,León,ES,N,2026-10-02
+S20,Potassium clavulanate,Clavulanic acid (crude),intermediate,Tyrol Fermentation GmbH,Kundl,AT,Y,2026-07-18
+S16,Paracetamol,4-Aminophenol,key starting material,"Jiangxi Aromatic Amines Co., Ltd.",Jiujiang,CN,Y,2026-09-05
+S21,Paracetamol,4-Aminophenol,key starting material,"Jiangxi Aromatic Amines Co., Ltd.",Jiujiang,CN,Y,2026-06-20
+S22,Paracetamol,4-Aminophenol,key starting material,Danubia Chemicals Zrt.,Kazincbarcika,HU,Y,2026-09-28
+S21,Ibuprofen,Isobutylbenzene,key starting material,Gulf Aromatics FZE,Jebel Ali,AE,Y,2026-06-20
+S22,Ibuprofen,Isobutylbenzene,key starting material,Gulf Aromatics FZE,Jebel Ali,AE,Y,2026-09-28
+S15,Ibuprofen,Isobutylbenzene,key starting material,Rheinische Aromaten GmbH,Ludwigshafen,DE,Y,2026-10-02
+S18,Heparin sodium,Crude heparin,key starting material,Henan Porcine Mucosa Cooperative,Zhengzhou,CN,Y,2026-05-14
+S19,Heparin sodium,Crude heparin,key starting material,Henan Porcine Mucosa Cooperative,Zhengzhou,CN,Y,2026-04-02
+S17,Insulin human (drug substance),Cell culture medium,reagent,Cascade Media Inc.,Portland,US,Y,2026-08-11
+S16,Morphine hydrochloride,Thebaine-rich poppy straw concentrate,key starting material,Tasman Alkaloids Pty Ltd,Launceston,AU,Y,2026-09-05

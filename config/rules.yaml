@@ -41,7 +41,7 @@ signoffs:                           # company policy, not an EMA rule: who certi
     tables: [market_volumes]
   - section: Supply chain map
     owner_role: Supply Chain
-    tables: [supply_links, sites, site_aliases, key_inputs, vulnerabilities]
+    tables: [supply_links, sites, site_aliases, key_inputs, vulnerabilities, sub_tier_sources]
   - section: Management measures
     owner_role: Quality Assurance
     tables: [management_measures, procedures, crisis_list_info]

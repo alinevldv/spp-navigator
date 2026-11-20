@@ -176,6 +176,17 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
         "months_of_cover",
         "safety_stock_target_months",
     ),
+    "sub_tier_sources": (
+        "site_id",
+        "material",
+        "input",
+        "input_type",
+        "source_name",
+        "source_city",
+        "source_country",
+        "single_source",
+        "confirmed_on",
+    ),
     "supplier_contacts": ("site_id", "name", "email", "phone", "confirm_every_days"),
     "supply_links": (
         "product_group_id",
@@ -231,6 +242,7 @@ DATE_COLUMNS = {
     "signed_at",
     "as_of",
     "contract_end",
+    "confirmed_on",
 }
 BOOL_COLUMNS = {  # Y / N
     "active",
@@ -340,6 +352,7 @@ def dataset_from_raw(raw: dict[str, list[dict[str, str]]]) -> Dataset:
     _check_supply_link_sites(ds)
     _check_product_groups(ds)
     _check_supplier_contacts(ds)
+    _check_sub_tier_sites(ds)
     return ds
 
 
@@ -462,4 +475,14 @@ def _check_supplier_contacts(ds: Dataset) -> None:
             ds.issues.append(
                 f"supplier_contacts.csv: contact {c['name']} is for site '{c['site_id']}', "
                 "which is not in sites.csv"
+            )
+
+
+def _check_sub_tier_sites(ds: Dataset) -> None:
+    """Report suppliers' sources recorded for a site that is not in sites.csv (step 44)."""
+    site_ids = {s["site_id"] for s in ds.tables.get("sites", [])}
+    for r in ds.tables.get("sub_tier_sources", []):
+        if r["site_id"] not in site_ids:
+            ds.issues.append(
+                f"sub_tier_sources.csv: source {r['source_name']} is listed for unknown site '{r['site_id']}'"
             )

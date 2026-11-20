@@ -25,8 +25,14 @@ function unchanged(form: Form): Answer {
     new_issue: { description: "", type: "V-OTHER", step_code: "" },
     interruption: { from: "", to: "", root_cause_code: "Other", note: "" },
     contact: { ...form.contact },
+    sub_tier: Object.fromEntries(
+      form.sub_tier.map((r) => [r.row_key, { input_type: r.input_type, source_city: r.source_city, source_country: r.source_country, single_source: r.single_source, remove: false }]),
+    ),
+    new_sub_tier: [],
   };
 }
+
+const EMPTY_SOURCE = { material: "", input: "", input_type: "intermediate", source_name: "", source_city: "", source_country: "", single_source: "N" };
 
 export default function SupplierPage() {
   const { token } = useParams<{ token: string }>();
@@ -131,6 +137,72 @@ export default function SupplierPage() {
         )}
         {f.key_inputs.length > 0 && (
           <p className="small muted">Also recorded: {f.key_inputs.map((k) => `${k.material} (${k.input_type}) for ${k.group_id}`).join("; ")}. Tell us below if this is wrong.</p>
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend>Your own sources</legend>
+        <p className="small muted" style={{ marginTop: 0 }}>
+          Where you get the intermediates and starting materials for what you supply us. This shows us risks further up the chain; it stays confidential.
+        </p>
+        {f.sub_tier.length > 0 && (
+          <table className="compact">
+            <thead><tr><th>For</th><th>Input</th><th>Kind</th><th>Company</th><th>City</th><th>Country</th><th>Only source?</th><th>No longer used</th></tr></thead>
+            <tbody>
+              {f.sub_tier.map((r) => {
+                const a = answer.sub_tier?.[r.row_key] ?? { input_type: r.input_type, source_city: r.source_city, source_country: r.source_country, single_source: r.single_source, remove: false };
+                const put = (patch: Partial<typeof a>) => set({ sub_tier: { ...answer.sub_tier, [r.row_key]: { ...a, ...patch } } });
+                return (
+                  <tr key={r.row_key} className={a.remove ? "muted" : ""}>
+                    <td>{r.material}</td>
+                    <td>{r.input}</td>
+                    <td>
+                      <select aria-label={`Kind of ${r.input} from ${r.source_name}`} value={a.input_type} onChange={(e) => put({ input_type: e.target.value })}>
+                        {f.input_types.map((t) => <option key={t}>{t}</option>)}
+                      </select>
+                    </td>
+                    <td>{r.source_name}</td>
+                    <td><input aria-label={`City of ${r.source_name}`} value={a.source_city} onChange={(e) => put({ source_city: e.target.value })} style={{ width: 110 }} /></td>
+                    <td><input aria-label={`Country of ${r.source_name}`} value={a.source_country} onChange={(e) => put({ source_country: e.target.value })} style={{ width: 50 }} /></td>
+                    <td>
+                      <select aria-label={`Only source of ${r.input} from ${r.source_name}`} value={a.single_source} onChange={(e) => put({ single_source: e.target.value })}>
+                        <option value="Y">Yes</option><option value="N">No</option>
+                      </select>
+                    </td>
+                    <td><input type="checkbox" aria-label={`${r.input} from ${r.source_name} no longer used`} checked={!!a.remove} onChange={(e) => put({ remove: e.target.checked })} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+        {(answer.new_sub_tier ?? []).map((n, i) => {
+          const put = (patch: Partial<typeof n>) => set({ new_sub_tier: (answer.new_sub_tier ?? []).map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+          return (
+            <div key={i} className="grid4" style={{ marginTop: 8 }}>
+              <label className="small">For<br />
+                <select value={n.material} onChange={(e) => put({ material: e.target.value })}>
+                  {f.sub_tier_materials.map((m) => <option key={m}>{m}</option>)}
+                </select>
+              </label>
+              <label className="small">Input<br /><input value={n.input} onChange={(e) => put({ input: e.target.value })} placeholder="e.g. 6-APA" /></label>
+              <label className="small">Kind<br />
+                <select value={n.input_type} onChange={(e) => put({ input_type: e.target.value })}>{f.input_types.map((t) => <option key={t}>{t}</option>)}</select>
+              </label>
+              <label className="small">Company<br /><input value={n.source_name} onChange={(e) => put({ source_name: e.target.value })} /></label>
+              <label className="small">City<br /><input value={n.source_city} onChange={(e) => put({ source_city: e.target.value })} /></label>
+              <label className="small">Country (2 letters)<br /><input value={n.source_country} onChange={(e) => put({ source_country: e.target.value })} /></label>
+              <label className="small">Only source?<br />
+                <select value={n.single_source} onChange={(e) => put({ single_source: e.target.value })}><option value="N">No</option><option value="Y">Yes</option></select>
+              </label>
+            </div>
+          );
+        })}
+        {f.sub_tier_materials.length > 0 && (
+          <button type="button" className="secondary" style={{ marginTop: 8 }}
+            onClick={() => set({ new_sub_tier: [...(answer.new_sub_tier ?? []), { ...EMPTY_SOURCE, material: f.sub_tier_materials[0] }] })}>
+            + Add a source
+          </button>
         )}
       </fieldset>
 

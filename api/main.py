@@ -95,6 +95,7 @@ from spp_navigator.review import demo_new_version, review_triggers
 from spp_navigator.search import search
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
+from spp_navigator.sub_tier import sub_tier_analysis
 from spp_navigator.tasks import for_role, task_list
 from spp_navigator.union_updates import batch_export, union_list_impact
 from spp_navigator.views import (
@@ -863,6 +864,13 @@ def create_app(db_url: str | None = None) -> FastAPI:
             "groups": found["groups"],
             "differences": [asdict(d) for d in found["differences"]],
         }
+
+    @app.get("/datasets/{dataset_id}/sub-tier", response_model=schemas.SubTierView)
+    def sub_tier(dataset_id: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Suppliers' own sources: hidden single sources, shared sources, coverage (step 44)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        found = sub_tier_analysis(ds, results, e.cfg)
+        return {k: [asdict(x) for x in v] for k, v in found.items()}
 
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):

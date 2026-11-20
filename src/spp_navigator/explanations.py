@@ -454,6 +454,17 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "sub_tier": e(
+            "Suppliers' sources (sub-tier)",
+            "Where your suppliers get the intermediates and starting materials for what they supply you. Suppliers "
+            "enter them through their confirmation link, and you review each change. A hidden single source means "
+            "every site of a material depends on the same company for an input, so a first tier that looks "
+            "diversified still has one point of failure. A shared source means two or more sites, but not all, "
+            "depend on it. Mapped shows for how many of your active substance supplies you know the sources. EMA's "
+            "risk scores count your direct sites only, so this analysis never changes a score; use it to decide "
+            "where a second source or a data gap justification is needed.",
+            "A company tool in SPP Navigator, not an EMA rule; supports EMA/160238/2026 §2.2.2 (supply chain map, intermediate step)",
+        ),
         "suppliers": e(
             "Supplier confirmations",
             "Each contract manufacturer, supplier and logistics partner confirms the supply data that concerns it: its "
@@ -649,6 +660,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "sub_tier": "Where your suppliers get their inputs. A hidden single source: all sites of a material rely on one company. Scores are unchanged.",
         "suppliers": f"Suppliers confirm their data through a personal e-mail link, about every {supplier_days} days. Their changes wait for your review.",
         "compare": "Two datasets side by side: classes per product and every difference in what the plans rest on.",
         "evidence_pack": "One zip for an audit: the plan, the reasons for each score, sign-offs, decisions and related changes.",

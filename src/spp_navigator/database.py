@@ -52,6 +52,7 @@ KEY_COLUMNS = {
     "sites": ("site_id",),
     "site_aliases": ("alias",),
     "supplier_contacts": ("site_id",),
+    "sub_tier_sources": ("site_id", "material", "input", "source_name"),
     "supply_links": ("product_group_id", "step_code", "material", "site_id"),
     "key_inputs": ("product_group_id", "material", "supplier_site_id"),
     "vulnerabilities": ("vulnerability_id",),
@@ -85,6 +86,7 @@ REFERENCES = {
         ("site_aliases", "site_id"),
         ("stock_positions", "location_site_id"),
         ("supplier_contacts", "site_id"),
+        ("sub_tier_sources", "site_id"),
     ],
     "legal_entities": [("products", "mah_entity_id")],
     "procedures": [("management_measures", "procedure_id")],
@@ -1834,6 +1836,8 @@ def decide_supplier_proposal(
                     who,
                     cfg,
                 )
+            elif item["kind"] == "delete_row":  # a supplier no longer uses a source (step 44)
+                delete_row(engine, dataset_id, item["table_name"], item["row_key"], who, cfg)
             else:
                 add_row(engine, dataset_id, item["table_name"], item["row"], who, cfg)
         except (ValueError, KeyError) as e:

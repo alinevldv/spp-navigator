@@ -27,6 +27,7 @@ const PAGES: [string, string][] = [
   ["/compare", "Compare datasets"],
   ["/suppliers", "Supplier confirmations"],
   ["/compendium", "Compendium"],
+  ["/sub-tier", "Suppliers' sources"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -326,7 +327,7 @@ test("suppliers: a supplier reports an interruption, the company accepts it as a
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Alpenrose Pharma Europe B.V.");
   const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(accessibility.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
-  await page.getByLabel("From").fill("2027-03-01");
+  await page.getByLabel("From", { exact: true }).fill("2027-03-01");
   await page.getByLabel("Until (if known)").fill("2027-04-15");
   await page.getByLabel("Reason").selectOption("ManufCapacity");
   await page.getByRole("button", { name: "Send my answers" }).click();
@@ -387,4 +388,26 @@ test("no rule codes or EMA document numbers on the main pages", async ({ page })
     const text = await page.locator("main").innerText();
     expect(text.match(/R-(G|PI|SC|FC|MM|REF)-\d+|SC-C\d|EMA\/\d+\/\d+|§/g), path).toBeNull();
   }
+});
+
+test("sub-tier: G02's three API sites hide one 6-APA source; a supplier adds a source through its link", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/sub-tier");
+  const findings = page.getByRole("region", { name: "Sub-tier findings" });
+  await expect(findings.getByRole("row").nth(1)).toContainText("G02");
+  await expect(findings.getByRole("row").nth(1)).toContainText("hidden single source");
+  await expect(findings.getByRole("row").nth(1)).toContainText("3 of 3");
+
+  const sent = await (await request.post("http://localhost:8100/datasets/1/suppliers/S22/send", { data: { user: "E2E" } })).json();
+  await page.goto(new URL(sent.link).pathname);
+  await page.getByRole("button", { name: "+ Add a source" }).click();
+  await page.getByLabel("Input", { exact: true }).fill("Levothyroxine precursor T4-acid");
+  await page.getByLabel("Company", { exact: true }).fill("Tisza Iodine Kft.");
+  await page.getByLabel("Country (2 letters)").last().fill("HU");
+  await page.getByRole("button", { name: "Send my answers" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
+
+  await page.goto("/suppliers");
+  await page.getByRole("tab", { name: "Answers to review" }).click();
+  await expect(page.getByRole("region", { name: "Answers to review" })).toContainText("New source: Levothyroxine precursor T4-acid");
 });

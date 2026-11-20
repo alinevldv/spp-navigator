@@ -569,6 +569,30 @@ def supplier_contacts():
                          phone=f"+00 555 01{i:02d}", confirm_every_days=""))
     return rows
 
+# ---------------------------------------------------------------- suppliers' own sources (step 44)
+# Sub-tier: where external active substance sites get their intermediates and starting materials.
+# Fictional companies. Planted findings: all three G02 amoxicillin sites depend on one 6-APA maker in
+# China (hidden single point behind a diversified first tier); both G16 heparin sites take crude
+# heparin from one source; two of three paracetamol and ibuprofen sites share a starting material.
+# (site, material it supplies us, input, input type, source company, city, country, single source, confirmed on)
+SUB_TIER = [
+    ("S11", "Amoxicillin trihydrate", "6-APA", "intermediate", "Yellow River Penicillin Intermediates Co., Ltd.", "Shijiazhuang", "CN", True, "2026-09-12"),
+    ("S13", "Amoxicillin trihydrate", "6-APA", "intermediate", "Yellow River Penicillin Intermediates Co., Ltd.", "Shijiazhuang", "CN", True, "2026-08-30"),
+    ("S15", "Amoxicillin trihydrate", "6-APA", "intermediate", "Yellow River Penicillin Intermediates Co., Ltd.", "Shijiazhuang", "CN", False, "2026-10-02"),
+    ("S15", "Amoxicillin trihydrate", "6-APA", "intermediate", "Iberia Biofermentación S.L.", "León", "ES", False, "2026-10-02"),
+    ("S20", "Potassium clavulanate", "Clavulanic acid (crude)", "intermediate", "Tyrol Fermentation GmbH", "Kundl", "AT", True, "2026-07-18"),
+    ("S16", "Paracetamol", "4-Aminophenol", "key starting material", "Jiangxi Aromatic Amines Co., Ltd.", "Jiujiang", "CN", True, "2026-09-05"),
+    ("S21", "Paracetamol", "4-Aminophenol", "key starting material", "Jiangxi Aromatic Amines Co., Ltd.", "Jiujiang", "CN", True, "2026-06-20"),
+    ("S22", "Paracetamol", "4-Aminophenol", "key starting material", "Danubia Chemicals Zrt.", "Kazincbarcika", "HU", True, "2026-09-28"),
+    ("S21", "Ibuprofen", "Isobutylbenzene", "key starting material", "Gulf Aromatics FZE", "Jebel Ali", "AE", True, "2026-06-20"),
+    ("S22", "Ibuprofen", "Isobutylbenzene", "key starting material", "Gulf Aromatics FZE", "Jebel Ali", "AE", True, "2026-09-28"),
+    ("S15", "Ibuprofen", "Isobutylbenzene", "key starting material", "Rheinische Aromaten GmbH", "Ludwigshafen", "DE", True, "2026-10-02"),
+    ("S18", "Heparin sodium", "Crude heparin", "key starting material", "Henan Porcine Mucosa Cooperative", "Zhengzhou", "CN", True, "2026-05-14"),
+    ("S19", "Heparin sodium", "Crude heparin", "key starting material", "Henan Porcine Mucosa Cooperative", "Zhengzhou", "CN", True, "2026-04-02"),
+    ("S17", "Insulin human (drug substance)", "Cell culture medium", "reagent", "Cascade Media Inc.", "Portland", "US", True, "2026-08-11"),
+    ("S16", "Morphine hydrochloride", "Thebaine-rich poppy straw concentrate", "key starting material", "Tasman Alkaloids Pty Ltd", "Launceston", "AU", True, "2026-09-05"),
+]
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -602,6 +626,8 @@ def main():
     tables.append(write("sites.csv", [dict(site_id=s[0], name=s[1], city=s[2], country=s[3], role=s[4], relationship=s[5], gmp_status=s[6]) for s in SITES]))
     tables.append(write("site_aliases.csv", [dict(site_id=s, alias=a_, used_in=u) for s, a_, u in SITE_ALIASES]))
     tables.append(write("supplier_contacts.csv", supplier_contacts()))
+    tables.append(write("sub_tier_sources.csv", [dict(site_id=t[0], material=t[1], input=t[2], input_type=t[3], source_name=t[4],
+        source_city=t[5], source_country=t[6], single_source="Y" if t[7] else "N", confirmed_on=t[8]) for t in SUB_TIER]))
     tables.append(write("supply_links.csv", [dict(product_group_id=l[0], step_code=l[1], material=l[2], site_id=l[3], volume_share_pct=l[4],
         approval_status=l[5], active="Y" if l[6] else "N", activation_time_days=l[7]) for l in SUPPLY]))
     tables.append(write("key_inputs.csv", [dict(product_group_id=k[0], material=k[1], input_type=k[2], supplier_site_id=k[3],

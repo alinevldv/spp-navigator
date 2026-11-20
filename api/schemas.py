@@ -990,6 +990,17 @@ class FormContact(BaseModel):
     phone: str
 
 
+class FormSubTier(BaseModel):
+    row_key: str
+    material: str
+    input: str
+    input_type: str
+    source_name: str
+    source_city: str
+    source_country: str
+    single_source: str  # Y or N
+
+
 class SupplierFormOut(BaseModel):
     status: str  # open, answered, expired
     company: str
@@ -1002,6 +1013,9 @@ class SupplierFormOut(BaseModel):
     contact: FormContact
     vulnerability_types: list[str]
     root_causes: list[str]
+    sub_tier: list["FormSubTier"] = []
+    sub_tier_materials: list[str] = []
+    input_types: list[str] = []
 
 
 class MaterialAnswer(BaseModel):
@@ -1029,6 +1043,24 @@ class Interruption(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class SubTierAnswer(BaseModel):
+    input_type: str = ""
+    source_city: str = ""
+    source_country: str = ""
+    single_source: str = ""
+    remove: bool = False
+
+
+class NewSubTier(BaseModel):
+    material: str = ""
+    input: str = ""
+    input_type: str = "other"
+    source_name: str = ""
+    source_city: str = ""
+    source_country: str = ""
+    single_source: str = "N"
+
+
 class AnswerBody(BaseModel):
     site: dict[str, str] = {}
     materials: dict[str, MaterialAnswer] = {}
@@ -1036,6 +1068,8 @@ class AnswerBody(BaseModel):
     new_issue: NewIssue | None = None
     interruption: Interruption | None = None
     contact: dict[str, str] = {}
+    sub_tier: dict[str, SubTierAnswer] = {}
+    new_sub_tier: list[NewSubTier] = []
 
 
 class SupplierAnswer(BaseModel):
@@ -1046,3 +1080,41 @@ class SupplierAnswer(BaseModel):
 class SupplierAnswerResult(BaseModel):
     proposals: int
     status: str
+
+
+# ---- suppliers' own sources (step 44) ----------------------------------------------------------
+
+
+class SubTierFinding(BaseModel):
+    group_id: str
+    final_class: str
+    step_code: str
+    material: str
+    input: str
+    source: str
+    country: str
+    kind: str  # hidden single source, shared source
+    sites_using: list[str]
+    sites_total: int
+
+
+class SubSupplierOut(BaseModel):
+    source: str
+    country: str
+    inputs: list[str]
+    via_sites: list[str]
+    groups: list[str]
+    high_groups: list[str]
+
+
+class SubTierCoverage(BaseModel):
+    group_id: str
+    sites_external: int
+    sites_mapped: int
+    unmapped: list[str]
+
+
+class SubTierView(BaseModel):
+    findings: list[SubTierFinding]
+    sub_suppliers: list[SubSupplierOut]
+    coverage: list[SubTierCoverage]

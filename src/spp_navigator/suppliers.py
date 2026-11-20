@@ -19,6 +19,8 @@ from .views import STEP_NAMES
 
 OPEN, ANSWERED, EXPIRED = "open", "answered", "expired"
 SITE_FIELDS = ("name", "city", "country", "gmp_status")
+SUB_TIER_FIELDS = ("material", "input", "input_type", "source_name", "source_city", "source_country")
+SUB_TIER_EDITABLE = ("input_type", "source_city", "source_country", "single_source")
 CONTACT_FIELDS = ("name", "email", "phone")
 
 
@@ -165,6 +167,17 @@ def confirmation_form(ds: Dataset, site_id: str) -> dict:
         "key_inputs": inputs,
         "issues": issues,
         "contact": {f: contact.get(f) or "" for f in CONTACT_FIELDS},
+        "sub_tier": [  # step 44: where this supplier gets its inputs
+            {
+                "row_key": f"{r['site_id']} | {r['material']} | {r['input']} | {r['source_name']}",
+                **{f: r.get(f) or "" for f in SUB_TIER_FIELDS},
+                "single_source": "Y" if r.get("single_source") else "N",
+            }
+            for r in t.get("sub_tier_sources", [])
+            if r["site_id"] == site_id
+        ],
+        "sub_tier_materials": sorted({m["material"] for m in links}),
+        "input_types": list(CHOICES[("sub_tier_sources", "input_type")]),
         "vulnerability_types": list(VULNERABILITY_TYPES),
         "root_causes": list(CHOICES[("shortage_events", "root_cause_code")]),  # ESMP codes, section 7
     }
@@ -297,6 +310,67 @@ def proposals_from_answer(form: dict, answer: dict, today: date, request_id: int
                     label=f"Contact {f}: '{form['contact'][f]}' → '{new}'",
                 )
             )
+    out += _sub_tier_proposals(form, answer, today)
+    return out
+
+
+def _sub_tier_proposals(form: dict, answer: dict, today: date) -> list[Proposal]:
+    """Step 44: changes to the supplier's own sources. answer["sub_tier"]: {row_key: {fields, "remove"}};
+    answer["new_sub_tier"]: [rows]. Identifying fields (material, input, company) cannot change: a
+    different company is a removal plus a new source."""
+    out: list[Proposal] = []
+    sid = form["site"]["site_id"]
+    current = {r["row_key"]: r for r in form.get("sub_tier", [])}
+    for key, given in (answer.get("sub_tier") or {}).items():
+        r = current.get(key)
+        if r is None:
+            continue
+        what = f"{r['input']} from {r['source_name']}"
+        if given.get("remove"):
+            out.append(
+                Proposal(
+                    "delete_row", "sub_tier_sources", key, row=dict(r), label=f"Source no longer used: {what}"
+                )
+            )
+            continue
+        for f in SUB_TIER_EDITABLE:
+            new = str(given.get(f, r[f])).strip()
+            if new != r[f]:
+                out.append(
+                    Proposal(
+                        "edit",
+                        "sub_tier_sources",
+                        key,
+                        f,
+                        r[f],
+                        new,
+                        label=f"Source {what}: {f} '{r[f]}' → '{new}'",
+                    )
+                )
+    # A source left unchanged needs no review: the answer's date records that it was confirmed.
+    for given in answer.get("new_sub_tier") or []:
+        if not (given.get("input") or "").strip() or not (given.get("source_name") or "").strip():
+            continue
+        row = {
+            "site_id": sid,
+            "material": given.get("material") or (form.get("sub_tier_materials") or [""])[0],
+            "input": given["input"].strip(),
+            "input_type": given.get("input_type") or "other",
+            "source_name": given["source_name"].strip(),
+            "source_city": (given.get("source_city") or "").strip(),
+            "source_country": (given.get("source_country") or "").strip().upper(),
+            "single_source": "Y" if given.get("single_source") in ("Y", True) else "N",
+            "confirmed_on": today.isoformat(),
+        }
+        out.append(
+            Proposal(
+                "add_row",
+                "sub_tier_sources",
+                f"{sid} | {row['material']} | {row['input']} | {row['source_name']}",
+                row=row,
+                label=f"New source: {row['input']} for {row['material']} from {row['source_name']} ({row['source_country']})",
+            )
+        )
     return out
 
 

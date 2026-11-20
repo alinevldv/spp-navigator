@@ -606,7 +606,7 @@ Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an auto
 
 **Goal:** opening the site shows a sign-in window; testers get in with one click and no credentials.
 
-- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 44, proposal).
+- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 47, proposal).
 - The choice is remembered in the browser; "Sign out" in the sidebar shows the window again. The training tour starts after signing in.
 - Supplier links open without the window and without the company menu.
 
@@ -647,11 +647,26 @@ Asked by the owner (2026-11-20).
 
 ---
 
+## ☑ Step 44: Suppliers' own sources (sub-tier)
+
+**Goal:** see the risks behind your direct suppliers: who supplies their intermediates and starting materials.
+
+Asked by the owner (2026-11-20), with steps 45 and 46: the three biggest supply chain gaps against risk platforms such as Resilinc, Exiger or Everstream.
+
+- **Data:** a new table `sub_tier_sources` (site, material it supplies us, input, kind, source company, city, country, single source, confirmed on), filled by `generate_dataset.py` with fictional companies; the answer key is unchanged. Editing it clears the "Supply chain map" sign-off.
+- **Collected through the supplier portal** (step 40): each supplier sees its sources, corrects them, marks one as no longer used or adds a new one; every change waits for review like the rest.
+- **Analysis (company analysis, never a change to EMA's scores):** a *hidden single source* when every site of a material depends on the same company for an input (a first tier that looks diversified still has one point of failure); a *shared source* when two or more, but not all, do; sub-suppliers ranked by the HIGH products, then all products, they serve; which supplies have no known sources yet. Company names are matched whatever the spelling (case, spaces).
+- **Sub-tier** sub-tab in Supply chain.
+
+**Done when:** tests show G02's three amoxicillin API sites hiding one 6-APA maker (while EMA's site count, and so its score, is unchanged), G16's heparin sites sharing one crude source, G15's paracetamol a shared source, the 6-APA maker ranked first, coverage counted per site and material, spelling ignored, and a supplier's removal, correction and new source proposed and accepted; a browser test sees the G02 finding and a supplier adds a source through its link.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 44 to 46.
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 47 to 49.
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).
