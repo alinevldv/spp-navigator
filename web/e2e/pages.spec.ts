@@ -248,3 +248,24 @@ test("search: Ctrl+K finds a site by its alias and opens the what-if for it", as
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Search" })).toBeHidden();
 });
+
+test("undo: a row added by mistake is removed again from the change history", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/company-data");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  await page.getByLabel("New dataset name").fill("E2E Undo");
+  await page.getByRole("button", { name: "Create empty dataset" }).click();
+  await expect(page.getByText(/Created "E2E Undo"/)).toBeVisible();
+  await page.getByRole("navigation", { name: "Tables" }).getByRole("button", { name: /^Sites/ }).click();
+  const form = page.getByRole("form", { name: "Add a row to Sites" });
+  await form.getByLabel("site_id *").fill("S1");
+  await form.getByRole("button", { name: "Add row" }).click();
+  await expect(page.getByText("Added S1.")).toBeVisible();
+
+  await page.goto("/edit");
+  await page.getByRole("tab", { name: "Change history" }).click();
+  const history = page.getByRole("region", { name: "Change history" });
+  await history.getByRole("row", { name: /add_row sites S1/ }).getByRole("button", { name: /Undo/ }).click();
+  await expect(page.getByText("Undone: sites row S1 removed again. Scores are recalculated.")).toBeVisible();
+  await expect(history.getByRole("row", { name: /add_row sites S1/ })).toContainText("undone");
+});

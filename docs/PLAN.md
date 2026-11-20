@@ -507,6 +507,19 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 35: Undo a change
+
+**Goal:** put a mistake right in one click, without losing the audit trail.
+
+- In Edit and sign-off → Change history, changes that can be reversed have "Undo": edited values, added rows, deleted rows (the whole row is kept in the history from step 30 on), rows added together from a paste (step 30), and dataset renames.
+- Undo makes the opposite change, logged with the user's name like any other (so it can itself be reversed), and marks the original as undone.
+- Refused when the value has changed again since (undo the later change first), when a row to remove is still used, or for imports, sign-offs, review decisions and applied supply chain drafts.
+- Sign-offs cleared by the original change stay cleared: the data changed twice, so the section is checked again.
+
+**Done when:** tests show an edit, an added row, a deleted row, a pasted block and a rename undone and logged, a second undo refused, undo refused after a later change or while a row is used, imports not undoable; a browser test undoes an added row.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

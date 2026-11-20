@@ -441,6 +441,16 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "undo": e(
+            "Undo a change",
+            "Undo reverses one change by making the opposite change, which is logged with your name like any other. "
+            "It works for edited values, added and deleted rows, rows added together from a paste, and renamed "
+            "datasets. It is refused when the value has changed again since (undo the later change first) or when a "
+            "row to remove is still used elsewhere. Imports, sign-offs, review decisions and applied supply chain "
+            "drafts cannot be undone here. Sign-offs cleared by the original change stay cleared: the section must be "
+            "checked and signed again.",
+            "Company tool (PLAN.md step 35)",
+        ),
         "datasets": e(
             "Datasets",
             "A dataset is one company's data. Create an empty one, import CSV files (one per table, as downloaded "

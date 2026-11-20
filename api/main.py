@@ -70,6 +70,7 @@ from spp_navigator.database import (
     save_union_list,
     sign_off,
     stored_tables,
+    undo_change,
     union_list_content,
     update_value,
     update_values,
@@ -1018,6 +1019,18 @@ def create_app(db_url: str | None = None) -> FastAPI:
         except ValueError as err:
             raise HTTPException(422, str(err)) from err
         return {"changes": changes, "cleared_signoffs": cleared}
+
+    @app.post("/datasets/{dataset_id}/changes/{change_id}/undo")
+    def undo(
+        dataset_id: int, change_id: int, body: schemas.UndoRequest, e: Engine = Depends(engine)
+    ) -> dict[str, str]:
+        """Reverse one change by making the opposite change, logged (step 35)."""
+        try:
+            return {"done": undo_change(e.db, dataset_id, change_id, body.user, e.cfg)}
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
 
     @app.get("/datasets/{dataset_id}/changes", response_model=list[schemas.Change])
     def changes(dataset_id: int, limit: int = 200, e: Engine = Depends(engine)):

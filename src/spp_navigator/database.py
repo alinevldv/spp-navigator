@@ -454,8 +454,15 @@ def stored_tables(engine: Engine, dataset_id: int) -> list[str]:
 
 
 def change_history(engine: Engine, dataset_id: int, limit: int = 200) -> list[dict]:
-    """The most recent changes first: who, what, when."""
+    """The most recent changes first: who, what, when, and whether the change can be undone (step 35)."""
     with Session(engine) as s:
+        undone = set(
+            s.scalars(
+                select(ChangeRecord.row_key).where(
+                    ChangeRecord.dataset_id == dataset_id, ChangeRecord.action == "undo"
+                )
+            )
+        )
         changes = s.scalars(
             select(ChangeRecord)
             .where(ChangeRecord.dataset_id == dataset_id)
@@ -464,6 +471,7 @@ def change_history(engine: Engine, dataset_id: int, limit: int = 200) -> list[di
         )
         return [
             {
+                "id": c.id,
                 "when": c.changed_at,
                 "user": c.user,
                 "action": c.action,
@@ -473,6 +481,8 @@ def change_history(engine: Engine, dataset_id: int, limit: int = 200) -> list[di
                 "old": c.old_value,
                 "new": c.new_value,
                 "detail": c.detail,
+                "undone": str(c.id) in undone,
+                "can_undo": _undoable(c) and str(c.id) not in undone,
             }
             for c in changes
         ]
@@ -825,6 +835,100 @@ def update_values(
         done.append({"field": field, "old": result.old_value, "new": result.new_value})
         cleared += result.cleared_signoffs
     return done, cleared
+
+
+# ---- undoing a change (PLAN.md step 35) --------------------------------------------------------
+
+UNDOABLE = ("edit", "add_row", "add_rows", "delete_row", "rename")
+
+
+def _undoable(c: "ChangeRecord") -> bool:
+    """Whether this kind of change holds what is needed to reverse it."""
+    if c.action == "delete_row":
+        return c.old_value.startswith("{")  # the deleted row was kept (from step 30 on)
+    return c.action in UNDOABLE
+
+
+def undo_change(engine: Engine, dataset_id: int, change_id: int, user: str, cfg: dict) -> str:
+    """Reverse one logged change by making the opposite change, itself logged. Returns what was done.
+
+    Refused when the data has changed again since (undo the later change first), when the change
+    was already undone, or for kinds of change that cannot be reversed here (imports, sign-offs,
+    applied supply chain drafts, review decisions).
+    """
+    if not user.strip():
+        raise ValueError("Say who is undoing the change")
+    with Session(engine) as s:
+        c = s.get(ChangeRecord, change_id)
+        if c is None or c.dataset_id != dataset_id:
+            raise KeyError(f"Change {change_id} not found")
+        if s.scalar(
+            select(ChangeRecord.id).where(
+                ChangeRecord.dataset_id == dataset_id,
+                ChangeRecord.action == "undo",
+                ChangeRecord.row_key == str(change_id),
+            )
+        ):
+            raise ValueError("This change was already undone")
+        if not _undoable(c):
+            raise ValueError(f"A '{c.action}' change cannot be undone here")
+        action, table, row_key, field = c.action, c.table_name, c.row_key, c.field
+        old, new = c.old_value, c.new_value
+        current = None
+        if action == "edit":
+            record = s.scalar(
+                select(Record).where(
+                    Record.dataset_id == dataset_id, Record.table_name == table, Record.row_key == row_key
+                )
+            )
+            if record is None:
+                raise ValueError(f"{table} row {row_key} no longer exists")
+            current = record.data.get(field)
+
+    if action == "edit":
+        if current != new:
+            raise ValueError(
+                f"{field} has changed again since (now '{current}'); undo the later change first"
+            )
+        update_value(engine, dataset_id, table, row_key, field, old, user, cfg)
+        done = f"{table} {row_key} {field} set back to '{old}'"
+    elif action == "add_row":
+        delete_row(engine, dataset_id, table, row_key, user, cfg)
+        done = f"{table} row {row_key} removed again"
+    elif action == "add_rows":
+        keys = json.loads(new)
+        _check_can_delete(engine, dataset_id, table, keys)
+        for key in keys:
+            delete_row(engine, dataset_id, table, key, user, cfg)
+        done = f"{len(keys)} rows removed again from {table}"
+    elif action == "delete_row":
+        add_row(engine, dataset_id, table, json.loads(old), user, cfg)
+        done = f"{table} row {row_key} restored"
+    else:  # rename
+        if next(d["name"] for d in list_datasets(engine) if d["id"] == dataset_id) != new:
+            raise ValueError("The dataset was renamed again since; undo the later change first")
+        rename_dataset(engine, dataset_id, old, user)
+        done = f"dataset name set back to '{old}'"
+    with Session(engine) as s, s.begin():
+        s.add(ChangeRecord(dataset_id=dataset_id, changed_at=datetime.now(), user=user, action="undo",
+                           table_name="changes", row_key=str(change_id), detail=done))  # fmt: skip
+    return done
+
+
+def _check_can_delete(engine: Engine, dataset_id: int, table: str, keys: list[str]) -> None:
+    """Raise if any of these rows is gone or still used, before deleting any of them."""
+    with Session(engine) as s:
+        for key in keys:
+            record = s.scalar(
+                select(Record).where(
+                    Record.dataset_id == dataset_id, Record.table_name == table, Record.row_key == key
+                )
+            )
+            if record is None:
+                raise ValueError(f"{table} row {key} no longer exists")
+            users = _rows_pointing_to(s, dataset_id, table, record.data)
+            if users:
+                raise ValueError(f"{key} is still used in {', '.join(users)}; remove those rows first")
 
 
 def sign_off(

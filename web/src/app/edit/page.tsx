@@ -136,8 +136,58 @@ function EditValue({ gid }: { gid: string }) {
 }
 
 function History() {
-  const { datasetId } = useSettings();
+  const { datasetId, user } = useSettings();
   const h = useApi(async () => unwrap(await api.GET("/datasets/{dataset_id}/changes", { params: { path: { dataset_id: datasetId } } })), [datasetId]);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  async function undo(id: number) {
+    const r = await api.POST("/datasets/{dataset_id}/changes/{change_id}/undo", {
+      params: { path: { dataset_id: datasetId, change_id: id } },
+      body: { user },
+    });
+    const detail = (r.error as { detail?: unknown } | undefined)?.detail;
+    setMsg(r.error ? { ok: false, text: typeof detail === "string" ? detail : "Undo failed." } : { ok: true, text: `Undone: ${r.data?.done}. Scores are recalculated.` });
+    h.reload();
+  }
   if (!h.data) return <Loading error={h.error} loading={h.loading} />;
-  return <DataTable rows={h.data.map((c) => ({ When: c.when.replace("T", " ").slice(0, 19), User: c.user, Action: c.action, Table: c.table, Row: c.row, Field: c.field, Old: c.old, New: c.new, Detail: c.detail }))} />;
+  return (
+    <>
+      <p className="small muted" style={{ margin: 0 }}>
+        Undo makes the opposite change, which is logged too. Sign-offs cleared by the original change stay cleared.<Info k="undo" />
+      </p>
+      {msg && <div className={`alert ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</div>}
+      <div className="table-wrap fill" tabIndex={0} role="region" aria-label="Change history">
+        <table className="compact">
+          <thead>
+            <tr><th><span className="sr-only">Undo</span></th><th>When</th><th>User</th><th>Action</th><th>Table</th><th>Row</th><th>Field</th><th>Old</th><th>New</th><th>Detail</th></tr>
+          </thead>
+          <tbody>
+            {h.data.map((c) => (
+              <tr key={c.id}>
+                <td>
+                  {c.can_undo && (
+                    <button className="secondary" disabled={!user} onClick={() => undo(c.id)} aria-label={`Undo change ${c.id}`}>Undo</button>
+                  )}
+                  {c.undone && <span className="small muted">undone</span>}
+                </td>
+                <td>{c.when.replace("T", " ").slice(0, 19)}</td>
+                <td>{c.user}</td>
+                <td>{c.action}</td>
+                <td>{c.table}</td>
+                <td>{c.row}</td>
+                <td>{c.field}</td>
+                <td>{short(c.old)}</td>
+                <td>{short(c.new)}</td>
+                <td>{c.detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/** Whole rows kept for undo are long: show their start only. */
+function short(text: string): string {
+  return text.length > 60 ? `${text.slice(0, 57)}…` : text;
 }

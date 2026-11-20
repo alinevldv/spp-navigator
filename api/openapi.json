@@ -3557,6 +3557,69 @@
         }
       }
     },
+    "/datasets/{dataset_id}/changes/{change_id}/undo": {
+      "post": {
+        "summary": "Undo",
+        "description": "Reverse one change by making the opposite change, logged (step 35).",
+        "operationId": "undo_datasets__dataset_id__changes__change_id__undo_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Change Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Undo Datasets  Dataset Id  Changes  Change Id  Undo Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/changes": {
       "get": {
         "summary": "Changes",
@@ -4569,6 +4632,10 @@
       },
       "Change": {
         "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
           "when": {
             "type": "string",
             "format": "date-time",
@@ -4605,10 +4672,19 @@
           "detail": {
             "type": "string",
             "title": "Detail"
+          },
+          "undone": {
+            "type": "boolean",
+            "title": "Undone"
+          },
+          "can_undo": {
+            "type": "boolean",
+            "title": "Can Undo"
           }
         },
         "type": "object",
         "required": [
+          "id",
           "when",
           "user",
           "action",
@@ -4617,7 +4693,9 @@
           "field",
           "old",
           "new",
-          "detail"
+          "detail",
+          "undone",
+          "can_undo"
         ],
         "title": "Change"
       },
@@ -7553,6 +7631,19 @@
           "message"
         ],
         "title": "Trigger"
+      },
+      "UndoRequest": {
+        "properties": {
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "title": "UndoRequest"
       },
       "UnionListChanges": {
         "properties": {

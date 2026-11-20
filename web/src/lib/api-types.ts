@@ -1116,6 +1116,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/changes/{change_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo
+         * @description Reverse one change by making the opposite change, logged (step 35).
+         */
+        post: operations["undo_datasets__dataset_id__changes__change_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/changes": {
         parameters: {
             query?: never;
@@ -1506,6 +1526,8 @@ export interface components {
         };
         /** Change */
         Change: {
+            /** Id */
+            id: number;
             /**
              * When
              * Format: date-time
@@ -1527,6 +1549,10 @@ export interface components {
             new: string;
             /** Detail */
             detail: string;
+            /** Undone */
+            undone: boolean;
+            /** Can Undo */
+            can_undo: boolean;
         };
         /** ChecklistItem */
         ChecklistItem: {
@@ -2536,6 +2562,11 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** UndoRequest */
+        UndoRequest: {
+            /** User */
+            user: string;
         };
         /** UnionListChanges */
         UnionListChanges: {
@@ -4844,6 +4875,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplyChainResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_datasets__dataset_id__changes__change_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                change_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
                 };
             };
             /** @description Validation Error */

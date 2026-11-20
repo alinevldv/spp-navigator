@@ -342,6 +342,7 @@ class EditResponse(BaseModel):
 
 
 class Change(BaseModel):
+    id: int
     when: datetime
     user: str
     action: str
@@ -351,6 +352,12 @@ class Change(BaseModel):
     old: str
     new: str
     detail: str
+    undone: bool  # a later "undo" reversed it
+    can_undo: bool  # this kind of change can be reversed and has not been yet
+
+
+class UndoRequest(BaseModel):
+    user: str
 
 
 class Explanation(BaseModel):
