@@ -81,6 +81,7 @@ from spp_navigator.requests_workflow import can_submit, checklist, deadline, hou
 from spp_navigator.review import demo_new_version, review_triggers
 from spp_navigator.sensitivity import risk_matrix, sensitivity
 from spp_navigator.spp_document import export_blockers, shareable_groups
+from spp_navigator.tasks import for_role, task_list
 from spp_navigator.union_updates import batch_export, union_list_impact
 from spp_navigator.views import (
     STEP_NAMES,
@@ -702,6 +703,25 @@ def create_app(db_url: str | None = None) -> FastAPI:
         ds, results = e.assessed(dataset_id, as_of)
         now = datetime.now()
         return [request_out(r, ds, results, now) for r in list_requests(e.db, dataset_id)]
+
+    @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
+    def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):
+        """Everything that needs someone's action, most urgent first (step 31)."""
+        ds, results = e.assessed(dataset_id, as_of)
+        in_scope = sorted(g for g, r in results.items() if r["in_scope"])
+        current = plan_snapshot(ds, results, in_scope)
+        found = task_list(
+            portfolio=portfolio_rows(results, ds, e.cfg),
+            requests=[request_out(r, ds, results, datetime.now()) for r in list_requests(e.db, dataset_id)],
+            stock=stock_warnings(ds, results, as_of, e.cfg),
+            calendar=review_calendar(results, list_plan_versions(e.db, dataset_id), current, as_of, e.cfg),
+            blockers={g: export_blockers([g], ds, results) for g in in_scope},
+            signoffs={g: signoff_status(ds, e.cfg, g) for g in in_scope},
+        )
+        return {
+            "roles": sorted({r["owner_role"] for r in e.cfg.get("signoffs", [])}),
+            "tasks": [asdict(t) for t in for_role(found, role)],
+        }
 
     @app.post("/datasets/{dataset_id}/requests/{rid}/submit")
     def submit_request(

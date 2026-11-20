@@ -190,3 +190,8 @@ button.linklike { background: none; border: 0; color: var(--brand); padding: 4px
 @media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }
 td.bad { color: var(--high); }
 td.good { color: var(--low); }
+.badge.prio-0 { background: var(--high-bg); color: var(--high); }
+.badge.prio-1 { background: var(--medium-bg); color: var(--medium); }
+.badge.prio-2 { background: var(--out-bg); color: var(--out); }
+/* Hidden screen-reader text stays inside its scrolling box instead of stretching the page. */
+.fill, .table-wrap { position: relative; }

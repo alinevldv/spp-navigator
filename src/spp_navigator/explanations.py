@@ -441,6 +441,15 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "tasks": e(
+            "My tasks",
+            "Everything that needs someone's action, most urgent first. Urgent: an authority request waiting to be "
+            "answered (two days, R-G-3) and stock below one month. Soon: stock below its target, an open review "
+            "decision, and plans to review because they are overdue or the data changed (R-G-6, R-G-7). To do: plans "
+            "whose export is blocked and missing sign-offs. Choose your role to see your sign-offs; the other tasks "
+            "are for anyone. Each task links to the page where it is done.",
+            "Company tool (PLAN.md step 31)",
+        ),
         "company_data": e(
             "Company data",
             "Build a company's data in the app. Create an empty dataset, then fill the tables in the order shown: the "

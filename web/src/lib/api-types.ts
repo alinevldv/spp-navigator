@@ -730,6 +730,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tasks
+         * @description Everything that needs someone's action, most urgent first (step 31).
+         */
+        get: operations["tasks_datasets__dataset_id__tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/requests/{rid}/submit": {
         parameters: {
             query?: never;
@@ -2294,6 +2314,33 @@ export interface components {
             purpose: string;
             /** Columns */
             columns: components["schemas"]["ColumnSpec"][];
+        };
+        /** Task */
+        Task: {
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "urgent" | "soon" | "to do";
+            /** Kind */
+            kind: string;
+            /** Group Id */
+            group_id: string;
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Owner Role */
+            owner_role: string;
+            /** Link */
+            link: string;
+        };
+        /** TaskList */
+        TaskList: {
+            /** Roles */
+            roles: string[];
+            /** Tasks */
+            tasks: components["schemas"]["Task"][];
         };
         /** TenderContract */
         TenderContract: {
@@ -3888,6 +3935,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tasks_datasets__dataset_id__tasks_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+                role?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskList"];
                 };
             };
             /** @description Validation Error */

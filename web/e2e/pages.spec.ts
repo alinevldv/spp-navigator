@@ -21,6 +21,7 @@ const PAGES: [string, string][] = [
   ["/data-quality", "Data quality"],
   ["/edit", "Edit data and sign off"],
   ["/company-data", "Company data"],
+  ["/tasks", "My tasks"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -164,4 +165,16 @@ test("company data: paste rows from Excel, check them, add the good ones", async
   await page.getByRole("button", { name: "Add 2 rows" }).click();
   await expect(page.getByText(/Added 2 row\(s\); 1 with problems were left out/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Sites rows" }).getByRole("row")).toHaveCount(3); // header + 2
+});
+
+test("my tasks: G01's low stock comes first, and the role filter narrows sign-offs", async ({ page }) => {
+  await page.goto("/tasks");
+  const tasks = page.getByRole("region", { name: "Tasks" });
+  await expect(tasks.getByRole("row").nth(1)).toContainText("Stock below one month: Amoxicillin");
+  await expect(tasks.getByRole("row", { name: /Sign off Market share/ }).first()).toBeVisible();
+  await page.getByLabel("Role").selectOption("Supply Chain");
+  await expect(tasks.getByRole("row", { name: /Sign off Supply chain map/ }).first()).toBeVisible();
+  await expect(tasks.getByRole("row", { name: /Sign off Market share/ })).toHaveCount(0);
+  await tasks.getByRole("link", { name: /Stock below one month/ }).click();
+  await expect(page).toHaveURL(/\/early-warning/);
 });

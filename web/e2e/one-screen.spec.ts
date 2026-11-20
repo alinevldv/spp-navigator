@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 const SUBTABS = [
-  "/", "/country?c=FR", "/early-warning",
+  "/", "/tasks", "/country?c=FR", "/early-warning",
   "/requests", "/plan?group=G04", "/export?group=G04", "/plans",
   "/chain-constructor", "/supply-map", "/dependencies", "/what-if",
   "/company-data", "/data-quality", "/edit", "/review-triggers", "/procedures", "/union-list",

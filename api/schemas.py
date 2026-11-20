@@ -597,6 +597,21 @@ class RequestOut(BaseModel):
     checklist: list[ChecklistItem]
 
 
+class Task(BaseModel):
+    priority: Literal["urgent", "soon", "to do"]
+    kind: str
+    group_id: str
+    title: str
+    detail: str
+    owner_role: str
+    link: str
+
+
+class TaskList(BaseModel):
+    roles: list[str]
+    tasks: list[Task]
+
+
 class SubmitRequest(BaseModel):
     user: str
 

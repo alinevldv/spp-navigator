@@ -454,6 +454,21 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 31: My tasks
+
+**Goal:** one list of what needs doing, for people who open the tool once a week.
+
+- A "My tasks" sub-tab in Overview gathers what the other screens already work out, most urgent first:
+  - **urgent:** open authority requests (two-day deadline, R-G-3), stock below one month;
+  - **soon:** stock below target, open review decisions (step 12), plan reviews overdue or due because the data changed (R-G-6, R-G-7);
+  - **to do:** plans whose export is blocked (R-G-8, R-MM-1) with the first reason, plan reviews due soon or with no plan stored, missing sign-offs.
+- Choosing a role shows that role's sign-offs (the owner roles in `config/rules.yaml`) plus the tasks anyone can do; the choice is remembered. Each task links to the page where it is done.
+- Nothing new is calculated: no new thresholds.
+
+**Done when:** tests show every kind gathered and ordered, finished items (decided, submitted, signed, stock ok) left out, the role filter, and on Alpenrose G01's low stock as the first task; the sub-tab fits one screen.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

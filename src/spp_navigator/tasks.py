@@ -1,0 +1,128 @@
+"""My tasks (PLAN.md step 31): everything that needs someone's action, in one list. Application layer.
+
+Nothing new is calculated here. The list gathers what other screens already work out (authority
+requests, stock warnings, open review decisions, plan reviews, export blockers, missing sign-offs)
+and orders it by urgency. Pure function: the caller passes those results in.
+"""
+
+from dataclasses import dataclass
+
+from .early_warning import AMBER, RED, StockWarning
+from .plan_versions import CHANGED, DUE_SOON, NO_PLAN, OVERDUE, CalendarEntry
+
+URGENT, SOON, TODO = "urgent", "soon", "to do"
+_ORDER = {URGENT: 0, SOON: 1, TODO: 2}
+
+
+@dataclass
+class Task:
+    priority: str  # urgent, soon or to do
+    kind: str  # authority request, stock, review decision, plan review, export, sign-off
+    group_id: str  # empty for tasks about several groups
+    title: str
+    detail: str
+    owner_role: str  # the role that must act; empty means anyone
+    link: str  # the web page where the task is done
+
+
+def task_list(
+    portfolio: list[dict],
+    requests: list[dict],
+    stock: list[StockWarning],
+    calendar: list[CalendarEntry],
+    blockers: dict[str, list[str]],
+    signoffs: dict[str, list[dict]],
+) -> list[Task]:
+    """All open tasks, most urgent first.
+
+    portfolio: views.portfolio_rows; requests: authority requests with status and hours_left;
+    stock: early_warning.stock_warnings; calendar: plan_versions.review_calendar;
+    blockers: export_blockers per in-scope group; signoffs: views.signoff_status per in-scope group.
+    """
+    tasks: list[Task] = []
+    for r in requests:  # R-G-3: two days to send the plan
+        if r["status"] not in ("open", "overdue"):
+            continue
+        groups = ", ".join(r["group_ids"])
+        when = "deadline passed" if r["status"] == "overdue" else f"{r['hours_left']:.0f} hours left"
+        tasks.append(
+            Task(
+                URGENT,
+                "authority request",
+                "",
+                f"Send the plan to {r['authority']}",
+                f"{groups}: {when}",
+                "",
+                "/requests",
+            )
+        )
+    for w in stock:
+        if w.level in (RED, AMBER):
+            tasks.append(
+                Task(
+                    URGENT if w.level == RED else SOON,
+                    "stock",
+                    w.group_id,
+                    f"Stock {'below one month' if w.level == RED else 'below target'}: {w.inn}",
+                    f"{w.cover_months} months of cover, target {w.target_months}",
+                    "",
+                    "/early-warning",
+                )
+            )
+    for p in portfolio:  # Q2 and other undefined cases: a person must decide (step 12)
+        if p.get("needs_review") and p.get("review_status") != "decided":
+            tasks.append(
+                Task(
+                    SOON,
+                    "review decision",
+                    p["group"],
+                    f"Decide the open review case: {p['inn']}",
+                    p.get("review_status") or "open",
+                    "",
+                    f"/groups/{p['group']}",
+                )  # fmt: skip
+            )
+    for c in calendar:  # R-G-6 yearly review, R-G-7 review after a change
+        if c.status in (OVERDUE, CHANGED):
+            detail = "review overdue" if c.status == OVERDUE else f"{c.changes} change(s) since the last plan"
+            tasks.append(
+                Task(SOON, "plan review", c.group_id, f"Review the plan: {c.inn}", detail, "", "/plans")
+            )
+        elif c.status in (DUE_SOON, NO_PLAN):
+            detail = f"review due {c.next_review}" if c.status == DUE_SOON else "no plan stored yet"
+            tasks.append(Task(TODO, "plan review", c.group_id, f"Plan review: {c.inn}", detail, "", "/plans"))
+    inn = {p["group"]: p["inn"] for p in portfolio}
+    for gid, problems in blockers.items():  # R-G-8, R-MM-1: what blocks the export
+        if problems:
+            more = f" (+{len(problems) - 1} more)" if len(problems) > 1 else ""
+            tasks.append(
+                Task(
+                    TODO,
+                    "export",
+                    gid,
+                    f"Complete the plan: {inn.get(gid, gid)}",
+                    problems[0] + more,
+                    "",
+                    f"/plan?group={gid}",
+                )  # fmt: skip
+            )
+    for gid, sections in signoffs.items():
+        for s in sections:
+            if not s["signed"]:
+                tasks.append(
+                    Task(
+                        TODO,
+                        "sign-off",
+                        gid,
+                        f"Sign off {s['section']}: {inn.get(gid, gid)}",
+                        "not signed",
+                        s["owner_role"],
+                        "/edit",
+                    )  # fmt: skip
+                )
+    return sorted(tasks, key=lambda t: _ORDER[t.priority])  # stable: keeps the order of kinds above
+
+
+def for_role(tasks: list[Task], role: str) -> list[Task]:
+    """The tasks of one role, plus the tasks anyone can do. An empty role keeps everything."""
+    return [t for t in tasks if not role or not t.owner_role or t.owner_role == role]

@@ -9,6 +9,7 @@ type Settings = {
   datasetId: number;
   asOf: string;
   user: string;
+  role: string; // the role whose tasks "My tasks" shows; empty = all roles
   set: (patch: Partial<Omit<Settings, "set">>) => void;
 };
 
@@ -16,7 +17,7 @@ const SettingsContext = createContext<Settings | null>(null);
 const KEY = "spp-navigator-settings";
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState({ datasetId: 1, asOf: DEMO_AS_OF, user: "" });
+  const [state, setState] = useState({ datasetId: 1, asOf: DEMO_AS_OF, user: "", role: "" });
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(KEY);

@@ -2418,6 +2418,69 @@
         }
       }
     },
+    "/datasets/{dataset_id}/tasks": {
+      "get": {
+        "summary": "Tasks",
+        "description": "Everything that needs someone's action, most urgent first (step 31).",
+        "operationId": "tasks_datasets__dataset_id__tasks_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/requests/{rid}/submit": {
       "post": {
         "summary": "Submit Request",
@@ -6854,6 +6917,78 @@
           "columns"
         ],
         "title": "TableSpec"
+      },
+      "Task": {
+        "properties": {
+          "priority": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "soon",
+              "to do"
+            ],
+            "title": "Priority"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "owner_role": {
+            "type": "string",
+            "title": "Owner Role"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "priority",
+          "kind",
+          "group_id",
+          "title",
+          "detail",
+          "owner_role",
+          "link"
+        ],
+        "title": "Task"
+      },
+      "TaskList": {
+        "properties": {
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            },
+            "type": "array",
+            "title": "Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "roles",
+          "tasks"
+        ],
+        "title": "TaskList"
       },
       "TenderContract": {
         "properties": {
