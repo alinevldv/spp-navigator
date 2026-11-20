@@ -2872,6 +2872,68 @@
         }
       }
     },
+    "/compare": {
+      "get": {
+        "summary": "Compare",
+        "description": "Two datasets side by side: classes per group and every difference in the plans (step 38).",
+        "operationId": "compare_compare_get",
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "A"
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "B"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/tasks": {
       "get": {
         "summary": "Tasks",
@@ -4948,6 +5010,178 @@
           "refers_to"
         ],
         "title": "ColumnSpec"
+      },
+      "ComparedGroup": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "inn": {
+            "type": "string",
+            "title": "Inn"
+          },
+          "in_a": {
+            "type": "boolean",
+            "title": "In A"
+          },
+          "in_b": {
+            "type": "boolean",
+            "title": "In B"
+          },
+          "a_in_scope": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A In Scope"
+          },
+          "a_patient_impact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A Patient Impact"
+          },
+          "a_supply_risk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A Supply Risk"
+          },
+          "a_final_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A Final Class"
+          },
+          "b_in_scope": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B In Scope"
+          },
+          "b_patient_impact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Patient Impact"
+          },
+          "b_supply_risk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Supply Risk"
+          },
+          "b_final_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Final Class"
+          },
+          "class_changed": {
+            "type": "boolean",
+            "title": "Class Changed"
+          },
+          "differences": {
+            "type": "integer",
+            "title": "Differences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "inn",
+          "in_a",
+          "in_b",
+          "a_in_scope",
+          "a_patient_impact",
+          "a_supply_risk",
+          "a_final_class",
+          "b_in_scope",
+          "b_patient_impact",
+          "b_supply_risk",
+          "b_final_class",
+          "class_changed",
+          "differences"
+        ],
+        "title": "ComparedGroup"
+      },
+      "Comparison": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/Dataset"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Dataset"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDifference"
+            },
+            "type": "array",
+            "title": "Differences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "as_of",
+          "groups",
+          "differences"
+        ],
+        "title": "Comparison"
       },
       "ConstructorStart": {
         "properties": {

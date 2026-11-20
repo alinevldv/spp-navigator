@@ -548,6 +548,17 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 38: Compare datasets
+
+**Goal:** see what a scenario changes before deciding on it: copy the data (step 32), change the copy, compare.
+
+- A "Compare" sub-tab in Overview: choose dataset A and B. Each product group shows its final class in A and B (flagged when it changed), supply risk A → B and the number of differences; groups in only one dataset are marked.
+- Clicking a group lists its differences: scores and criteria, market share, sites, management measures, procedures and shortages, using the same comparison as stored plan versions (step 21).
+
+**Done when:** tests show a copy with no differences, a copy without S11 for G02 showing only G02's differences (the site and SC-C1, R-SC-1), and groups present in only one dataset; a browser test compares such a copy.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

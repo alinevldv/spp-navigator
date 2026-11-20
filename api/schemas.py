@@ -840,3 +840,28 @@ class ApplyChainRequest(BaseModel):
 class ApplyChainResponse(BaseModel):
     changes: list[str]
     cleared_signoffs: list[dict[str, Any]]
+
+
+class ComparedGroup(BaseModel):
+    group: str
+    inn: str
+    in_a: bool
+    in_b: bool
+    a_in_scope: bool | None
+    a_patient_impact: str | None
+    a_supply_risk: str | None
+    a_final_class: str | None
+    b_in_scope: bool | None
+    b_patient_impact: str | None
+    b_supply_risk: str | None
+    b_final_class: str | None
+    class_changed: bool
+    differences: int
+
+
+class Comparison(BaseModel):
+    a: Dataset
+    b: Dataset
+    as_of: date
+    groups: list[ComparedGroup]
+    differences: list[PlanDifference]

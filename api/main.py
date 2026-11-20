@@ -20,6 +20,7 @@ from fastapi.responses import Response
 
 from spp_navigator.checklist import plan_checklist
 from spp_navigator.company_data import parse_pasted_table, table_specs
+from spp_navigator.compare import compare_datasets, snapshot_all
 from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
 from spp_navigator.constructor import (
@@ -839,6 +840,25 @@ def create_app(db_url: str | None = None) -> FastAPI:
             media_type="application/zip",
             headers={"Content-Disposition": f'attachment; filename="evidence_{gid}_{as_of.isoformat()}.zip"'},
         )
+
+    @app.get("/compare", response_model=schemas.Comparison)
+    def compare(a: int, b: int, as_of: date = AsOf, e: Engine = Depends(engine)):
+        """Two datasets side by side: classes per group and every difference in the plans (step 38)."""
+        ds_a, res_a = e.assessed(a, as_of)
+        ds_b, res_b = e.assessed(b, as_of)
+        found = compare_datasets(
+            portfolio_rows(res_a, ds_a),
+            snapshot_all(ds_a, res_a),
+            portfolio_rows(res_b, ds_b),
+            snapshot_all(ds_b, res_b),
+        )
+        return {
+            "a": dataset_out(e, a),
+            "b": dataset_out(e, b),
+            "as_of": as_of,
+            "groups": found["groups"],
+            "differences": [asdict(d) for d in found["differences"]],
+        }
 
     @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
     def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):

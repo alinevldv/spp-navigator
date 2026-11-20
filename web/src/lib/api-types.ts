@@ -878,6 +878,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare
+         * @description Two datasets side by side: classes per group and every difference in the plans (step 38).
+         */
+        get: operations["compare_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/tasks": {
         parameters: {
             query?: never;
@@ -1638,6 +1658,51 @@ export interface components {
             choices: string[];
             /** Refers To */
             refers_to: string | null;
+        };
+        /** ComparedGroup */
+        ComparedGroup: {
+            /** Group */
+            group: string;
+            /** Inn */
+            inn: string;
+            /** In A */
+            in_a: boolean;
+            /** In B */
+            in_b: boolean;
+            /** A In Scope */
+            a_in_scope: boolean | null;
+            /** A Patient Impact */
+            a_patient_impact: string | null;
+            /** A Supply Risk */
+            a_supply_risk: string | null;
+            /** A Final Class */
+            a_final_class: string | null;
+            /** B In Scope */
+            b_in_scope: boolean | null;
+            /** B Patient Impact */
+            b_patient_impact: string | null;
+            /** B Supply Risk */
+            b_supply_risk: string | null;
+            /** B Final Class */
+            b_final_class: string | null;
+            /** Class Changed */
+            class_changed: boolean;
+            /** Differences */
+            differences: number;
+        };
+        /** Comparison */
+        Comparison: {
+            a: components["schemas"]["Dataset"];
+            b: components["schemas"]["Dataset"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Groups */
+            groups: components["schemas"]["ComparedGroup"][];
+            /** Differences */
+            differences: components["schemas"]["PlanDifference"][];
         };
         /** ConstructorStart */
         ConstructorStart: {
@@ -4483,6 +4548,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_compare_get: {
+        parameters: {
+            query: {
+                a: number;
+                b: number;
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -24,6 +24,7 @@ const PAGES: [string, string][] = [
   ["/tasks", "My tasks"],
   ["/datasets", "Datasets"],
   ["/checklist?group=G04", "Checklist"],
+  ["/compare", "Compare datasets"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -287,4 +288,18 @@ test("export page offers the evidence pack for the chosen group", async ({ page 
   await expect(link).toHaveAttribute("href", /\/datasets\/1\/groups\/G01\/evidence-pack\?as_of=2026-11-19/);
   const response = await page.request.get((await link.getAttribute("href"))!);
   expect(response.headers()["content-type"]).toBe("application/zip");
+});
+
+test("compare: a scenario copy without S11 for G02 shows G02's differences", async ({ page, request }) => {
+  const api = "http://localhost:8100";
+  const copy = await (await request.post(`${api}/datasets/1/copy`, { data: { name: "E2E compare", user: "E2E" } })).json();
+  await request.delete(`${api}/datasets/${copy.id}/tables/supply_links/rows`, {
+    params: { row_key: "G02 | ActSub | Amoxicillin trihydrate | S11", user: "E2E" },
+  });
+  await page.goto("/compare");
+  await page.getByLabel("Dataset B").selectOption({ label: "E2E compare" });
+  const groups = page.getByRole("region", { name: "Compared groups" });
+  await expect(groups.getByRole("row")).toHaveCount(2); // header + G02
+  await groups.getByRole("button", { name: "G02" }).click();
+  await expect(page.getByRole("region", { name: "Differences" })).toContainText("ActSub | Amoxicillin trihydrate | S11");
 });

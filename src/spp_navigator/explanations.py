@@ -441,6 +441,14 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "compare": e(
+            "Compare datasets",
+            "Two datasets side by side, for example the company's data and a copy changed as a scenario (a site "
+            "dropped, a second source added). For each product group: the final class and supply risk in A and in B, "
+            "and every difference in what the plan says and rests on: scores and criteria, market share, sites, "
+            "management measures, procedures and shortages. The same comparison is used for stored plan versions.",
+            "Company tool (PLAN.md step 38)",
+        ),
         "evidence_pack": e(
             "Evidence pack",
             "One zip file for an inspection or audit of one product group: the current plan in EMA's template (or, if "
