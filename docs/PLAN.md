@@ -590,6 +590,8 @@ Not code: `docs/USABILITY_TEST.md` is a ready-to-run 30-minute session with one 
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026).
+
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).
 - **Sign-in and roles in the web app:** sign-off rights from the user's role (needs a choice of identity provider).
