@@ -68,7 +68,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     """Apply every rule to one product group and keep the inputs behind each result."""
     gid = group["product_group_id"]
     t = ds.tables
-    products = [p for p in t.get("products", []) if p["product_group_id"] == gid]
+    products = ds.rows_for_group("products", gid)
     routes = split_routes(group.get("routes", ""))
     result: dict = {
         "product_group_id": gid,
@@ -114,7 +114,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     )
 
     # ---- R-PI-2 market share
-    market = [r for r in t.get("market_volumes", []) if r["product_group_id"] == gid]
+    market = ds.rows_for_group("market_volumes", gid)
     ms = compute_market_share(market, as_of, cfg)
     pi2 = classify_market_share(ms.eu_share_pct, ms.max_country_share_pct, cfg)
     why["pi2"] = _why("R-PI-2", _pi2_reason(pi2, ms, cfg), **asdict(ms), thresholds=cfg["market_share"])
@@ -126,9 +126,9 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     )
 
     # ---- R-SC-1 structural criteria
-    links = [lk for lk in t.get("supply_links", []) if lk["product_group_id"] == gid]
+    links = ds.rows_for_group("supply_links", gid)
     site_country = {s["site_id"]: s["country"] for s in t.get("sites", [])}
-    vulns = [v for v in t.get("vulnerabilities", []) if v["product_group_id"] == gid]
+    vulns = ds.rows_for_group("vulnerabilities", gid)
     flags = structural_flags(links, site_country, vulns, cfg)
     why["structural"] = _why(
         "R-SC-1",
@@ -144,7 +144,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     )
 
     # ---- R-SC-2 notifications
-    events = [e for e in t.get("shortage_events", []) if e["product_group_id"] == gid]
+    events = ds.rows_for_group("shortage_events", gid)
     decisions = notification_decisions(events, t.get("shortage_notifications", []), as_of, cfg)
     n = sum(d.counted for d in decisions)
     why["notifications"] = _why(
@@ -165,11 +165,11 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     )
 
     # ---- R-MM-1 and the crisis-list block (R-G-8): completeness
-    gaps = [g for g in t.get("data_gaps", []) if g["product_group_id"] == gid]
+    gaps = ds.rows_for_group("data_gaps", gid)
     justified = {
         fid for g in gaps if (g.get("justification") or "").strip() for fid in FIELD_ID.findall(g["field_id"])
     }
-    measures = [m for m in t.get("management_measures", []) if m["product_group_id"] == gid]
+    measures = ds.rows_for_group("management_measures", gid)
     procedure_ids = {p["procedure_id"] for p in t.get("procedures", [])}
     crisis_row = next((c for c in t.get("crisis_list_info", []) if c["product_group_id"] == gid), None)
     completeness = measures_issues(final, measures, procedure_ids) + crisis_block_issues(

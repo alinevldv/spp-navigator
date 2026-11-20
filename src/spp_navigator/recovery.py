@@ -47,7 +47,7 @@ def recovery_options(ds: Dataset, gid: str) -> Recovery:
     """Recovery options for one product group, fastest known first."""
     t = ds.tables
     sites = {s["site_id"]: s for s in t.get("sites", [])}
-    links = [lk for lk in t.get("supply_links", []) if lk["product_group_id"] == gid]
+    links = ds.rows_for_group("supply_links", gid)
     in_use = {lk["site_id"] for lk in links if lk["active"] and lk["approval_status"] == "approved"}
     out = Recovery(gid)
 

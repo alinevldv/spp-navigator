@@ -42,7 +42,7 @@ def portfolio_rows(results: dict[str, dict], ds: Dataset, cfg: dict | None = Non
     """
     rows = []
     for gid, r in results.items():
-        products = [p for p in ds.tables.get("products", []) if p["product_group_id"] == gid]
+        products = ds.rows_for_group("products", gid)
         markets = sorted(
             {c.strip() for p in products for c in (p.get("markets") or "").split(";") if c.strip()}
         )
@@ -129,8 +129,8 @@ def supply_map(ds: Dataset, gid: str) -> dict:
     """
     t = ds.tables
     sites = {s["site_id"]: s for s in t.get("sites", [])}
-    vulns = [v for v in t.get("vulnerabilities", []) if v["product_group_id"] == gid]
-    links = [lk for lk in t.get("supply_links", []) if lk["product_group_id"] == gid]
+    vulns = ds.rows_for_group("vulnerabilities", gid)
+    links = ds.rows_for_group("supply_links", gid)
 
     steps: dict[str, list[dict]] = {}
     for lk in links:

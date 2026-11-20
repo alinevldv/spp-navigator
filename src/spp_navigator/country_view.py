@@ -64,7 +64,7 @@ def country_view(ds: Dataset, results: dict[str, dict], country: str, as_of: dat
     )
 
     for gid, r in sorted(results.items()):
-        products = [p for p in t.get("products", []) if p["product_group_id"] == gid]
+        products = ds.rows_for_group("products", gid)
         status = sorted(
             {
                 part.split(":", 1)[1].strip()

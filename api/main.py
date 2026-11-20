@@ -795,10 +795,10 @@ def create_app(db_url: str | None = None) -> FastAPI:
         return [request_out(r, ds, results, now) for r in list_requests(e.db, dataset_id)]
 
     @app.get("/datasets/{dataset_id}/search", response_model=list[schemas.SearchHit])
-    def find(dataset_id: int, q: str = "", e: Engine = Depends(engine)):
+    def find(dataset_id: int, q: str = "", as_of: date = AsOf, e: Engine = Depends(engine)):
         """Product groups, products, sites, countries, procedures and events matching every word (step 33)."""
-        dataset_exists(e, dataset_id)
-        return [asdict(h) for h in search(load_from_db(e.db, dataset_id), q)]
+        ds, _ = e.assessed(dataset_id, as_of)  # the loaded dataset is cached, so typing stays fast
+        return [asdict(h) for h in search(ds, q)]
 
     @app.get("/datasets/{dataset_id}/groups/{gid}/checklist", response_model=list[schemas.ChecklistStep])
     def group_checklist(dataset_id: int, gid: str, as_of: date = AsOf, e: Engine = Depends(engine)):

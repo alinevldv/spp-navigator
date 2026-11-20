@@ -541,7 +541,7 @@ def section_1_value(ds: Dataset, gid: str, field_id: str) -> str:
 def _section_1_value(ds: Dataset, gid: str, field_id: str) -> str:
     """The text for one section 1 field of one group. Empty string when the data is missing."""
     t = ds.tables
-    products = [p for p in t.get("products", []) if p["product_group_id"] == gid]
+    products = ds.rows_for_group("products", gid)
     many = len(products) > 1
 
     def per_product(key: str) -> str:

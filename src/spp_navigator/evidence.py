@@ -17,7 +17,7 @@ from .loaders import Dataset
 def related_keys(ds: Dataset, gid: str) -> set[str]:
     """IDs of everything one group's plan uses: the group, its products, sites, MAH and procedures."""
     t = ds.tables
-    products = [p for p in t.get("products", []) if p["product_group_id"] == gid]
+    products = ds.rows_for_group("products", gid)
     keys = {
         gid,
         *(p["product_id"] for p in products),

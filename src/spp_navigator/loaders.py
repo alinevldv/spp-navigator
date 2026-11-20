@@ -252,10 +252,28 @@ class Dataset:
     tables: dict[str, list[dict]] = field(default_factory=dict)
     issues: list[str] = field(default_factory=list)
 
+    def rows_for_group(self, table: str, gid: str) -> list[dict]:
+        """The rows of a table that belong to one product group, in table order (PLAN.md step 39).
+
+        Indexed on first use, so scoring 500 groups does not read the whole market-volume table 500
+        times. The index is rebuilt when the table is replaced or grows or shrinks (what-if and the
+        constructor work on changed copies). Returns a new list: callers may change it freely.
+        """
+        rows = self.tables.get(table, [])
+        cache = self.__dict__.setdefault("_group_index", {})
+        entry = cache.get(table)
+        if entry is None or entry[0] is not rows or entry[1] != len(rows):
+            index: dict[str, list[dict]] = {}
+            for r in rows:
+                index.setdefault(r.get("product_group_id"), []).append(r)
+            entry = (rows, len(rows), index)
+            cache[table] = entry
+        return list(entry[2].get(gid, []))
+
     def __getattr__(self, name: str) -> list[dict]:
         # Python looks up special names (and 'tables' itself while copying an object) before the
         # object is filled in; those must fail normally instead of looping back here.
-        if name.startswith("__") or name == "tables":
+        if name.startswith("__") or name in ("tables", "_group_index"):
             raise AttributeError(name)
         try:
             return self.tables[name]

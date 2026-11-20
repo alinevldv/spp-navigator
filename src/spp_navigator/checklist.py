@@ -28,7 +28,7 @@ def plan_checklist(
     """The ordered steps for one group. blockers: export_blockers([gid]); signoffs: signoff_status."""
     gid = result["product_group_id"]
     t = ds.tables
-    products = [p for p in t.get("products", []) if p["product_group_id"] == gid]
+    products = ds.rows_for_group("products", gid)
     items = [
         Item(
             "Add the products of the group",
@@ -62,7 +62,7 @@ def plan_checklist(
         )
     )
 
-    links = [lk for lk in t.get("supply_links", []) if lk["product_group_id"] == gid]
+    links = ds.rows_for_group("supply_links", gid)
     for step, label in (("FinProdMan", "finished-product"), ("ActSub", "active substance")):
         sites = sorted({lk["site_id"] for lk in links if lk["step_code"] == step})
         items.append(
@@ -74,7 +74,7 @@ def plan_checklist(
             )
         )
 
-    months = [m for m in t.get("market_volumes", []) if m["product_group_id"] == gid]
+    months = ds.rows_for_group("market_volumes", gid)
     items.append(
         Item(
             "Enter market volumes (R-PI-2)",

@@ -559,6 +559,27 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 39: Speed test at real-company size
+
+**Goal:** know the tool stays usable with a real portfolio before publishing it.
+
+- `python scripts/benchmark.py` builds a fictional portfolio of 525 product groups (the Alpenrose groups copied 25 times with new IDs, sharing sites, MAHs and procedures; about 100,000 market-volume rows), loads it into a throwaway in-memory API and times what a user waits for. Nothing touches your database.
+- Found and fixed: scoring read the whole market-volume table once per product group. Rows are now indexed by group once (`Dataset.rows_for_group`), with identical results.
+
+| At 525 groups | Before | After |
+| --- | --- | --- |
+| Portfolio, first load | 2.8 s | 1.0 s |
+| Portfolio after an edit (all scores again) | 3.6 s | 1.0 s |
+| What-if: one site stops | 2.0 s | 0.3 s |
+| Search | 0.8 s | instant (uses the loaded data) |
+| My tasks · product page · export (Word) · edit | | 0.3 s · instant · 0.1 s · instant |
+
+Importing the 525-group CSV files takes about 3 s, once.
+
+**Done when:** a test scores 525 groups within a generous limit and finds every copy scored exactly like its original; the answer key and all earlier tests pass unchanged.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

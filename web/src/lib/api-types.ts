@@ -4462,6 +4462,8 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
             };
             header?: never;
             path: {

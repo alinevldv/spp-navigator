@@ -69,7 +69,7 @@ def plan_snapshot(ds: Dataset, results: dict[str, dict], group_ids: list[str]) -
     snap = {}
     for gid in group_ids:
         r = results[gid]
-        measures = [m for m in t.get("management_measures", []) if m["product_group_id"] == gid]
+        measures = ds.rows_for_group("management_measures", gid)
         snap[gid] = {
             "scores": {f: _plain(r.get(f)) for f in SCORE_FIELDS if f in r},
             "market_share": {

@@ -124,7 +124,7 @@ def justified_fields(result: dict) -> set[str]:
 def _section_1(ds: Dataset, gid: str, justified: set[str]) -> list[FieldStatus]:
     from .spp_document import OPTIONAL_FIELDS, SECTION_1_FIELDS, section_1_value
 
-    products = [p for p in ds.tables.get("products", []) if p["product_group_id"] == gid]
+    products = ds.rows_for_group("products", gid)
     mah = _mah_row(ds, products)
     out = []
     for field_id, label, _ in SECTION_1_FIELDS:
