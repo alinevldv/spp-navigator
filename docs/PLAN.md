@@ -580,6 +580,12 @@ Importing the 525-group CSV files takes about 3 s, once.
 
 ---
 
+## ☑ Usability session script
+
+Not code: `docs/USABILITY_TEST.md` is a ready-to-run 30-minute session with one colleague at a time (setup on a dataset copy, what to say, eight tasks taken from real work with what to watch for, closing questions, a note sheet, and how to turn the notes into a plan step).
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
