@@ -766,6 +766,16 @@ class ChainScores(BaseModel):
     sc_reason: str
 
 
+class SiteAvailability(BaseModel):
+    step_code: str
+    material: str
+    site_id: str
+    kind: str  # registered switched off, submitted for approval, new site
+    months: float
+    available_from: date
+    basis: str
+
+
 class ChainEvaluation(BaseModel):
     group_id: str
     before: ChainScores
@@ -776,6 +786,7 @@ class ChainEvaluation(BaseModel):
     map: SupplyMap
     changes: list[str]
     step_totals: list[dict[str, Any]]
+    timeline: list["SiteAvailability"] = []
 
 
 class CatalogSite(BaseModel):

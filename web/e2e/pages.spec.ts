@@ -411,3 +411,13 @@ test("sub-tier: G02's three API sites hide one 6-APA source; a supplier adds a s
   await page.getByRole("tab", { name: "Answers to review" }).click();
   await expect(page.getByRole("region", { name: "Answers to review" })).toContainText("New source: Levothyroxine precursor T4-acid");
 });
+
+test("constructor: a new active substance site in a draft supplies only after about 12 months", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/chain-constructor");
+  await page.getByRole("combobox", { name: "Product group" }).selectOption("G01");
+  await page.getByRole("button", { name: "+ site" }).first().click();
+  const result = page.getByRole("region", { name: "Draft: Result" });
+  await expect(result).toContainText("When the changes can supply");
+  await expect(result).toContainText(/new site, about 12 months/);
+});

@@ -1673,6 +1673,11 @@ export interface components {
             step_totals: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Timeline
+             * @default []
+             */
+            timeline: components["schemas"]["SiteAvailability"][];
         };
         /** ChainKeyInput */
         ChainKeyInput: {
@@ -3000,6 +3005,26 @@ export interface components {
             user: string;
             /** Signed At */
             signed_at: string | null;
+        };
+        /** SiteAvailability */
+        SiteAvailability: {
+            /** Step Code */
+            step_code: string;
+            /** Material */
+            material: string;
+            /** Site Id */
+            site_id: string;
+            /** Kind */
+            kind: string;
+            /** Months */
+            months: number;
+            /**
+             * Available From
+             * Format: date
+             */
+            available_from: string;
+            /** Basis */
+            basis: string;
         };
         /** SiteDependencies */
         SiteDependencies: {

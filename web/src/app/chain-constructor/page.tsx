@@ -341,6 +341,20 @@ function Scores({ ev }: { ev: Evaluation }) {
     <>
       {ev.errors.length > 0 && <div className="alert error"><b>Errors (Apply blocked):</b><ul>{ev.errors.map((e) => <li key={e}>{e}</li>)}</ul></div>}
       {ev.warnings.length > 0 && <div className="alert warn"><b>Warnings:</b><ul>{ev.warnings.map((w) => <li key={w}>{w}</li>)}</ul></div>}
+      {ev.timeline && ev.timeline.length > 0 && (
+        <div className="alert warn">
+          <b>When the changes can supply</b><Info k="lead_times" />
+          <ul>
+            {ev.timeline.map((t) => (
+              <li key={`${t.step_code}-${t.material}-${t.site_id}`}>
+                {t.site_id} for {t.material} ({t.step_code}): {t.kind}, about {t.months} months → from {t.available_from}
+                <span className="small muted"> · {t.basis}</span>
+              </li>
+            ))}
+          </ul>
+          <span className="small">Scores below count these sites already, as EMA does; supply from them starts later.</span>
+        </div>
+      )}
       <table style={{ margin: "6px 0" }}>
         <thead><tr><th>Score</th><th>Current data</th><th>This draft</th></tr></thead>
         <tbody>

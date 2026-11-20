@@ -454,6 +454,16 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "lead_times": e(
+            "Time until a site can supply",
+            "A site helps only once it may supply. A registered site that is switched off needs its activation time. "
+            "A site submitted for approval needs the rest of the assessment. A site not yet in the marketing "
+            "authorisation needs qualification, stability data and a variation first. EMA's site count includes "
+            "submitted sites straight away, so a change can improve a score long before the new site delivers. The "
+            "times for new and submitted sites are company estimates in the settings; adjust them to your own "
+            "experience.",
+            "A company tool in SPP Navigator, not an EMA rule; company estimates in the settings",
+        ),
         "sub_tier": e(
             "Suppliers' sources (sub-tier)",
             "Where your suppliers get the intermediates and starting materials for what they supply you. Suppliers "
@@ -660,6 +670,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "lead_times": "When a site could really supply: activation time, the rest of an approval, or about a year for a new site (company estimates).",
         "sub_tier": "Where your suppliers get their inputs. A hidden single source: all sites of a material rely on one company. Scores are unchanged.",
         "suppliers": f"Suppliers confirm their data through a personal e-mail link, about every {supplier_days} days. Their changes wait for your review.",
         "compare": "Two datasets side by side: classes per product and every difference in what the plans rest on.",

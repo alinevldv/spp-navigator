@@ -662,6 +662,19 @@ Asked by the owner (2026-11-20), with steps 45 and 46: the three biggest supply 
 
 ---
 
+## ☑ Step 45: Regulatory lead times in scenarios
+
+**Goal:** scenarios say when a change really protects supply, not only when it improves a score.
+
+- A site helps only once it may supply: a registered site that is switched off needs its activation time (recorded, else 3 months); a site submitted for approval needs the rest of the assessment (6 months, or the recorded time if longer); a site not in the marketing authorisation needs qualification, stability data and a variation (per step: 12 months for an active substance, 18 for finished-product manufacturing, 4 for secondary packaging, and so on). These are **company estimates** in `config/rules.yaml` (`regulatory_lead_times`), not EMA numbers.
+- **Constructor:** the result lists each new, submitted or switched-on site with its time and the date it could supply, and notes that the scores already count these sites, as EMA does.
+- **Recovery options:** where a step has no other registered site, "qualify a new site" appears with its estimated time, so the slowest way back is visible too.
+- Used by the stress test (step 46) as the time to recover where no backup exists.
+
+**Done when:** tests show the time for each kind of site, a new API site in a G01 draft available after 12 months, switching on G14's registered S05 needing its 270 recorded days, the constructor result carrying the timeline, and recovery offering a new site for G01's single API source; a browser test adds a site in the constructor and sees "new site, about 12 months".
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

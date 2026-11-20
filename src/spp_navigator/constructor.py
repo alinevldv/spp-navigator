@@ -14,9 +14,11 @@ draft is database.apply_chain.
 """
 
 import copy
+from dataclasses import asdict
 from datetime import date
 
 from .dependencies import site_dependencies
+from .lead_times import chain_timeline
 from .levels import Level
 from .loaders import Dataset
 from .pipeline import assess_dataset, assess_group
@@ -195,6 +197,8 @@ def evaluate_chain(ds: Dataset, union_list: UnionList, cfg: dict, as_of: date, c
         "map": supply_map(after_ds, gid),
         "changes": diff_chains(chain_from_dataset(ds, gid), chain),
         "step_totals": step_totals(chain),
+        # Step 45: when the new, submitted or switched-off sites could actually supply.
+        "timeline": [asdict(a) for a in chain_timeline(chain_from_dataset(ds, gid), chain, cfg, as_of)],
     }
 
 

@@ -80,3 +80,20 @@ supplier_confirmations:             # suppliers confirm their supply data (compa
   max_reminders: 2                  # after this many reminders the request is shown as overdue
   link_valid_days: 30               # the personal link stops working after this many days
   check_every_minutes: 60           # how often the server looks for requests and reminders to send
+
+regulatory_lead_times:              # months before a site can supply (company estimates, step 45; not EMA numbers)
+  new_site_months:                  # a site not yet in the marketing authorisation: qualification, stability
+    ActSubInt: 9                    # data and the variation to add it
+    ActSub: 12
+    SupplyRawExcPack: 6
+    FinProdMan: 18
+    PriPack: 9
+    SecPack: 4
+    BatchCtrlTest: 6
+    BatchRelease: 6
+    Importation: 4
+    DistrRelProd: 3
+    default: 9
+  submitted_site_months: 6          # a site already submitted for approval: the rest of the assessment
+  inactive_site_months: 3           # a registered site that is switched off, when no activation time is recorded
+

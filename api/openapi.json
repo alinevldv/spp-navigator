@@ -5093,6 +5093,14 @@
             },
             "type": "array",
             "title": "Step Totals"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/SiteAvailability"
+            },
+            "type": "array",
+            "title": "Timeline",
+            "default": []
           }
         },
         "type": "object",
@@ -8620,6 +8628,50 @@
           "signed_at"
         ],
         "title": "SignoffStatus"
+      },
+      "SiteAvailability": {
+        "properties": {
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "months": {
+            "type": "number",
+            "title": "Months"
+          },
+          "available_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Available From"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_code",
+          "material",
+          "site_id",
+          "kind",
+          "months",
+          "available_from",
+          "basis"
+        ],
+        "title": "SiteAvailability"
       },
       "SiteDependencies": {
         "properties": {

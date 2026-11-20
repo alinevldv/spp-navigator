@@ -639,7 +639,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
         """The fastest ways back after a disruption (step 18)."""
         ds, results = e.assessed(dataset_id, as_of)
         group_or_404(results, gid)
-        return asdict(recovery_options(ds, gid))
+        return asdict(recovery_options(ds, gid, e.cfg))
 
     @app.get("/datasets/{dataset_id}/countries/{country}", response_model=schemas.CountryView)
     def country(dataset_id: int, country: str, as_of: date = AsOf, e: Engine = Depends(engine)):

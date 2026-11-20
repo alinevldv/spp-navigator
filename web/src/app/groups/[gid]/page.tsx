@@ -298,7 +298,7 @@ function RecoveryTab({ gid }: { gid: string }) {
         <DataTable
           rows={rec.data.options.map((o) => ({
             Option: o.kind,
-            Site: `${o.site_id} ${o.name}`,
+            Site: o.site_id ? `${o.site_id} ${o.name}` : "a new site",
             Country: o.country,
             Step: o.step_code || "not stated",
             "Time to supply": o.activation_days === null || o.activation_days === undefined ? "unknown" : `${o.activation_days} days`,

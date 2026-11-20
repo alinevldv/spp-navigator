@@ -12,6 +12,7 @@ Options with a known activation time come first, fastest first.
 import re
 from dataclasses import dataclass, field
 
+from .lead_times import DAYS_PER_MONTH, new_site_months
 from .loaders import Dataset
 
 SITE_ID = re.compile(r"\bS\d{2}\b")
@@ -43,8 +44,12 @@ class Recovery:
     past_mitigations: list[PastMitigation] = field(default_factory=list)
 
 
-def recovery_options(ds: Dataset, gid: str) -> Recovery:
-    """Recovery options for one product group, fastest known first."""
+def recovery_options(ds: Dataset, gid: str, cfg: dict | None = None) -> Recovery:
+    """Recovery options for one product group, fastest known first.
+
+    With cfg, each step and material that has no other registered site also gets the company's
+    estimate for qualifying a new one (step 45), so the slowest way back is visible too.
+    """
     t = ds.tables
     sites = {s["site_id"]: s for s in t.get("sites", [])}
     links = ds.rows_for_group("supply_links", gid)
@@ -85,8 +90,27 @@ def recovery_options(ds: Dataset, gid: str) -> Recovery:
                 )
             )
 
+    if cfg is not None:  # step 45: where no other registered site exists, a new one must be qualified
+        for (step, material), registered in _registered_sites(links).items():
+            if len(registered) == 1:
+                days = round(new_site_months(step, cfg) * DAYS_PER_MONTH)
+                out.options.append(
+                    RecoveryOption(
+                        "qualify a new site", "", "", "", step, material, days, "company estimate (settings)"
+                    )
+                )
+
     out.options.sort(key=lambda o: (o.activation_days is None, o.activation_days or 0, o.site_id))
     out.past_mitigations = _past_mitigations(ds, gid)
+    return out
+
+
+def _registered_sites(links: list[dict]) -> dict[tuple[str, str], set[str]]:
+    """Approved or submitted sites per step and material."""
+    out: dict[tuple[str, str], set[str]] = {}
+    for lk in links:
+        if lk["approval_status"] in ("approved", "submitted"):
+            out.setdefault((lk["step_code"], lk["material"]), set()).add(lk["site_id"])
     return out
 
 
