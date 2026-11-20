@@ -114,6 +114,7 @@ from spp_navigator.views import (
 )
 from spp_navigator.whatif import run_scenario
 
+from . import imports as import_api
 from . import schemas
 from . import suppliers as supplier_api
 
@@ -195,6 +196,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     AsOf = Query(DEMO_AS_OF, description="Assessment date (YYYY-MM-DD)")
 
     supplier_api.register(app)  # step 40: supplier confirmations
+    import_api.register(app)  # step 47: import inbox
 
     @app.get("/health")
     def health() -> dict[str, str]:

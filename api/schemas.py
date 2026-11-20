@@ -1183,3 +1183,60 @@ class StressTestOut(BaseModel):
     sites: list[SiteStressOut]
     exposures: list[ExposureOut]
     horizon_months: int
+
+
+# ---- import inbox (step 47) --------------------------------------------------------------------
+
+
+class ImportTemplates(BaseModel):
+    templates: dict[str, dict[str, Any]]
+    lookups: dict[str, str]
+
+
+class ImportProfileOut(BaseModel):
+    id: int
+    name: str
+    table: str
+    file_prefix: str = ""
+    mode: str = "update"  # update: add and change rows; mirror: also remove rows the file no longer has
+    mapping: dict[str, dict[str, str]]
+    created_by: str
+
+
+class ImportProfileIn(BaseModel):
+    name: str = ""
+    user: str
+    template: str = ""
+    profile: dict[str, Any] | None = None
+
+
+class ImportUpload(BaseModel):
+    profile_id: int
+    file_name: str
+    text: str
+
+
+class ImportEntry(BaseModel):
+    line: str
+    key: str
+    action: str  # add, change, same, remove, problem
+    values: dict[str, str]
+    changes: list[dict[str, str]]
+    problem: str
+
+
+class ImportBatchOut(BaseModel):
+    id: int
+    profile_id: int
+    profile_name: str
+    table: str
+    file_name: str
+    received_at: datetime
+    received_via: str
+    status: str
+    decided_by: str
+    decided_at: datetime | None
+    summary: str
+    problems: list[str]
+    counts: dict[str, int]
+    entries: list[ImportEntry]

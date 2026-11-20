@@ -606,7 +606,7 @@ Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an auto
 
 **Goal:** opening the site shows a sign-in window; testers get in with one click and no credentials.
 
-- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 47, proposal).
+- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 52).
 - The choice is remembered in the browser; "Sign out" in the sidebar shows the window again. The training tour starts after signing in.
 - Supplier links open without the window and without the company menu.
 
@@ -688,11 +688,27 @@ Asked by the owner (2026-11-20), with steps 45 and 46: the three biggest supply 
 
 ---
 
+## ☑ Step 47: Import inbox for system exports
+
+**Goal:** keep the data current from the company's own systems without retyping and without live connections.
+
+Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decided with the owner: local stand-ins for anything that would need outside services (no live ERP/regulatory connections, no outside risk feeds, no AI assistant); the roles proposal is built with the recommended choices.
+
+- **Profiles:** which table a file fills and where each column comes from: a file column, optionally translated by a lookup (an ERP material code to its product group through the ERP material map and products; a site's other name to its site ID), or a fixed value. Two templates: an ERP stock report (into stock positions) and a regulatory-system product export (into products). Mode "update" adds and changes rows; "mirror" also removes rows the file no longer has.
+- **Receiving files:** upload in the web app, or a watched folder (`SPP_INBOX_DIR/<dataset id>/`, files named after the profile's prefix) that the API's timer checks; picked-up files move to `processed/`.
+- **Preview before anything changes:** per row add, change (each field old → new), same, remove or problem (an ERP code that is retired, has no product code or is unknown). Several file rows for one table row are added up for quantities (units); targets keep the larger value. Months of cover is derived for stock when the file has none. Only mapped columns are compared and changed.
+- **Apply:** rows with problems are left out; new rows are added as one block, each changed value is logged on its own (all undoable, step 35), under the name of the person applying "(import <file>)".
+- Sample exports in `data/alpenrose/samples/` (made by `generate_dataset.py`; ERP plant code AT01 added as an alias of the warehouse S30).
+
+**Done when:** tests show the semicolon export read, ERP codes translated with the three planted problems explained, two materials of G01 added up while its target is not, the regulatory export changing only P03 (Finland added), a profile that cannot read a file saying why, mirror mode removing rows, applying logged and undoable, new rows added, and the watched folder taking a file in; a browser test previews and applies the ERP report.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 47 to 49.
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices).
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).

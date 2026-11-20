@@ -105,7 +105,7 @@ function SignIn({ onTest }: { onTest: () => void }) {
         <hr />
         <button className="secondary" disabled aria-describedby="sso-note">Sign in with your company account</button>
         <p id="sso-note" className="small muted" style={{ margin: 0 }}>
-          Company sign-in comes with roles (planned, step 47); it is not available in this demo.
+          Company sign-in comes with roles (planned, step 52); it is not available in this demo.
         </p>
       </div>
     </main>

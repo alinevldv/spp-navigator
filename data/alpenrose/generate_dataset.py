@@ -90,6 +90,7 @@ SITE_ALIASES = [
     ("S11", "Huaxin Zibo API", "procurement"),
     ("S13", "HSL Hyderabad Unit III", "procurement"),
     ("S07", "HFF Luebeck", "ERP vendor master"),
+    ("S30", "AT01", "ERP plant code"),  # step 47: the ERP stock report names the warehouse by plant code
 ]
 
 # ---------------------------------------------------------------- portfolio
@@ -617,6 +618,35 @@ def supply_plan(stock):
                              note="delayed API delivery from S11" if g == "G01" and month == "2027-03" else ""))
     return rows
 
+# ---------------------------------------------------------------- sample exports for the import inbox (step 47)
+# Files as other systems would send them, in samples/ (not part of the dataset). The ERP stock report
+# uses semicolons and ERP codes; planted problems: a retired product code, a code with no product and
+# an unknown material. The regulatory-system export adds Finland to esomeprazole tablets (P03).
+def write_samples():
+    folder = OUT / "samples"
+    folder.mkdir(exist_ok=True)
+    erp = [
+        ("100231", "AMOXALPIN 500MG CAPS 20 CZ", 6200, 16400), ("100232", "AMOXALPIN 500MG CAPS 30 PT", 4100, 12477),
+        ("100410", "ESOMEP 40MG INJ 10 VIAL", 23525, 9048), ("100511", "METOCLOP 10MG/2ML AMP 10", 61200, 30674),
+        ("100771", "CEFTRIAX 1G VIAL 10", 40100, 9000), ("100772", "CEFTRIAX 2G VIAL 10", 24000, 6089),
+        ("102102", "AMLODIPINE 5MG TABS 28 DE", 25010, 6125), ("102101", "AMLOD 5MG TAB 30 PL", 900, 300),
+        ("109999", "LISINOPR 10MG TAB 28", 1200, 400), ("777777", "UNKNOWN MATERIAL", 50, 10),
+    ]
+    with open(folder / "erp_stock_report_2026-12-01.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Material", "Material description", "Plant", "Unrestricted stock", "Avg monthly consumption", "Safety stock (months)", "Report date"])
+        for code, desc, stock_units, use in erp:
+            w.writerow([code, desc, "AT01", stock_units, use, 3 if code.startswith(("1004", "1005", "1007")) else 2, "2026-12-01"])
+    with open(folder / "rim_product_export.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Product ID", "RIM code", "Trade name", "MA numbers", "Markets", "Legal status"])
+        for pid in ("P01", "P02", "P03"):
+            p = next(q for q in PRODUCTS if q[0] == pid)
+            status = dict(p[7])
+            if pid == "P03":
+                status["FI"] = "Rx"  # new market notified in the regulatory system
+            w.writerow([pid, f"RIM-{pid}", p[2], p[5], "; ".join(sorted(status)), "; ".join(f"{c}:{x}" for c, x in sorted(status.items()))])
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -699,6 +729,7 @@ def main():
     tables.append(write("stock_positions.csv", stock))
     tables.append(write("supply_plan.csv", supply_plan(stock)))
     tables.append(write("erp_material_map.csv", [dict(erp_material=e[0], erp_description=e[1], rim_product_code=e[2]) for e in ERP_MAP]))
+    write_samples()
     key = answer_key(union, market)
     fields = list(key[2].keys())
     tables.append(write("expected_results.csv", key, fields))

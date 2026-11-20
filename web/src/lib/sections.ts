@@ -46,6 +46,7 @@ export const SECTIONS: Section[] = [
     tabs: [
       { href: "/datasets", label: "Datasets" },
       { href: "/company-data", label: "Company data" },
+      { href: "/import-inbox", label: "Import inbox" },
       { href: "/data-quality", label: "Data quality" },
       { href: "/edit", label: "Edit and sign-off" },
       { href: "/review-triggers", label: "Review triggers" },

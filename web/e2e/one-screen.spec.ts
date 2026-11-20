@@ -6,7 +6,7 @@ const SUBTABS = [
   "/", "/tasks", "/country?c=FR", "/early-warning", "/compare",
   "/requests", "/checklist?group=G04", "/plan?group=G04", "/export?group=G04", "/plans",
   "/chain-constructor", "/supply-map", "/dependencies", "/sub-tier", "/stress-test", "/what-if", "/suppliers",
-  "/datasets", "/company-data", "/data-quality", "/edit", "/review-triggers", "/procedures", "/union-list", "/compendium",
+  "/datasets", "/company-data", "/import-inbox", "/data-quality", "/edit", "/review-triggers", "/procedures", "/union-list", "/compendium",
   "/groups/G01", "/groups/G04", "/groups/G11",
 ];
 

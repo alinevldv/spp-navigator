@@ -454,6 +454,17 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "import_inbox": e(
+            "Import inbox",
+            "Regular exports from other systems, such as the ERP stock report or the regulatory system's product list, "
+            "brought in without retyping. A profile says which table a file fills and where each column comes from, "
+            "with lookups for ERP material codes and the other names of sites. Files are uploaded here or, if the "
+            "server has a watched folder, dropped into it. Each file waits with a preview: rows to add, values that "
+            "change, rows that are the same and rows with a problem (for example an ERP code with no product). Nothing "
+            "changes until someone applies it; then every change is logged under their name and can be undone. Rows "
+            "with problems are left out. Two ERP materials of one product are added up; targets are not.",
+            "A company tool in SPP Navigator, not an EMA rule; a local stand-in for live system connections",
+        ),
         "projection": e(
             "Stock outlook",
             "Stock month by month: stock at the start, planned receipts from the supply plan, demand (the average "
@@ -691,6 +702,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "import_inbox": "Exports from ERP or the regulatory system, mapped to tables and previewed. Nothing changes until you apply.",
         "projection": "Stock month by month from planned receipts and seasonal demand. Red: stock runs out; amber: below target.",
         "stress_test": "Each site stopped in turn: how long stock lasts (survive) against how long until supply is back (recover).",
         "lead_times": "When a site could really supply: activation time, the rest of an approval, or about a year for a new site (company estimates).",

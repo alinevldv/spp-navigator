@@ -29,6 +29,7 @@ const PAGES: [string, string][] = [
   ["/compendium", "Compendium"],
   ["/sub-tier", "Suppliers' sources"],
   ["/stress-test", "Stress test"],
+  ["/import-inbox", "Import inbox"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -437,4 +438,19 @@ test("stock outlook and stress test: G01 runs out in December; S16 is the most d
   await sites.getByRole("button", { name: "S11" }).click();
   const products = page.getByRole("region", { name: "Products if the site stopped" });
   await expect(products.getByRole("row", { name: /G01/ })).toContainText("a new site for ActSub");
+});
+
+test("import inbox: an ERP stock report is previewed, then applied", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/import-inbox");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByRole("list", { name: "Import profiles" })).toContainText("ERP stock report");
+  await page.getByLabel("Export file").setInputFiles("../data/alpenrose/samples/erp_stock_report_2026-12-01.csv");
+  await expect(page.getByText(/Received erp_stock_report_2026-12-01.csv/)).toBeVisible();
+  const preview = page.getByRole("region", { name: "Import preview" });
+  await expect(preview).toContainText("RIM-P21-OLD");
+  await expect(preview.getByRole("row", { name: /G01 \| S30/ })).toContainText("on_hand_units");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page.getByText(/Applied erp_stock_report_2026-12-01.csv: 0 added, 5 changed, 0 removed, 3 left out/)).toBeVisible();
 });

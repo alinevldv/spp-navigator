@@ -289,6 +289,35 @@ class OutboxRecord(Base):
     delivery: Mapped[str] = mapped_column(String(300))  # "kept in outbox" or what the mail server said
 
 
+class ImportProfileRecord(Base):
+    """How a regular export from another system maps onto a table (step 47)."""
+
+    __tablename__ = "import_profiles"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    profile: Mapped[dict] = mapped_column(JSON)  # table, file_prefix, mode, mapping
+    created_by: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class ImportBatchRecord(Base):
+    """One received export file, waiting for approval, applied or discarded (step 47)."""
+
+    __tablename__ = "import_batches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    profile_id: Mapped[int] = mapped_column(Integer)
+    file_name: Mapped[str] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(Text)
+    received_at: Mapped[datetime] = mapped_column(DateTime)
+    received_via: Mapped[str] = mapped_column(String(50))  # upload, folder
+    status: Mapped[str] = mapped_column(String(20))  # pending, applied, discarded
+    decided_by: Mapped[str] = mapped_column(String(200), default="")
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -375,6 +404,8 @@ _PER_DATASET = (
     SupplierRequestRecord,
     SupplierProposalRecord,
     OutboxRecord,
+    ImportProfileRecord,
+    ImportBatchRecord,
 )
 
 
@@ -1894,3 +1925,102 @@ def list_outbox(engine: Engine, dataset_id: int, limit: int = 200) -> list[dict]
 
 def _request_dict(r: "SupplierRequestRecord") -> dict:
     return {c.name: getattr(r, c.name) for c in SupplierRequestRecord.__table__.columns}
+
+
+# ---- import inbox (PLAN.md step 47) -----------------------------------------------------------
+
+
+def save_import_profile(engine: Engine, dataset_id: int, name: str, profile: dict, user: str) -> int:
+    if not name.strip() or not user.strip():
+        raise ValueError("Give the profile a name and say who saves it")
+    if profile.get("table") not in TABLE_COLUMNS:
+        raise ValueError(f"Unknown table '{profile.get('table')}'")
+    with Session(engine) as s, s.begin():
+        r = ImportProfileRecord(
+            dataset_id=dataset_id,
+            name=name.strip(),
+            profile=profile,
+            created_by=user,
+            created_at=datetime.now(),
+        )
+        s.add(r)
+        s.flush()
+        return r.id
+
+
+def list_import_profiles(engine: Engine, dataset_id: int) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(ImportProfileRecord)
+            .where(ImportProfileRecord.dataset_id == dataset_id)
+            .order_by(ImportProfileRecord.id)
+        )
+        return [{"id": r.id, "name": r.name, **r.profile, "created_by": r.created_by} for r in rows]
+
+
+def delete_import_profile(engine: Engine, dataset_id: int, profile_id: int) -> None:
+    with Session(engine) as s, s.begin():
+        s.execute(
+            delete(ImportProfileRecord).where(
+                ImportProfileRecord.id == profile_id, ImportProfileRecord.dataset_id == dataset_id
+            )
+        )
+
+
+def add_import_batch(
+    engine: Engine, dataset_id: int, profile_id: int, file_name: str, text: str, via: str
+) -> int:
+    with Session(engine) as s, s.begin():
+        b = ImportBatchRecord(
+            dataset_id=dataset_id,
+            profile_id=profile_id,
+            file_name=file_name,
+            text=text,
+            received_at=datetime.now(),
+            received_via=via,
+            status="pending",
+        )
+        s.add(b)
+        s.flush()
+        return b.id
+
+
+def list_import_batches(engine: Engine, dataset_id: int) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(ImportBatchRecord)
+            .where(ImportBatchRecord.dataset_id == dataset_id)
+            .order_by(ImportBatchRecord.id.desc())
+        )
+        return [{c.name: getattr(b, c.name) for c in ImportBatchRecord.__table__.columns} for b in rows]
+
+
+def close_import_batch(engine: Engine, batch_id: int, status: str, user: str, summary: str = "") -> None:
+    with Session(engine) as s, s.begin():
+        b = s.get(ImportBatchRecord, batch_id)
+        if b.status != "pending":
+            raise ValueError(f"This import was already {b.status}")
+        b.status, b.decided_by, b.decided_at, b.summary = status, user, datetime.now(), summary
+
+
+def apply_import(
+    engine: Engine, dataset_id: int, table: str, entries: list, user: str, cfg: dict
+) -> dict[str, int]:
+    """Write a previewed import through the normal logged paths: new rows as one block (undoable as a
+    whole), each changed value on its own, removed rows one by one. Returns the counts."""
+    adds = [(i, e.values) for i, e in enumerate(entries) if e.action == "add"]
+    if adds:
+        add_rows(engine, dataset_id, table, adds, user, cfg, apply=True)
+    changed = 0
+    for e in entries:
+        if e.action == "change":
+            update_values(
+                engine, dataset_id, table, e.key, {c["field"]: c["new"] for c in e.changes}, user, cfg
+            )
+            changed += 1
+    removed = 0
+    for e in entries:
+        if e.action == "remove":
+            delete_row(engine, dataset_id, table, e.key, user, cfg)
+            removed += 1
+    return {"added": len(adds), "changed": changed, "removed": removed}
