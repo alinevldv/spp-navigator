@@ -112,6 +112,7 @@ from spp_navigator.views import (
 from spp_navigator.whatif import run_scenario
 
 from . import schemas
+from . import suppliers as supplier_api
 
 ROOT = Path(__file__).resolve().parents[1]
 ALPENROSE_NAME = "Alpenrose Pharma (fictional)"
@@ -166,6 +167,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     """Build the API. Tests pass 'sqlite://' for a throwaway in-memory database."""
     url = db_url or os.environ.get("SPP_DB_URL", f"sqlite:///{ROOT / 'spp_navigator.sqlite'}")
     app = FastAPI(
+        lifespan=supplier_api.reminder_timer,
         title="SPP Navigator API",
         version="0.1.0",
         description="EU Shortage Prevention Plans scored with EMA's rules (EMA/160238/2026). "
@@ -188,6 +190,8 @@ def create_app(db_url: str | None = None) -> FastAPI:
         return results[gid]
 
     AsOf = Query(DEMO_AS_OF, description="Assessment date (YYYY-MM-DD)")
+
+    supplier_api.register(app)  # step 40: supplier confirmations
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -873,6 +877,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
             calendar=review_calendar(results, list_plan_versions(e.db, dataset_id), current, as_of, e.cfg),
             blockers={g: export_blockers([g], ds, results) for g in in_scope},
             signoffs={g: signoff_status(ds, e.cfg, g) for g in in_scope},
+            **supplier_api.task_inputs(e, dataset_id, ds),
         )
         return {
             "roles": sorted({r["owner_role"] for r in e.cfg.get("signoffs", [])}),

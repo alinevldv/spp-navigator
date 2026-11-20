@@ -32,12 +32,16 @@ def task_list(
     calendar: list[CalendarEntry],
     blockers: dict[str, list[str]],
     signoffs: dict[str, list[dict]],
+    supplier_answers: dict[str, int] | None = None,
+    suppliers_overdue: list[str] | None = None,
 ) -> list[Task]:
     """All open tasks, most urgent first.
 
     portfolio: views.portfolio_rows; requests: authority requests with status and hours_left;
     stock: early_warning.stock_warnings; calendar: plan_versions.review_calendar;
     blockers: export_blockers per in-scope group; signoffs: views.signoff_status per in-scope group.
+    supplier_answers: {site ID: open proposals} and suppliers_overdue: site IDs that did not answer
+    after every reminder (step 40).
     """
     tasks: list[Task] = []
     for r in requests:  # R-G-3: two days to send the plan
@@ -91,6 +95,30 @@ def task_list(
         elif c.status in (DUE_SOON, NO_PLAN):
             detail = f"review due {c.next_review}" if c.status == DUE_SOON else "no plan stored yet"
             tasks.append(Task(TODO, "plan review", c.group_id, f"Plan review: {c.inn}", detail, "", "/plans"))
+    for sid, n in sorted((supplier_answers or {}).items()):  # step 40: suppliers wait for an answer
+        tasks.append(
+            Task(
+                SOON,
+                "supplier answer",
+                "",
+                f"Review the answer from supplier {sid}",
+                f"{n} proposed change(s)",
+                "Supply Chain",
+                "/suppliers",
+            )
+        )
+    for sid in suppliers_overdue or []:
+        tasks.append(
+            Task(
+                TODO,
+                "supplier",
+                "",
+                f"Supplier {sid} has not confirmed its data",
+                "no answer after the reminders",
+                "Supply Chain",
+                "/suppliers",
+            )
+        )
     inn = {p["group"]: p["inn"] for p in portfolio}
     for gid, problems in blockers.items():  # R-G-8, R-MM-1: what blocks the export
         if problems:

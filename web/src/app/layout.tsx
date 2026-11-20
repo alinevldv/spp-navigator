@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Sidebar } from "@/components/Sidebar";
-import { SubTabs } from "@/components/SubTabs";
-import { SearchProvider } from "@/components/Search";
-import { TourProvider } from "@/components/Tour";
+import { AppShell } from "@/components/AppShell";
 import { ExplanationsProvider } from "@/lib/explanations";
 import { SettingsProvider } from "@/lib/settings";
 import "./globals.css";
@@ -19,20 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SettingsProvider>
           <ExplanationsProvider>
-          <TourProvider>
-          <SearchProvider>
-          <div className="shell">
-            <Sidebar />
-            <main>
-              <div className="banner">
-                <b>Fictional data. Not for regulatory use.</b> All companies, sites and figures are invented.
-              </div>
-              <SubTabs />
-              <div className="page">{children}</div>
-            </main>
-          </div>
-          </SearchProvider>
-          </TourProvider>
+            <AppShell>{children}</AppShell>
           </ExplanationsProvider>
         </SettingsProvider>
       </body>

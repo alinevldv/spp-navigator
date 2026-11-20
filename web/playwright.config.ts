@@ -13,11 +13,14 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3100",
     trace: "retain-on-failure",
-    // Tests start as a returning user, so the first-visit tour does not cover the page under test.
-    // e2e/tour.spec.ts clears this to test the tour itself.
+    // Tests start as a returning, signed-in user, so neither the sign-in window nor the first-visit tour
+    // covers the page under test. e2e/tour.spec.ts and e2e/signin.spec.ts test those themselves.
     storageState: {
       cookies: [],
-      origins: [{ origin: "http://localhost:3100", localStorage: [{ name: "spp-navigator-tour-done", value: "e2e" }] }],
+      origins: [{ origin: "http://localhost:3100", localStorage: [
+        { name: "spp-navigator-tour-done", value: "e2e" },
+        { name: "spp-navigator-signed-in", value: "test" }, // signed in with "I'm here to test" (step 41)
+      ] }],
     },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

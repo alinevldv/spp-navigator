@@ -72,3 +72,11 @@ requests:                           # authority requests (R-G-2, R-G-3)
 
 constructor:                        # supply chain constructor (step 27, company policy)
   share_tolerance_pct: 0.5          # a step's shares must add up to 100% within this many points
+
+supplier_confirmations:             # suppliers confirm their supply data (company policy, step 40)
+  interval_days: 90                 # each supplier confirms at least this often (a contact may set its own)
+  response_days: 14                 # the supplier is asked to answer within this many days
+  reminder_every_days: 7            # a reminder goes out this often while a request is open
+  max_reminders: 2                  # after this many reminders the request is shown as overdue
+  link_valid_days: 30               # the personal link stops working after this many days
+  check_every_minutes: 60           # how often the server looks for requests and reminders to send

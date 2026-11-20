@@ -2,7 +2,7 @@
 
 Status: **proposal for the owner's decision** (20 November 2026). Nothing here is built yet, and
 `SPP_REQUIREMENTS.md` is unchanged. Once you approve it (with or without changes), the rules marked
-R-RO, R-CR and R-NT can be added to the requirements and built as plan steps 40 to 42.
+R-RO, R-CR and R-NT can be added to the requirements and built as plan steps 42 to 44 (steps 40 and 41 became the supplier confirmations and the sign-in window).
 
 How to read it: each rule says where it comes from. **Law** and **EMA guidance** are cited and
 must not be changed by the tool. **Company policy** is our choice and lives in `config/rules.yaml`, like
@@ -207,9 +207,9 @@ Output: one draft per authority (PDF and Word), plus an ESMP-ready field list fo
 
 | Step | Content | Done when |
 | --- | --- | --- |
-| 40 | Roles: sign-in (per D1), role checks on every API action, four-eyes, admin separation, oversight summary | Tests show each role allowed or refused per the matrix, sign-off refused for the only editor, history names the signed-in person; browser tests sign in as each demo person |
-| 41 | Crisis actions and deadline board, rehearsal mode, crisis badges, CL-01 to CL-05 required | Tests: 2-week PMS clock, deadline missing → flagged not defaulted, in-scope product requires CL block, overdue shown; a rehearsal on a copy passes end to end |
-| 42 | Notification assistant: market actions, clocks, country table, drafts (PDF/Word/ESMP fields), triggers, follow-ups | Tests: 2-month and (when switched on) 12/6-month clocks, missing countries listed, draft minimum fields checked, recording a notification adds an R-SC-2 count; a browser test drafts and records one |
+| 42 | Roles: sign-in (per D1), role checks on every API action, four-eyes, admin separation, oversight summary | Tests show each role allowed or refused per the matrix, sign-off refused for the only editor, history names the signed-in person; browser tests sign in as each demo person |
+| 43 | Crisis actions and deadline board, rehearsal mode, crisis badges, CL-01 to CL-05 required | Tests: 2-week PMS clock, deadline missing → flagged not defaulted, in-scope product requires CL block, overdue shown; a rehearsal on a copy passes end to end |
+| 44 | Notification assistant: market actions, clocks, country table, drafts (PDF/Word/ESMP fields), triggers, follow-ups | Tests: 2-month and (when switched on) 12/6-month clocks, missing countries listed, draft minimum fields checked, recording a notification adds an R-SC-2 count; a browser test drafts and records one |
 
 All three keep the project's rules: thresholds and periods in config with their source, no invented
 EMA rules, open points flagged `needs_review`, and fictional data only.

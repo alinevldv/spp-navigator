@@ -2,7 +2,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 900 } }); // a first visit
+// A first visit, just after signing in with "I'm here to test" (the sign-in itself: signin.spec.ts).
+test.use({
+  storageState: { cookies: [], origins: [{ origin: "http://localhost:3100", localStorage: [{ name: "spp-navigator-signed-in", value: "test" }] }] },
+  viewport: { width: 1440, height: 900 },
+});
 
 test("the tour opens on the first visit, visits the pages and does not come back", async ({ page }) => {
   await page.goto("/");

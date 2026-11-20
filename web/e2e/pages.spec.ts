@@ -25,6 +25,7 @@ const PAGES: [string, string][] = [
   ["/datasets", "Datasets"],
   ["/checklist?group=G04", "Checklist"],
   ["/compare", "Compare datasets"],
+  ["/suppliers", "Supplier confirmations"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -307,4 +308,33 @@ test("compare: a scenario copy without S11 for G01 shows G01's differences", asy
   await expect(groups.getByRole("row")).toHaveCount(2); // header + G01
   await groups.getByRole("button", { name: "G01" }).click();
   await expect(page.getByRole("region", { name: "Differences" })).toContainText("ActSub | Amoxicillin trihydrate | S11");
+});
+
+test("suppliers: a supplier reports an interruption, the company accepts it as a potential shortage", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sent = await (await request.post("http://localhost:8100/datasets/1/suppliers/S16/send", { data: { user: "E2E" } })).json();
+
+  // The supplier's side: personal link, no sign-in.
+  await page.goto(new URL(sent.link).pathname);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Alpenrose Pharma Europe B.V.");
+  const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(accessibility.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  await page.getByLabel("From").fill("2027-03-01");
+  await page.getByLabel("Until (if known)").fill("2027-04-15");
+  await page.getByLabel("Reason").selectOption("ManufCapacity");
+  await page.getByRole("button", { name: "Send my answers" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you" })).toBeVisible();
+  await page.goto(new URL(sent.link).pathname);
+  await expect(page.getByRole("heading", { name: "Already answered" })).toBeVisible();
+
+  // The company's side: review and accept.
+  await page.goto("/suppliers");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E reviewer");
+  await page.getByRole("tab", { name: "Answers to review" }).click();
+  const answers = page.getByRole("region", { name: "Answers to review" });
+  await expect(answers).toContainText("Planned interruption at S16 from 2027-03-01 to 2027-04-15");
+  await answers.getByRole("button", { name: "Accept all from S16" }).click();
+  await expect(page.getByText(/change\(s\) accepted: the data is updated/)).toBeVisible();
+  await page.getByRole("tab", { name: "Outbox" }).click();
+  await expect(page.getByRole("region", { name: "Outbox" })).toContainText("please confirm your supply data for Rhône Synthèse SAS");
 });

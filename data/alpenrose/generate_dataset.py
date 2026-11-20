@@ -553,6 +553,22 @@ INTENDED = {"G01": "HIGH", "G02": "HIGH", "G03": "LOW", "G04": "MEDIUM", "G05": 
             "G08": "MEDIUM", "G09": "HIGH", "G10": "MEDIUM", "G11": "MEDIUM", "G12": "HIGH", "G13": "MEDIUM", "G14": "MEDIUM",
             "G15": "HIGH", "G16": "HIGH", "G19": "HIGH", "G20": "LOW", "G21": "LOW"}
 
+# ---------------------------------------------------------------- supplier contacts (step 40)
+# One fictional contact person per external site (CMO, supplier, 3PL), who confirms the supply data
+# from time to time. Names are invented; e-mail domains end in .example, which can never receive mail.
+CONTACT_NAMES = ["A. Novak", "B. Ferreira", "C. Lindqvist", "D. Moreau", "E. Kowalski", "F. Rossi", "G. Okafor",
+                 "H. Tanaka", "I. Petrov", "J. Varga", "K. Andersen", "L. Costa", "M. Weber", "N. Silva", "O. Horvath",
+                 "P. Jansen", "Q. Laurent", "R. Bianchi", "S. Nieminen", "T. Dubois", "U. Kaya", "V. Molnar",
+                 "W. Fischer", "X. Lopez", "Y. Berg", "Z. Marin"]
+
+def supplier_contacts():
+    rows, external = [], [s for s in SITES if s[5] != "own"]
+    for i, s in enumerate(external):
+        slug = "".join(ch for ch in s[1].lower().split()[0] if ch.isalnum())
+        rows.append(dict(site_id=s[0], name=CONTACT_NAMES[i % len(CONTACT_NAMES)], email=f"supply.contact@{slug}.example",
+                         phone=f"+00 555 01{i:02d}", confirm_every_days=""))
+    return rows
+
 # ---------------------------------------------------------------- write
 def write(name, rows, fields=None):
     OUT.mkdir(exist_ok=True)
@@ -585,6 +601,7 @@ def main():
     tables.append(write("pack_sizes.csv", packs))
     tables.append(write("sites.csv", [dict(site_id=s[0], name=s[1], city=s[2], country=s[3], role=s[4], relationship=s[5], gmp_status=s[6]) for s in SITES]))
     tables.append(write("site_aliases.csv", [dict(site_id=s, alias=a_, used_in=u) for s, a_, u in SITE_ALIASES]))
+    tables.append(write("supplier_contacts.csv", supplier_contacts()))
     tables.append(write("supply_links.csv", [dict(product_group_id=l[0], step_code=l[1], material=l[2], site_id=l[3], volume_share_pct=l[4],
         approval_status=l[5], active="Y" if l[6] else "N", activation_time_days=l[7]) for l in SUPPLY]))
     tables.append(write("key_inputs.csv", [dict(product_group_id=k[0], material=k[1], input_type=k[2], supplier_site_id=k[3],

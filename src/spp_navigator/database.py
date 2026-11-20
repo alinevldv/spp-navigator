@@ -51,6 +51,7 @@ KEY_COLUMNS = {
     "legal_entities": ("entity_id",),
     "sites": ("site_id",),
     "site_aliases": ("alias",),
+    "supplier_contacts": ("site_id",),
     "supply_links": ("product_group_id", "step_code", "material", "site_id"),
     "key_inputs": ("product_group_id", "material", "supplier_site_id"),
     "vulnerabilities": ("vulnerability_id",),
@@ -83,6 +84,7 @@ REFERENCES = {
         ("key_inputs", "supplier_site_id"),
         ("site_aliases", "site_id"),
         ("stock_positions", "location_site_id"),
+        ("supplier_contacts", "site_id"),
     ],
     "legal_entities": [("products", "mah_entity_id")],
     "procedures": [("management_measures", "procedure_id")],
@@ -216,6 +218,74 @@ class ChainDraftRecord(Base):
     applied_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
+class SupplierProgrammeRecord(Base):
+    """Whether automatic supplier confirmation requests are on for a dataset (step 40)."""
+
+    __tablename__ = "supplier_programmes"
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(default=False)
+    changed_by: Mapped[str] = mapped_column(String(200))
+    changed_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class SupplierRequestRecord(Base):
+    """One request to a supplier to confirm its data, reached through a personal link (step 40)."""
+
+    __tablename__ = "supplier_requests"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    site_id: Mapped[str] = mapped_column(String(50))
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+    created_by: Mapped[str] = mapped_column(String(200))
+    due_on: Mapped[date] = mapped_column(Date)
+    contact_name: Mapped[str] = mapped_column(String(200))
+    contact_email: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(20))  # open, answered, expired
+    reminders_sent: Mapped[int] = mapped_column(Integer, default=0)
+    last_reminder_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    answered_by: Mapped[str] = mapped_column(String(200), default="")
+    answer: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class SupplierProposalRecord(Base):
+    """A change proposed by a supplier's answer, waiting for a person at the company (step 40)."""
+
+    __tablename__ = "supplier_proposals"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    request_id: Mapped[int] = mapped_column(Integer, index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # edit, add_row, signal
+    table_name: Mapped[str] = mapped_column(String(100))
+    row_key: Mapped[str] = mapped_column(String(500))
+    field: Mapped[str] = mapped_column(String(100), default="")
+    old_value: Mapped[str] = mapped_column(Text, default="")
+    new_value: Mapped[str] = mapped_column(Text, default="")
+    row: Mapped[dict] = mapped_column(JSON, default=dict)
+    label: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open, accepted, rejected
+    decided_by: Mapped[str] = mapped_column(String(200), default="")
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    problem: Mapped[str] = mapped_column(Text, default="")  # why accepting failed, if it did
+
+
+class OutboxRecord(Base):
+    """Every e-mail the tool wrote, and whether it was delivered (step 40)."""
+
+    __tablename__ = "outbox"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+    to_name: Mapped[str] = mapped_column(String(200))
+    to_address: Mapped[str] = mapped_column(String(300))
+    subject: Mapped[str] = mapped_column(String(500))
+    body: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(String(20))  # request, reminder
+    request_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    delivery: Mapped[str] = mapped_column(String(300))  # "kept in outbox" or what the mail server said
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -298,6 +368,10 @@ _PER_DATASET = (
     PlanVersionRecord,
     RequestRecord,
     ChainDraftRecord,
+    SupplierProgrammeRecord,
+    SupplierRequestRecord,
+    SupplierProposalRecord,
+    OutboxRecord,
 )
 
 
@@ -1597,3 +1671,221 @@ def _text_row(row: dict) -> dict:
         else:
             out[k] = str(v)
     return out
+
+
+# ---- supplier confirmations (PLAN.md step 40) --------------------------------------------------
+
+
+def supplier_programme_enabled(engine: Engine, dataset_id: int) -> bool:
+    with Session(engine) as s:
+        record = s.get(SupplierProgrammeRecord, dataset_id)
+        return bool(record and record.enabled)
+
+
+def set_supplier_programme(engine: Engine, dataset_id: int, enabled: bool, user: str) -> None:
+    """Switch automatic supplier requests and reminders on or off for a dataset, logged."""
+    if not user.strip():
+        raise ValueError("Say who is changing the setting")
+    with Session(engine) as s, s.begin():
+        record = s.get(SupplierProgrammeRecord, dataset_id)
+        now = datetime.now()
+        if record is None:
+            s.add(
+                SupplierProgrammeRecord(
+                    dataset_id=dataset_id, enabled=enabled, changed_by=user, changed_at=now
+                )
+            )
+        else:
+            record.enabled, record.changed_by, record.changed_at = enabled, user, now
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="supplier_programme",
+                detail="automatic supplier requests " + ("on" if enabled else "off"),
+            )
+        )
+
+
+def create_supplier_request(
+    engine: Engine, dataset_id: int, site_id: str, contact: dict, due_on: date, user: str, now: datetime
+) -> dict:
+    """A new open request with a random personal link token. Returns it as a dict."""
+    import secrets
+
+    with Session(engine) as s, s.begin():
+        r = SupplierRequestRecord(
+            dataset_id=dataset_id,
+            site_id=site_id,
+            token=secrets.token_urlsafe(24),
+            created_at=now,
+            created_by=user,
+            due_on=due_on,
+            contact_name=contact.get("name") or "",
+            contact_email=contact.get("email") or "",
+            status="open",
+            reminders_sent=0,
+            answer={},
+        )
+        s.add(r)
+        s.flush()
+        return _request_dict(r)
+
+
+def list_supplier_requests(engine: Engine, dataset_id: int) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(SupplierRequestRecord)
+            .where(SupplierRequestRecord.dataset_id == dataset_id)
+            .order_by(SupplierRequestRecord.id)
+        )
+        return [_request_dict(r) for r in rows]
+
+
+def supplier_request_by_token(engine: Engine, token: str) -> dict | None:
+    with Session(engine) as s:
+        r = s.scalar(select(SupplierRequestRecord).where(SupplierRequestRecord.token == token))
+        return _request_dict(r) if r else None
+
+
+def mark_reminded(engine: Engine, request_id: int, now: datetime) -> None:
+    with Session(engine) as s, s.begin():
+        r = s.get(SupplierRequestRecord, request_id)
+        r.reminders_sent += 1
+        r.last_reminder_at = now
+
+
+def expire_supplier_request(engine: Engine, request_id: int) -> None:
+    with Session(engine) as s, s.begin():
+        s.get(SupplierRequestRecord, request_id).status = "expired"
+
+
+def save_supplier_answer(
+    engine: Engine, token: str, answered_by: str, answer: dict, proposals: list[dict], now: datetime
+) -> int:
+    """Store a supplier's answer and the changes it proposes; the request is closed. Returns the
+    number of proposals. Nothing in the company's data changes here."""
+    if not answered_by.strip():
+        raise ValueError("Please give your name")
+    with Session(engine) as s, s.begin():
+        r = s.scalar(select(SupplierRequestRecord).where(SupplierRequestRecord.token == token))
+        if r is None:
+            raise KeyError("This link is not valid")
+        if r.status != "open":
+            raise ValueError(f"This request is {r.status}; it can no longer be answered")
+        r.status, r.answered_at, r.answered_by, r.answer = "answered", now, answered_by.strip(), answer
+        for p in proposals:
+            s.add(SupplierProposalRecord(dataset_id=r.dataset_id, request_id=r.id, status="open", **p))
+        s.add(
+            ChangeRecord(
+                dataset_id=r.dataset_id,
+                changed_at=now,
+                user=f"supplier {r.site_id}: {answered_by.strip()}",
+                action="supplier_answer",
+                row_key=r.site_id,
+                detail=f"{len(proposals)} change(s) proposed" if proposals else "confirmed, nothing changed",
+            )
+        )
+        return len(proposals)
+
+
+def list_supplier_proposals(engine: Engine, dataset_id: int) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(SupplierProposalRecord)
+            .where(SupplierProposalRecord.dataset_id == dataset_id)
+            .order_by(SupplierProposalRecord.id)
+        )
+        return [{c.name: getattr(p, c.name) for c in SupplierProposalRecord.__table__.columns} for p in rows]
+
+
+def decide_supplier_proposal(
+    engine: Engine, dataset_id: int, proposal_id: int, accept: bool, user: str, cfg: dict
+) -> dict:
+    """Accept (apply through the normal, logged path) or reject one proposal. Returns it updated.
+
+    An accepted change is logged under the reviewer's name, noting the supplier it came from, and
+    clears sign-offs as any edit does. If applying fails (the row changed meanwhile), the proposal
+    stays open with the reason.
+    """
+    if not user.strip():
+        raise ValueError("Say who is deciding")
+    with Session(engine) as s:
+        p = s.get(SupplierProposalRecord, proposal_id)
+        if p is None or p.dataset_id != dataset_id:
+            raise KeyError(f"Proposal {proposal_id} not found")
+        if p.status != "open":
+            raise ValueError(f"Proposal {proposal_id} was already {p.status}")
+        request = s.get(SupplierRequestRecord, p.request_id)
+        item = {c.name: getattr(p, c.name) for c in SupplierProposalRecord.__table__.columns}
+    who = f"{user} (from supplier {request.site_id}, {request.answered_by})"
+    problem = ""
+    if accept:
+        try:
+            if item["kind"] == "edit":
+                update_value(
+                    engine,
+                    dataset_id,
+                    item["table_name"],
+                    item["row_key"],
+                    item["field"],
+                    item["new_value"],
+                    who,
+                    cfg,
+                )
+            else:
+                add_row(engine, dataset_id, item["table_name"], item["row"], who, cfg)
+        except (ValueError, KeyError) as e:
+            problem = str(e.args[0])
+    with Session(engine) as s, s.begin():
+        p = s.get(SupplierProposalRecord, proposal_id)
+        if problem:
+            p.problem = problem
+        else:
+            p.status, p.decided_by, p.decided_at, p.problem = (
+                ("accepted" if accept else "rejected"),
+                user,
+                datetime.now(),
+                "",
+            )
+        if not accept:
+            s.add(
+                ChangeRecord(
+                    dataset_id=dataset_id,
+                    changed_at=datetime.now(),
+                    user=user,
+                    action="supplier_rejected",
+                    table_name=p.table_name,
+                    row_key=p.row_key,
+                    field=p.field,
+                    detail=p.label,
+                )
+            )
+        item = {c.name: getattr(p, c.name) for c in SupplierProposalRecord.__table__.columns}
+    if problem:
+        raise ValueError(problem)
+    return item
+
+
+def add_outbox(engine: Engine, dataset_id: int, message: dict, delivery: str, now: datetime) -> int:
+    with Session(engine) as s, s.begin():
+        o = OutboxRecord(dataset_id=dataset_id, created_at=now, delivery=delivery, **message)
+        s.add(o)
+        s.flush()
+        return o.id
+
+
+def list_outbox(engine: Engine, dataset_id: int, limit: int = 200) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(OutboxRecord)
+            .where(OutboxRecord.dataset_id == dataset_id)
+            .order_by(OutboxRecord.id.desc())
+            .limit(limit)
+        )
+        return [{c.name: getattr(o, c.name) for c in OutboxRecord.__table__.columns} for o in rows]
+
+
+def _request_dict(r: "SupplierRequestRecord") -> dict:
+    return {c.name: getattr(r, c.name) for c in SupplierRequestRecord.__table__.columns}

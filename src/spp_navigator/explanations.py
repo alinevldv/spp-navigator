@@ -441,6 +441,18 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "suppliers": e(
+            "Supplier confirmations",
+            "Each contract manufacturer, supplier and logistics partner confirms the supply data that concerns it: its "
+            "site details and GMP status, what it supplies and whether it supplies it now, days to restart, planned "
+            "interruptions, the open issues at its site, and its contact details. It gets a personal link by e-mail, no "
+            "sign-in, at least every 90 days, with reminders (company policy, in the settings). Its answers do not "
+            "change your data: each difference waits here until someone accepts or rejects it. Accepted changes are "
+            "logged under your name, noting the supplier, and clear the sign-offs of the sections they touch. A planned "
+            "interruption becomes a 'Potential' shortage event, which can lead to a notification. In this demo the "
+            "e-mails stay in the Outbox: no mail server is set up, and no data leaves the tool.",
+            "Company tool (PLAN.md step 40); S1 §2.2.2, S6 recommendation 1",
+        ),
         "compare": e(
             "Compare datasets",
             "Two datasets side by side, for example the company's data and a copy changed as a scenario (a site "

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { SECTIONS, sectionFor } from "@/lib/sections";
 import { useSettings } from "@/lib/settings";
+import { useSession } from "./AppShell";
 import { useSearch } from "./Search";
 import { useTour } from "./Tour";
 import { useApi } from "@/lib/useApi";
@@ -16,6 +17,7 @@ export function Sidebar() {
   const s = useSettings();
   const tour = useTour();
   const search = useSearch();
+  const session = useSession();
   const [mac, setMac] = useState(false);
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
   // Fetched again when the selected dataset changes, so a newly created dataset appears in the list.
@@ -53,6 +55,9 @@ export function Sidebar() {
       <input id="user" value={s.user} onChange={(e) => s.set({ user: e.target.value })} placeholder="e.g. M. Keller" />
       </div>
       <button className="secondary tour-button" onClick={tour.start}>Take the tour</button>
+      <div className="small muted" style={{ marginTop: 10 }}>
+        Signed in for testing · <button className="linklike small" onClick={session.signOut}>Sign out</button>
+      </div>
     </aside>
   );
 }

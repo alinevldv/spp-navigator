@@ -586,11 +586,39 @@ Not code: `docs/USABILITY_TEST.md` is a ready-to-run 30-minute session with one 
 
 ---
 
+## ☑ Step 40: Supplier confirmations
+
+**Goal:** keep supplier data current by having each supplier confirm it from time to time.
+
+Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an automatic e-mail reminder goes to the supplier's contact person, who fills in the data, and the company's data is updated. Decided with the owner: answers wait for review before they change the data.
+
+- **Contacts:** a new table `supplier_contacts` (site, name, e-mail, phone, own interval), made by `generate_dataset.py` for every external site of Alpenrose (fictional names, `.example` addresses that can never receive mail). The answer key is unchanged.
+- **Schedule (company policy, config `supplier_confirmations`):** every 90 days per supplier (a contact may set its own), 14 days to answer, a reminder every 7 days up to 2, personal links valid 30 days. While a dataset's programme is switched on, the API checks every hour and sends what is due; "Send what is due now" and "Ask now" do it at once.
+- **E-mails:** every message is kept in an Outbox readable in the app. Nothing leaves the tool unless a company sets a mail server (`SPP_SMTP_*` environment variables); the demo has none.
+- **The supplier's page** (`/supplier/<link>`, no sign-in, nothing else visible): site details and GMP status; each material it supplies us, whether it supplies it now and days to restart; planned interruptions (dates, ESMP root cause); open issues at its site (status, mitigation) and a new one; contact details. "Nothing has changed: confirm" is one click. A link works once.
+- **Review:** every difference becomes a proposal in "Answers to review"; accept one, all from an answer, or reject. Accepted changes go through the normal path: logged under the reviewer's name "from supplier S11, <name>", sign-offs cleared, scores recalculated. A planned interruption becomes a "Potential" shortage event for each product the site supplies. Answers and overdue suppliers appear in My tasks.
+
+**Done when:** tests show the schedule (new, reminder, expiry, own interval), the form listing S11's two amoxicillin supplies and its open issue V01 (named by an alias), an unchanged answer proposing nothing, each kind of difference proposed, a round of 28 requests then 28 reminders kept in the Outbox, accept and reject logged with the sign-off cleared, a second answer refused; browser tests: a supplier reports an interruption through its link and the company accepts it.
+
+---
+
+## ☑ Step 41: Sign-in window with "I'm here to test"
+
+**Goal:** opening the site shows a sign-in window; testers get in with one click and no credentials.
+
+- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 42, proposal).
+- The choice is remembered in the browser; "Sign out" in the sidebar shows the window again. The training tour starts after signing in.
+- Supplier links open without the window and without the company menu.
+
+**Done when:** a browser test as a brand-new visitor sees only the window (accessibility check included), gets in with "I'm here to test", sees the tour, stays signed in after a reload and is back at the window after "Sign out"; a supplier link opens without signing in.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026).
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 42 to 44.
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).

@@ -6,6 +6,437 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/datasets/{dataset_id}/suppliers": {
+      "get": {
+        "summary": "Overview",
+        "description": "Every external site with its contact, last confirmation, next due date and status.",
+        "operationId": "overview_datasets__dataset_id__suppliers_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/suppliers/programme": {
+      "post": {
+        "summary": "Programme",
+        "description": "Switch automatic requests and reminders on or off.",
+        "operationId": "programme_datasets__dataset_id__suppliers_programme_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/suppliers/run": {
+      "post": {
+        "summary": "Run",
+        "description": "Send what is due now (the timer does this on its own while the programme is on).",
+        "operationId": "run_datasets__dataset_id__suppliers_run_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Run Datasets  Dataset Id  Suppliers Run Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/suppliers/{site_id}/send": {
+      "post": {
+        "summary": "Send",
+        "description": "Ask one supplier now, whatever the schedule.",
+        "operationId": "send_datasets__dataset_id__suppliers__site_id__send_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "site_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Site Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/supplier-proposals": {
+      "get": {
+        "summary": "Proposals",
+        "description": "Changes suppliers proposed, newest answers first, with who answered and when.",
+        "operationId": "proposals_datasets__dataset_id__supplier_proposals_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierProposal"
+                  },
+                  "title": "Response Proposals Datasets  Dataset Id  Supplier Proposals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/supplier-proposals/{proposal_id}": {
+      "post": {
+        "summary": "Decide",
+        "description": "Accept (applied through the normal logged path, sign-offs cleared) or reject one proposal.",
+        "operationId": "decide_datasets__dataset_id__supplier_proposals__proposal_id__post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proposal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierProposal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/outbox": {
+      "get": {
+        "summary": "Outbox",
+        "description": "Every e-mail written, newest first, and what happened to it.",
+        "operationId": "outbox_datasets__dataset_id__outbox_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutboxMessage"
+                  },
+                  "title": "Response Outbox Datasets  Dataset Id  Outbox Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/supplier/{token}": {
+      "get": {
+        "summary": "Supplier Form",
+        "description": "What this supplier is asked to confirm. Answered or expired links say so.",
+        "operationId": "supplier_form_supplier__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierFormOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Supplier Answer",
+        "description": "Store the answer; differences become proposals for the company to review.",
+        "operationId": "supplier_answer_supplier__token__post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierAnswerResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -4035,6 +4466,64 @@
         ],
         "title": "AffectedGroup"
       },
+      "AnswerBody": {
+        "properties": {
+          "site": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Site",
+            "default": {}
+          },
+          "materials": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaterialAnswer"
+            },
+            "type": "object",
+            "title": "Materials",
+            "default": {}
+          },
+          "issues": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IssueAnswer"
+            },
+            "type": "object",
+            "title": "Issues",
+            "default": {}
+          },
+          "new_issue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewIssue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interruption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interruption"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contact": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Contact",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "title": "AnswerBody"
+      },
       "ApplyChainRequest": {
         "properties": {
           "chain": {
@@ -5785,6 +6274,166 @@
         ],
         "title": "FieldChange"
       },
+      "FormContact": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "phone"
+        ],
+        "title": "FormContact"
+      },
+      "FormIssue": {
+        "properties": {
+          "vulnerability_id": {
+            "type": "string",
+            "title": "Vulnerability Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "mitigation": {
+            "type": "string",
+            "title": "Mitigation"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vulnerability_id",
+          "type",
+          "description",
+          "mitigation",
+          "status"
+        ],
+        "title": "FormIssue"
+      },
+      "FormKeyInput": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "input_type": {
+            "type": "string",
+            "title": "Input Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "material",
+          "input_type"
+        ],
+        "title": "FormKeyInput"
+      },
+      "FormMaterial": {
+        "properties": {
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code"
+          },
+          "step": {
+            "type": "string",
+            "title": "Step"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "active": {
+            "type": "string",
+            "title": "Active"
+          },
+          "activation_time_days": {
+            "type": "string",
+            "title": "Activation Time Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_key",
+          "group_id",
+          "product",
+          "step_code",
+          "step",
+          "material",
+          "active",
+          "activation_time_days"
+        ],
+        "title": "FormMaterial"
+      },
+      "FormSite": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "gmp_status": {
+            "type": "string",
+            "title": "Gmp Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "city",
+          "country",
+          "gmp_status"
+        ],
+        "title": "FormSite"
+      },
       "GroupImpact": {
         "properties": {
           "group_id": {
@@ -6302,6 +6951,50 @@
         ],
         "title": "ImportDatasetRequest"
       },
+      "Interruption": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From",
+            "default": ""
+          },
+          "to": {
+            "type": "string",
+            "title": "To",
+            "default": ""
+          },
+          "root_cause_code": {
+            "type": "string",
+            "title": "Root Cause Code",
+            "default": "Other"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "Interruption"
+      },
+      "IssueAnswer": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "mitigation": {
+            "type": "string",
+            "title": "Mitigation",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "IssueAnswer"
+      },
       "MapSite": {
         "properties": {
           "site_id": {
@@ -6426,6 +7119,24 @@
         ],
         "title": "MapStep"
       },
+      "MaterialAnswer": {
+        "properties": {
+          "active": {
+            "type": "string",
+            "title": "Active"
+          },
+          "activation_time_days": {
+            "type": "string",
+            "title": "Activation Time Days",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "active"
+        ],
+        "title": "MaterialAnswer"
+      },
       "NewDatasetRequest": {
         "properties": {
           "name": {
@@ -6443,6 +7154,27 @@
           "user"
         ],
         "title": "NewDatasetRequest"
+      },
+      "NewIssue": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "V-OTHER"
+          },
+          "step_code": {
+            "type": "string",
+            "title": "Step Code",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "NewIssue"
       },
       "NewRequest": {
         "properties": {
@@ -6545,6 +7277,96 @@
           "cleared_signoffs"
         ],
         "title": "NewVersionResponse"
+      },
+      "OpenRequestOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "reminders_sent": {
+            "type": "integer",
+            "title": "Reminders Sent"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "due_on",
+          "reminders_sent",
+          "link"
+        ],
+        "title": "OpenRequestOut"
+      },
+      "OutboxMessage": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "to_address": {
+            "type": "string",
+            "title": "To Address"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "delivery": {
+            "type": "string",
+            "title": "Delivery"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "to_name",
+          "to_address",
+          "subject",
+          "body",
+          "kind",
+          "request_id",
+          "delivery"
+        ],
+        "title": "OutboxMessage"
       },
       "PastMitigation": {
         "properties": {
@@ -7068,6 +7890,42 @@
         ],
         "title": "ProductDetails"
       },
+      "ProgrammeRequest": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "user"
+        ],
+        "title": "ProgrammeRequest"
+      },
+      "ProposalDecision": {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "title": "Accept"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accept",
+          "user"
+        ],
+        "title": "ProposalDecision"
+      },
       "RebalanceRequest": {
         "properties": {
           "chain": {
@@ -7491,6 +8349,30 @@
         ],
         "title": "SensitivityChange"
       },
+      "SentRequest": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "due_on",
+          "link"
+        ],
+        "title": "SentRequest"
+      },
       "SignoffRequest": {
         "properties": {
           "group_id": {
@@ -7801,6 +8683,349 @@
           "export_blocked"
         ],
         "title": "Summary"
+      },
+      "SupplierAnswer": {
+        "properties": {
+          "answered_by": {
+            "type": "string",
+            "title": "Answered By"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AnswerBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answered_by",
+          "answer"
+        ],
+        "title": "SupplierAnswer"
+      },
+      "SupplierAnswerResult": {
+        "properties": {
+          "proposals": {
+            "type": "integer",
+            "title": "Proposals"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proposals",
+          "status"
+        ],
+        "title": "SupplierAnswerResult"
+      },
+      "SupplierFormOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "site": {
+            "$ref": "#/components/schemas/FormSite"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/FormMaterial"
+            },
+            "type": "array",
+            "title": "Materials"
+          },
+          "key_inputs": {
+            "items": {
+              "$ref": "#/components/schemas/FormKeyInput"
+            },
+            "type": "array",
+            "title": "Key Inputs"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/FormIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/FormContact"
+          },
+          "vulnerability_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vulnerability Types"
+          },
+          "root_causes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Root Causes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "company",
+          "due_on",
+          "answered_at",
+          "site",
+          "materials",
+          "key_inputs",
+          "issues",
+          "contact",
+          "vulnerability_types",
+          "root_causes"
+        ],
+        "title": "SupplierFormOut"
+      },
+      "SupplierOverview": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "sending_enabled": {
+            "type": "boolean",
+            "title": "Sending Enabled"
+          },
+          "settings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Settings"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierSiteOut"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "open_proposals": {
+            "type": "integer",
+            "title": "Open Proposals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "sending_enabled",
+          "settings",
+          "sites",
+          "open_proposals"
+        ],
+        "title": "SupplierOverview"
+      },
+      "SupplierProposal": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "answered_by": {
+            "type": "string",
+            "title": "Answered By"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "table_name": {
+            "type": "string",
+            "title": "Table Name"
+          },
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old_value": {
+            "type": "string",
+            "title": "Old Value"
+          },
+          "new_value": {
+            "type": "string",
+            "title": "New Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "decided_by": {
+            "type": "string",
+            "title": "Decided By"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "problem": {
+            "type": "string",
+            "title": "Problem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "site_id",
+          "answered_by",
+          "answered_at",
+          "kind",
+          "table_name",
+          "row_key",
+          "field",
+          "old_value",
+          "new_value",
+          "label",
+          "status",
+          "decided_by",
+          "decided_at",
+          "problem"
+        ],
+        "title": "SupplierProposal"
+      },
+      "SupplierSiteOut": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "relationship": {
+            "type": "string",
+            "title": "Relationship"
+          },
+          "contact_name": {
+            "type": "string",
+            "title": "Contact Name"
+          },
+          "contact_email": {
+            "type": "string",
+            "title": "Contact Email"
+          },
+          "last_confirmed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Confirmed"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "open_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenRequestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "country",
+          "relationship",
+          "contact_name",
+          "contact_email",
+          "last_confirmed",
+          "next_due",
+          "status",
+          "open_request"
+        ],
+        "title": "SupplierSiteOut"
       },
       "SupplyMap": {
         "properties": {

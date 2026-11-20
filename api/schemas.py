@@ -865,3 +865,178 @@ class Comparison(BaseModel):
     as_of: date
     groups: list[ComparedGroup]
     differences: list[PlanDifference]
+
+
+# ---- supplier confirmations (step 40) -------------------------------------------------------------
+
+
+class OpenRequestOut(BaseModel):
+    id: int
+    due_on: date
+    reminders_sent: int
+    link: str
+
+
+class SupplierSiteOut(BaseModel):
+    site_id: str
+    name: str
+    country: str
+    relationship: str
+    contact_name: str
+    contact_email: str
+    last_confirmed: date | None
+    next_due: date | None
+    status: str  # no contact, never confirmed, waiting for answer, overdue, due, confirmed
+    open_request: OpenRequestOut | None
+
+
+class SupplierOverview(BaseModel):
+    enabled: bool
+    sending_enabled: bool  # a mail server is configured; otherwise e-mails stay in the outbox
+    settings: dict[str, int]
+    sites: list[SupplierSiteOut]
+    open_proposals: int
+
+
+class ProgrammeRequest(BaseModel):
+    enabled: bool
+    user: str
+
+
+class SentRequest(BaseModel):
+    id: int
+    due_on: date
+    link: str
+
+
+class SupplierProposal(BaseModel):
+    id: int
+    request_id: int
+    site_id: str
+    answered_by: str
+    answered_at: datetime | None
+    kind: str
+    table_name: str
+    row_key: str
+    field: str
+    old_value: str
+    new_value: str
+    label: str
+    status: str
+    decided_by: str
+    decided_at: datetime | None
+    problem: str
+
+
+class ProposalDecision(BaseModel):
+    accept: bool
+    user: str
+
+
+class OutboxMessage(BaseModel):
+    id: int
+    created_at: datetime
+    to_name: str
+    to_address: str
+    subject: str
+    body: str
+    kind: str
+    request_id: int | None
+    delivery: str
+
+
+class FormSite(BaseModel):
+    site_id: str
+    name: str
+    city: str
+    country: str
+    gmp_status: str
+
+
+class FormMaterial(BaseModel):
+    row_key: str
+    group_id: str
+    product: str
+    step_code: str
+    step: str
+    material: str
+    active: str
+    activation_time_days: str
+
+
+class FormKeyInput(BaseModel):
+    group_id: str
+    material: str
+    input_type: str
+
+
+class FormIssue(BaseModel):
+    vulnerability_id: str
+    type: str
+    description: str
+    mitigation: str
+    status: str
+
+
+class FormContact(BaseModel):
+    name: str
+    email: str
+    phone: str
+
+
+class SupplierFormOut(BaseModel):
+    status: str  # open, answered, expired
+    company: str
+    due_on: date
+    answered_at: datetime | None
+    site: FormSite
+    materials: list[FormMaterial]
+    key_inputs: list[FormKeyInput]
+    issues: list[FormIssue]
+    contact: FormContact
+    vulnerability_types: list[str]
+    root_causes: list[str]
+
+
+class MaterialAnswer(BaseModel):
+    active: str
+    activation_time_days: str = ""
+
+
+class IssueAnswer(BaseModel):
+    status: str
+    mitigation: str = ""
+
+
+class NewIssue(BaseModel):
+    description: str = ""
+    type: str = "V-OTHER"
+    step_code: str = ""
+
+
+class Interruption(BaseModel):
+    from_: str = Field("", alias="from")
+    to: str = ""
+    root_cause_code: str = "Other"
+    note: str = ""
+
+    model_config = {"populate_by_name": True}
+
+
+class AnswerBody(BaseModel):
+    site: dict[str, str] = {}
+    materials: dict[str, MaterialAnswer] = {}
+    issues: dict[str, IssueAnswer] = {}
+    new_issue: NewIssue | None = None
+    interruption: Interruption | None = None
+    contact: dict[str, str] = {}
+
+
+class SupplierAnswer(BaseModel):
+    answered_by: str
+    answer: AnswerBody
+
+
+class SupplierAnswerResult(BaseModel):
+    proposals: int
+    status: str

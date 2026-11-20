@@ -4,6 +4,170 @@
  */
 
 export interface paths {
+    "/datasets/{dataset_id}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Every external site with its contact, last confirmation, next due date and status.
+         */
+        get: operations["overview_datasets__dataset_id__suppliers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/suppliers/programme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Programme
+         * @description Switch automatic requests and reminders on or off.
+         */
+        post: operations["programme_datasets__dataset_id__suppliers_programme_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/suppliers/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run
+         * @description Send what is due now (the timer does this on its own while the programme is on).
+         */
+        post: operations["run_datasets__dataset_id__suppliers_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/suppliers/{site_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send
+         * @description Ask one supplier now, whatever the schedule.
+         */
+        post: operations["send_datasets__dataset_id__suppliers__site_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/supplier-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Proposals
+         * @description Changes suppliers proposed, newest answers first, with who answered and when.
+         */
+        get: operations["proposals_datasets__dataset_id__supplier_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/supplier-proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Accept (applied through the normal logged path, sign-offs cleared) or reject one proposal.
+         */
+        post: operations["decide_datasets__dataset_id__supplier_proposals__proposal_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/outbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Outbox
+         * @description Every e-mail written, newest first, and what happened to it.
+         */
+        get: operations["outbox_datasets__dataset_id__outbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/supplier/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supplier Form
+         * @description What this supplier is asked to confirm. Answered or expired links say so.
+         */
+        get: operations["supplier_form_supplier__token__get"];
+        put?: never;
+        /**
+         * Supplier Answer
+         * @description Store the answer; differences become proposals for the company to review.
+         */
+        post: operations["supplier_answer_supplier__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1271,6 +1435,39 @@ export interface components {
              */
             demand_increase_pct: number;
         };
+        /** AnswerBody */
+        AnswerBody: {
+            /**
+             * Site
+             * @default {}
+             */
+            site: {
+                [key: string]: string;
+            };
+            /**
+             * Materials
+             * @default {}
+             */
+            materials: {
+                [key: string]: components["schemas"]["MaterialAnswer"];
+            };
+            /**
+             * Issues
+             * @default {}
+             */
+            issues: {
+                [key: string]: components["schemas"]["IssueAnswer"];
+            };
+            new_issue?: components["schemas"]["NewIssue"] | null;
+            interruption?: components["schemas"]["Interruption"] | null;
+            /**
+             * Contact
+             * @default {}
+             */
+            contact: {
+                [key: string]: string;
+            };
+        };
         /** ApplyChainRequest */
         ApplyChainRequest: {
             chain: components["schemas"]["Chain"];
@@ -1911,6 +2108,69 @@ export interface components {
             /** New */
             new: string;
         };
+        /** FormContact */
+        FormContact: {
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Phone */
+            phone: string;
+        };
+        /** FormIssue */
+        FormIssue: {
+            /** Vulnerability Id */
+            vulnerability_id: string;
+            /** Type */
+            type: string;
+            /** Description */
+            description: string;
+            /** Mitigation */
+            mitigation: string;
+            /** Status */
+            status: string;
+        };
+        /** FormKeyInput */
+        FormKeyInput: {
+            /** Group Id */
+            group_id: string;
+            /** Material */
+            material: string;
+            /** Input Type */
+            input_type: string;
+        };
+        /** FormMaterial */
+        FormMaterial: {
+            /** Row Key */
+            row_key: string;
+            /** Group Id */
+            group_id: string;
+            /** Product */
+            product: string;
+            /** Step Code */
+            step_code: string;
+            /** Step */
+            step: string;
+            /** Material */
+            material: string;
+            /** Active */
+            active: string;
+            /** Activation Time Days */
+            activation_time_days: string;
+        };
+        /** FormSite */
+        FormSite: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** City */
+            city: string;
+            /** Country */
+            country: string;
+            /** Gmp Status */
+            gmp_status: string;
+        };
         /** GroupImpact */
         GroupImpact: {
             /** Group Id */
@@ -2065,6 +2325,39 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** Interruption */
+        Interruption: {
+            /**
+             * From
+             * @default
+             */
+            from: string;
+            /**
+             * To
+             * @default
+             */
+            to: string;
+            /**
+             * Root Cause Code
+             * @default Other
+             */
+            root_cause_code: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** IssueAnswer */
+        IssueAnswer: {
+            /** Status */
+            status: string;
+            /**
+             * Mitigation
+             * @default
+             */
+            mitigation: string;
+        };
         /** MapSite */
         MapSite: {
             /** Site Id */
@@ -2101,12 +2394,40 @@ export interface components {
             /** Sites */
             sites: components["schemas"]["MapSite"][];
         };
+        /** MaterialAnswer */
+        MaterialAnswer: {
+            /** Active */
+            active: string;
+            /**
+             * Activation Time Days
+             * @default
+             */
+            activation_time_days: string;
+        };
         /** NewDatasetRequest */
         NewDatasetRequest: {
             /** Name */
             name: string;
             /** User */
             user: string;
+        };
+        /** NewIssue */
+        NewIssue: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Type
+             * @default V-OTHER
+             */
+            type: string;
+            /**
+             * Step Code
+             * @default
+             */
+            step_code: string;
         };
         /** NewRequest */
         NewRequest: {
@@ -2140,6 +2461,44 @@ export interface components {
             cleared_signoffs: {
                 [key: string]: unknown;
             }[];
+        };
+        /** OpenRequestOut */
+        OpenRequestOut: {
+            /** Id */
+            id: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Reminders Sent */
+            reminders_sent: number;
+            /** Link */
+            link: string;
+        };
+        /** OutboxMessage */
+        OutboxMessage: {
+            /** Id */
+            id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** To Name */
+            to_name: string;
+            /** To Address */
+            to_address: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Kind */
+            kind: string;
+            /** Request Id */
+            request_id: number | null;
+            /** Delivery */
+            delivery: string;
         };
         /** PastMitigation */
         PastMitigation: {
@@ -2331,6 +2690,20 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** ProgrammeRequest */
+        ProgrammeRequest: {
+            /** Enabled */
+            enabled: boolean;
+            /** User */
+            user: string;
+        };
+        /** ProposalDecision */
+        ProposalDecision: {
+            /** Accept */
+            accept: boolean;
+            /** User */
+            user: string;
+        };
         /** RebalanceRequest */
         RebalanceRequest: {
             chain: components["schemas"]["Chain"];
@@ -2489,6 +2862,18 @@ export interface components {
             /** Changes Final */
             changes_final: boolean;
         };
+        /** SentRequest */
+        SentRequest: {
+            /** Id */
+            id: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Link */
+            link: string;
+        };
         /** SignoffRequest */
         SignoffRequest: {
             /** Group Id */
@@ -2598,6 +2983,117 @@ export interface components {
             needs_review: number;
             /** Export Blocked */
             export_blocked: number;
+        };
+        /** SupplierAnswer */
+        SupplierAnswer: {
+            /** Answered By */
+            answered_by: string;
+            answer: components["schemas"]["AnswerBody"];
+        };
+        /** SupplierAnswerResult */
+        SupplierAnswerResult: {
+            /** Proposals */
+            proposals: number;
+            /** Status */
+            status: string;
+        };
+        /** SupplierFormOut */
+        SupplierFormOut: {
+            /** Status */
+            status: string;
+            /** Company */
+            company: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Answered At */
+            answered_at: string | null;
+            site: components["schemas"]["FormSite"];
+            /** Materials */
+            materials: components["schemas"]["FormMaterial"][];
+            /** Key Inputs */
+            key_inputs: components["schemas"]["FormKeyInput"][];
+            /** Issues */
+            issues: components["schemas"]["FormIssue"][];
+            contact: components["schemas"]["FormContact"];
+            /** Vulnerability Types */
+            vulnerability_types: string[];
+            /** Root Causes */
+            root_causes: string[];
+        };
+        /** SupplierOverview */
+        SupplierOverview: {
+            /** Enabled */
+            enabled: boolean;
+            /** Sending Enabled */
+            sending_enabled: boolean;
+            /** Settings */
+            settings: {
+                [key: string]: number;
+            };
+            /** Sites */
+            sites: components["schemas"]["SupplierSiteOut"][];
+            /** Open Proposals */
+            open_proposals: number;
+        };
+        /** SupplierProposal */
+        SupplierProposal: {
+            /** Id */
+            id: number;
+            /** Request Id */
+            request_id: number;
+            /** Site Id */
+            site_id: string;
+            /** Answered By */
+            answered_by: string;
+            /** Answered At */
+            answered_at: string | null;
+            /** Kind */
+            kind: string;
+            /** Table Name */
+            table_name: string;
+            /** Row Key */
+            row_key: string;
+            /** Field */
+            field: string;
+            /** Old Value */
+            old_value: string;
+            /** New Value */
+            new_value: string;
+            /** Label */
+            label: string;
+            /** Status */
+            status: string;
+            /** Decided By */
+            decided_by: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Problem */
+            problem: string;
+        };
+        /** SupplierSiteOut */
+        SupplierSiteOut: {
+            /** Site Id */
+            site_id: string;
+            /** Name */
+            name: string;
+            /** Country */
+            country: string;
+            /** Relationship */
+            relationship: string;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Email */
+            contact_email: string;
+            /** Last Confirmed */
+            last_confirmed: string | null;
+            /** Next Due */
+            next_due: string | null;
+            /** Status */
+            status: string;
+            open_request: components["schemas"]["OpenRequestOut"] | null;
         };
         /** SupplyMap */
         SupplyMap: {
@@ -2823,6 +3319,307 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    overview_datasets__dataset_id__suppliers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    programme_datasets__dataset_id__suppliers_programme_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgrammeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_datasets__dataset_id__suppliers_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_datasets__dataset_id__suppliers__site_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proposals_datasets__dataset_id__supplier_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierProposal"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_datasets__dataset_id__supplier_proposals__proposal_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outbox_datasets__dataset_id__outbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutboxMessage"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_form_supplier__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierFormOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_answer_supplier__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierAnswerResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;

@@ -176,6 +176,7 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
         "months_of_cover",
         "safety_stock_target_months",
     ),
+    "supplier_contacts": ("site_id", "name", "email", "phone", "confirm_every_days"),
     "supply_links": (
         "product_group_id",
         "step_code",
@@ -213,6 +214,7 @@ INT_COLUMNS = {
     "on_hand_units",
     "avg_monthly_demand_units",
     "activation_time_days",
+    "confirm_every_days",
 }
 FLOAT_COLUMNS = {
     "volume_share_pct",
@@ -337,6 +339,7 @@ def dataset_from_raw(raw: dict[str, list[dict[str, str]]]) -> Dataset:
     _check_erp_codes(ds)
     _check_supply_link_sites(ds)
     _check_product_groups(ds)
+    _check_supplier_contacts(ds)
     return ds
 
 
@@ -448,4 +451,15 @@ def _check_product_groups(ds: Dataset) -> None:
             ds.issues.append(
                 f"products.csv: product {p['product_id']} belongs to group '{p['product_group_id']}', "
                 "which is not in product_groups.csv"
+            )
+
+
+def _check_supplier_contacts(ds: Dataset) -> None:
+    """Report supplier contacts for a site that is not in sites.csv (step 40)."""
+    site_ids = {s["site_id"] for s in ds.tables.get("sites", [])}
+    for c in ds.tables.get("supplier_contacts", []):
+        if c["site_id"] not in site_ids:
+            ds.issues.append(
+                f"supplier_contacts.csv: contact {c['name']} is for site '{c['site_id']}', "
+                "which is not in sites.csv"
             )
