@@ -441,6 +441,16 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "datasets": e(
+            "Datasets",
+            "A dataset is one company's data. Create an empty one, import CSV files (one per table, as downloaded "
+            "here), rename, copy or delete one, or download it as CSV files for a backup or to move it elsewhere. A "
+            "copy keeps the data, sign-offs and review decisions, so it can be changed as a scenario and compared with "
+            "the original; history and stored plans stay with the original. Deleting removes everything stored with "
+            "the dataset and cannot be undone. The Alpenrose demo is imported again when the tool starts if no dataset "
+            "has its name.",
+            "Company tool (PLAN.md step 32)",
+        ),
         "tasks": e(
             "My tasks",
             "Everything that needs someone's action, most urgent first. Urgent: an authority request waiting to be "

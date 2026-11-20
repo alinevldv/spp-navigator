@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { api, unwrap } from "@/lib/api";
 import { SECTIONS, sectionFor } from "@/lib/sections";
 import { useSettings } from "@/lib/settings";
@@ -15,6 +16,11 @@ export function Sidebar() {
   const tour = useTour();
   // Fetched again when the selected dataset changes, so a newly created dataset appears in the list.
   const datasets = useApi(async () => unwrap(await api.GET("/datasets")), [s.datasetId]);
+  // The selected dataset was deleted (or this browser remembers one from another database): pick the first.
+  const list = datasets.data;
+  useEffect(() => {
+    if (list && list.length > 0 && !list.some((d) => d.id === s.datasetId)) s.set({ datasetId: list[0].id });
+  }, [list]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <aside className="side">
       <div className="brand">SPP Navigator</div>

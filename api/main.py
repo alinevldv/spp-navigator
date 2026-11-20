@@ -5,7 +5,9 @@ Settings (environment): SPP_DB_URL (database, default a SQLite file in the proje
 SPP_CORS_ORIGINS (comma-separated web origins allowed to call the API, default http://localhost:3000).
 """
 
+import io
 import os
+import zipfile
 from dataclasses import asdict, is_dataclass
 from datetime import date, datetime
 from enum import Enum
@@ -39,13 +41,17 @@ from spp_navigator.database import (
     apply_chain,
     change_history,
     connect,
+    copy_dataset,
     create_empty_dataset,
     create_request,
+    dataset_csv_files,
     dataset_id_by_name,
     dataset_version,
     delete_chain_draft,
+    delete_dataset,
     delete_row,
     import_csv_folder,
+    import_csv_texts,
     latest_review_decisions,
     list_chain_drafts,
     list_datasets,
@@ -56,6 +62,7 @@ from spp_navigator.database import (
     mark_submitted,
     plan_version_file,
     record_review_decision,
+    rename_dataset,
     rows_for_editing,
     save_chain_draft,
     save_data_gap,
@@ -196,6 +203,69 @@ def create_app(db_url: str | None = None) -> FastAPI:
         except ValueError as err:
             raise HTTPException(422, str(err)) from err
         return next(d for d in list_datasets(e.db) if d["id"] == new_id)
+
+    def dataset_out(e: Engine, dataset_id: int) -> dict:
+        return next(d for d in list_datasets(e.db) if d["id"] == dataset_id)
+
+    @app.post("/datasets/import", response_model=schemas.Dataset, status_code=201)
+    def import_dataset(body: schemas.ImportDatasetRequest, e: Engine = Depends(engine)):
+        """A new dataset from CSV files, {file name: text}, laid out like data/alpenrose (step 32)."""
+        if not body.user.strip():
+            raise HTTPException(422, "Say who is importing")
+        usable = [f for f in body.files if f.lower().endswith(".csv")]
+        if not usable:
+            raise HTTPException(422, "Choose at least one CSV file")
+        try:
+            new_id = import_csv_texts(e.db, body.name.strip(), body.files, body.user)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        return dataset_out(e, new_id)
+
+    @app.patch("/datasets/{dataset_id}", response_model=schemas.Dataset)
+    def rename(dataset_id: int, body: schemas.NewDatasetRequest, e: Engine = Depends(engine)):
+        """Rename a dataset (step 32)."""
+        try:
+            rename_dataset(e.db, dataset_id, body.name, body.user)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        return dataset_out(e, dataset_id)
+
+    @app.post("/datasets/{dataset_id}/copy", response_model=schemas.Dataset, status_code=201)
+    def copy(dataset_id: int, body: schemas.NewDatasetRequest, e: Engine = Depends(engine)):
+        """A copy of the data, sign-offs and review decisions under a new name (step 32)."""
+        try:
+            new_id = copy_dataset(e.db, dataset_id, body.name, body.user)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        return dataset_out(e, new_id)
+
+    @app.delete("/datasets/{dataset_id}", status_code=204)
+    def remove_dataset(dataset_id: int, confirm_name: str, e: Engine = Depends(engine)) -> Response:
+        """Delete a dataset and all that is stored with it; the caller must repeat its name (step 32)."""
+        dataset_exists(e, dataset_id)
+        if confirm_name != dataset_out(e, dataset_id)["name"]:
+            raise HTTPException(422, "Type the dataset's name exactly to confirm")
+        delete_dataset(e.db, dataset_id)
+        return Response(status_code=204)
+
+    @app.get("/datasets/{dataset_id}/csv", response_class=Response)
+    def download_csv(dataset_id: int, e: Engine = Depends(engine)):
+        """The dataset as a zip of CSV files, importable again (step 32)."""
+        dataset_exists(e, dataset_id)
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+            for file_name, text in dataset_csv_files(e.db, dataset_id).items():
+                z.writestr(file_name, text)
+        name = "".join(ch if ch.isalnum() else "_" for ch in dataset_out(e, dataset_id)["name"]).strip("_")
+        return Response(
+            buffer.getvalue(),
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{name or "dataset"}.zip"'},
+        )
 
     @app.get("/table-specs", response_model=list[schemas.TableSpec])
     def specs():

@@ -255,6 +255,12 @@ class NewDatasetRequest(BaseModel):
     user: str
 
 
+class ImportDatasetRequest(BaseModel):
+    name: str
+    user: str
+    files: dict[str, str]  # {file name: CSV text}, as in data/alpenrose
+
+
 class ColumnSpec(BaseModel):
     name: str
     kind: str  # text, number, whole number, date, Y/N

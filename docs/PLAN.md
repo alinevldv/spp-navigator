@@ -469,6 +469,19 @@ Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and 
 
 ---
 
+## ☑ Step 32: Manage datasets
+
+**Goal:** keep datasets tidy and move them between computers.
+
+- A "Datasets" sub-tab in Data and governance lists every dataset with: select, rename, copy, download as CSV files (a zip, laid out like `data/alpenrose`), and delete.
+- New datasets: empty (step 28), or imported from CSV files (one file per table, the same layout); a downloaded dataset imports back unchanged.
+- A copy keeps the data, sign-offs and review decisions, so it can serve as a scenario (compared in step 38); history, stored plans, requests and drafts stay with the original.
+- Delete removes the dataset and everything stored with it; the name must be typed to confirm. If the selected dataset is gone, the first one is selected. The Alpenrose demo is imported again at start-up if no dataset has its name.
+
+**Done when:** tests show renaming unique and logged, a copy scored the same and changed independently, delete removing everything of that dataset only, a downloaded dataset importing back to the same data; a browser test copies, renames, imports and deletes with confirmation.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

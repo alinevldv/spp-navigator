@@ -287,6 +287,108 @@ def import_csv_texts(engine: Engine, name: str, files: dict[str, str], user: str
         return dataset.id
 
 
+# ---- managing datasets (PLAN.md step 32) -------------------------------------------------------
+
+# Everything stored per dataset, deleted with it. Union list versions are shared by all datasets.
+_PER_DATASET = (
+    Record,
+    SignOffRecord,
+    ChangeRecord,
+    ReviewDecisionRecord,
+    PlanVersionRecord,
+    RequestRecord,
+    ChainDraftRecord,
+)
+
+
+def rename_dataset(engine: Engine, dataset_id: int, name: str, user: str) -> None:
+    """Give a dataset a new name (unique), logged."""
+    name = name.strip()
+    if not name:
+        raise ValueError("Give the dataset a name")
+    if not user.strip():
+        raise ValueError("Say who is renaming the dataset")
+    with Session(engine) as s, s.begin():
+        dataset = s.get(DatasetRecord, dataset_id)
+        if dataset is None:
+            raise KeyError(f"Dataset {dataset_id} not found")
+        if name == dataset.name:
+            return
+        if s.scalar(select(DatasetRecord).where(DatasetRecord.name == name)):
+            raise ValueError(f"A dataset named '{name}' already exists")
+        old, dataset.name = dataset.name, name
+        s.add(ChangeRecord(dataset_id=dataset_id, changed_at=datetime.now(), user=user, action="rename",
+                           old_value=old, new_value=name))  # fmt: skip
+
+
+def copy_dataset(engine: Engine, dataset_id: int, name: str, user: str) -> int:
+    """A new dataset with the same data, sign-offs and review decisions (for a scenario). Returns its id.
+
+    The change history, stored plans, requests and supply chain drafts stay with the original.
+    """
+    with Session(engine) as s:
+        if s.get(DatasetRecord, dataset_id) is None:
+            raise KeyError(f"Dataset {dataset_id} not found")
+    new_id = create_empty_dataset(engine, name, user)
+    with Session(engine) as s, s.begin():
+        source = s.get(DatasetRecord, dataset_id)
+        for model in (Record, SignOffRecord, ReviewDecisionRecord):
+            for item in s.scalars(select(model).where(model.dataset_id == dataset_id)):
+                values = {c.name: getattr(item, c.name) for c in model.__table__.columns if c.name != "id"}
+                s.add(model(**{**values, "dataset_id": new_id}))
+        s.add(ChangeRecord(dataset_id=new_id, changed_at=datetime.now(), user=user, action="copy",
+                           detail=f"copied from '{source.name}'"))  # fmt: skip
+    return new_id
+
+
+def delete_dataset(engine: Engine, dataset_id: int) -> None:
+    """Delete a dataset and everything stored with it. Cannot be undone."""
+    with Session(engine) as s, s.begin():
+        dataset = s.get(DatasetRecord, dataset_id)
+        if dataset is None:
+            raise KeyError(f"Dataset {dataset_id} not found")
+        for model in _PER_DATASET:
+            s.execute(delete(model).where(model.dataset_id == dataset_id))
+        s.delete(dataset)
+
+
+def dataset_csv_files(engine: Engine, dataset_id: int) -> dict[str, str]:
+    """The dataset as CSV files, {file name: text}, in the same layout as data/alpenrose.
+
+    Every table is written, empty ones with their header only, so the files can be imported again.
+    """
+    import csv
+    import io
+
+    ds_raw: dict[str, list[dict]] = {t: [] for t in TABLE_COLUMNS}
+    with Session(engine) as s:
+        if s.get(DatasetRecord, dataset_id) is None:
+            raise KeyError(f"Dataset {dataset_id} not found")
+        for r in s.scalars(
+            select(Record).where(Record.dataset_id == dataset_id).order_by(Record.table_name, Record.position)
+        ):
+            ds_raw.setdefault(r.table_name, []).append(r.data)
+        ds_raw[SIGNOFF_TABLE] = [
+            {
+                "product_group_id": so.product_group_id,
+                "section": so.section,
+                "owner_role": so.owner_role,
+                "user": so.user,
+                "signed_at": so.signed_at.isoformat(),
+            }  # fmt: skip
+            for so in s.scalars(select(SignOffRecord).where(SignOffRecord.dataset_id == dataset_id))
+        ]
+    files = {}
+    for table, rows in sorted(ds_raw.items()):
+        columns = list(TABLE_COLUMNS.get(table) or (rows[0].keys() if rows else []))
+        out = io.StringIO()
+        writer = csv.DictWriter(out, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        files[f"{table}.csv"] = out.getvalue()
+    return files
+
+
 def list_datasets(engine: Engine) -> list[dict]:
     """Every stored dataset: id, name, when and by whom it was imported."""
     with Session(engine) as s:

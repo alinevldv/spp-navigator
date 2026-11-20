@@ -22,6 +22,7 @@ const PAGES: [string, string][] = [
   ["/edit", "Edit data and sign off"],
   ["/company-data", "Company data"],
   ["/tasks", "My tasks"],
+  ["/datasets", "Datasets"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -177,4 +178,44 @@ test("my tasks: G01's low stock comes first, and the role filter narrows sign-of
   await expect(tasks.getByRole("row", { name: /Sign off Market share/ })).toHaveCount(0);
   await tasks.getByRole("link", { name: /Stock below one month/ }).click();
   await expect(page).toHaveURL(/\/early-warning/);
+});
+
+test("datasets: copy Alpenrose, rename the copy, import files, delete with confirmation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/datasets");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  const table = page.getByRole("region", { name: "Datasets" });
+  const alpenrose = table.getByRole("row", { name: /Alpenrose/ }).first();
+  await expect(alpenrose.getByRole("link", { name: "Download CSV" })).toHaveAttribute("href", /\/datasets\/1\/csv$/);
+
+  await alpenrose.getByRole("button", { name: "Copy" }).click();
+  const action = page.getByRole("form", { name: "Dataset action" });
+  await action.getByRole("textbox").fill("E2E scenario");
+  await action.getByRole("button", { name: "Copy" }).click();
+  await expect(page.getByText('Copied as "E2E scenario" and selected.')).toBeVisible();
+  await expect(page.getByLabel("Dataset", { exact: true }).locator("option:checked")).toHaveText("E2E scenario");
+
+  const copy = table.getByRole("row", { name: /E2E scenario/ });
+  await copy.getByRole("button", { name: "Rename" }).click();
+  await action.getByRole("textbox").fill("E2E scenario 2027");
+  await action.getByRole("button", { name: "Rename" }).click();
+  await expect(page.getByText('Renamed to "E2E scenario 2027".')).toBeVisible();
+
+  await page.getByLabel("CSV files").setInputFiles([
+    { name: "product_groups.csv", mimeType: "text/csv", buffer: Buffer.from("product_group_id,inn\nQ01,Testolol\n") },
+    { name: "products.csv", mimeType: "text/csv", buffer: Buffer.from("product_id,product_group_id,legal_status_by_country\nX1,Q01,DE:Rx\n") },
+  ]);
+  await page.getByLabel("Imported dataset name").fill("E2E imported");
+  await page.getByRole("button", { name: "Import 2 files" }).click();
+  await expect(page.getByText(/Imported "E2E imported" from 2 file/)).toBeVisible();
+
+  const scenario = table.getByRole("row", { name: /E2E scenario 2027/ });
+  await scenario.getByRole("button", { name: "Delete" }).click();
+  await action.getByRole("textbox").fill("wrong name");
+  await action.getByRole("button", { name: "Delete for good" }).click();
+  await expect(page.getByText("Type the dataset's name exactly to confirm")).toBeVisible();
+  await action.getByRole("textbox").fill("E2E scenario 2027");
+  await action.getByRole("button", { name: "Delete for good" }).click();
+  await expect(page.getByText('Deleted "E2E scenario 2027".')).toBeVisible();
+  await expect(table.getByRole("row", { name: /E2E scenario 2027/ })).toHaveCount(0);
 });
