@@ -454,6 +454,15 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "blocks are not exported; the zip's index lists them with what is missing.",
             f"R-G-8; R-G-3 (two days to answer a request), {S1} §1.2-1.3",
         ),
+        "alerts": e(
+            "Alerts",
+            "A watchlist per person: a role (their sign-offs plus the tasks for anyone, as in My tasks), optionally "
+            "certain products and kinds of task, the lowest priority to hear about, and daily or weekly. The server "
+            "sends a digest with only what is new since the last one, each item with a link to where it is done. "
+            "Digests go to the outbox (Supply chain → Suppliers → Outbox); a company mail server, if set up, also "
+            "sends them. Nothing is sent when nothing is new.",
+            "A company tool in SPP Navigator, not an EMA rule",
+        ),
         "supplier_documents": e(
             "Supplier documents",
             "The certificates and agreements each external site must hold, by its relationship: GMP certificate and "
@@ -723,6 +732,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
         "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
         "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "alerts": "Each person chooses what to hear about and how often; a digest lists only what is new.",
         "supplier_documents": "Certificates and agreements each supplier must hold: valid, expiring within 60 days, expired or missing.",
         "risk_events": "Events you record that may disrupt supply, matched to your sites, with the products that would run short.",
         "import_inbox": "Exports from ERP or the regulatory system, mapped to tables and previewed. Nothing changes until you apply.",

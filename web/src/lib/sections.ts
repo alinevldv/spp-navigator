@@ -10,6 +10,7 @@ export const SECTIONS: Section[] = [
     tabs: [
       { href: "/", label: "Dashboard" },
       { href: "/tasks", label: "My tasks" },
+      { href: "/alerts", label: "Alerts" },
       { href: "/country", label: "Country view" },
       { href: "/early-warning", label: "Early warnings" },
       { href: "/compare", label: "Compare" },

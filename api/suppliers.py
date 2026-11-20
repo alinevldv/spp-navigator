@@ -73,6 +73,9 @@ async def reminder_timer(app: FastAPI):
                 from .imports import scan_inbox  # step 47: files dropped into the watched folder
 
                 await asyncio.to_thread(scan_inbox, app.state.engine)
+                from .alerts import run_all_alerts  # step 50: digests that are due
+
+                await asyncio.to_thread(run_all_alerts, app)
             except Exception:  # noqa: BLE001 - a failed round must not stop the API; it is logged
                 log.exception("supplier round failed")
             await asyncio.sleep(minutes * 60)

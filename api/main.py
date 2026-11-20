@@ -116,6 +116,7 @@ from spp_navigator.views import (
 )
 from spp_navigator.whatif import run_scenario
 
+from . import alerts as alert_api
 from . import imports as import_api
 from . import schemas
 from . import suppliers as supplier_api
@@ -199,6 +200,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
 
     supplier_api.register(app)  # step 40: supplier confirmations
     import_api.register(app)  # step 47: import inbox
+    alert_api.register(app)  # step 50: alerts and watchlists
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -906,13 +908,12 @@ def create_app(db_url: str | None = None) -> FastAPI:
             for v in event_views(ds, results, as_of, e.cfg)
         ]
 
-    @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
-    def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):
-        """Everything that needs someone's action, most urgent first (step 31)."""
+    def build_tasks(e: Engine, dataset_id: int, as_of: date) -> list:
+        """Every open task of a dataset (step 31), used by My tasks and the alert digests (step 50)."""
         ds, results = e.assessed(dataset_id, as_of)
         in_scope = sorted(g for g, r in results.items() if r["in_scope"])
         current = plan_snapshot(ds, results, in_scope)
-        found = task_list(
+        return task_list(
             portfolio=portfolio_rows(results, ds, e.cfg),
             requests=[request_out(r, ds, results, datetime.now()) for r in list_requests(e.db, dataset_id)],
             stock=stock_warnings(ds, results, as_of, e.cfg),
@@ -926,9 +927,15 @@ def create_app(db_url: str | None = None) -> FastAPI:
             documents=document_status(ds, as_of, e.cfg),
             as_of=as_of,
         )
+
+    app.state.build_tasks = lambda dataset_id, as_of: build_tasks(app.state.engine, dataset_id, as_of)
+
+    @app.get("/datasets/{dataset_id}/tasks", response_model=schemas.TaskList)
+    def tasks(dataset_id: int, as_of: date = AsOf, role: str = "", e: Engine = Depends(engine)):
+        """Everything that needs someone's action, most urgent first (step 31)."""
         return {
             "roles": sorted({r["owner_role"] for r in e.cfg.get("signoffs", [])}),
-            "tasks": [asdict(t) for t in for_role(found, role)],
+            "tasks": [asdict(t) for t in for_role(build_tasks(e, dataset_id, as_of), role)],
         }
 
     @app.post("/datasets/{dataset_id}/requests/{rid}/submit")

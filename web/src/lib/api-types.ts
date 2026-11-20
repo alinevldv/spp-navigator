@@ -328,6 +328,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/watchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Watchers */
+        get: operations["watchers_datasets__dataset_id__watchers_get"];
+        put?: never;
+        /** Add Watcher */
+        post: operations["add_watcher_datasets__dataset_id__watchers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/watchers/{watcher_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Watcher */
+        delete: operations["remove_watcher_datasets__dataset_id__watchers__watcher_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/watchers/{watcher_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview
+         * @description What this person's next digest would contain.
+         */
+        get: operations["preview_datasets__dataset_id__watchers__watcher_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/alerts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run
+         * @description Send digests now: all that are due, or one person's at once.
+         */
+        post: operations["run_datasets__dataset_id__alerts_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1675,6 +1750,16 @@ export interface components {
              */
             demand_increase_pct: number;
         };
+        /** AlertRun */
+        AlertRun: {
+            /**
+             * User
+             * @default
+             */
+            user: string;
+            /** Watcher Id */
+            watcher_id?: number | null;
+        };
         /** AnswerBody */
         AnswerBody: {
             /**
@@ -2276,6 +2361,15 @@ export interface components {
             cleared_signoffs: {
                 [key: string]: unknown;
             }[];
+        };
+        /** DigestPreview */
+        DigestPreview: {
+            /** New */
+            new: components["schemas"]["Task"][];
+            /** Matching */
+            matching: number;
+            /** Due */
+            due: boolean;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -4124,6 +4218,65 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** WatcherIn */
+        WatcherIn: {
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** User */
+            user: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /**
+             * Products
+             * @default []
+             */
+            products: string[];
+            /**
+             * Kinds
+             * @default []
+             */
+            kinds: string[];
+            /**
+             * Min Priority
+             * @default soon
+             * @enum {string}
+             */
+            min_priority: "urgent" | "soon" | "to do";
+            /**
+             * Frequency
+             * @default daily
+             * @enum {string}
+             */
+            frequency: "daily" | "weekly";
+        };
+        /** WatcherOut */
+        WatcherOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Role */
+            role: string;
+            /** Products */
+            products: string[];
+            /** Kinds */
+            kinds: string[];
+            /** Min Priority */
+            min_priority: string;
+            /** Frequency */
+            frequency: string;
+            /** Last Sent At */
+            last_sent_at: string | null;
+            /** Created By */
+            created_by: string;
+        };
         /**
          * WhatIfRequest
          * @description One scenario: one site, several sites, a whole country, a demand surge, or a mix (step 16).
@@ -4839,6 +4992,171 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    watchers_datasets__dataset_id__watchers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatcherOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_watcher_datasets__dataset_id__watchers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatcherIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatcherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_watcher_datasets__dataset_id__watchers__watcher_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                watcher_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_datasets__dataset_id__watchers__watcher_id__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                watcher_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_datasets__dataset_id__alerts_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertRun"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
                 };
             };
             /** @description Validation Error */

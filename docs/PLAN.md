@@ -730,6 +730,18 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 ---
 
+## ☑ Step 50: Alerts and watchlists
+
+**Goal:** people hear about what concerns them without opening the tool.
+
+- **Watchlist per person** (Overview → Alerts): name, e-mail, a role (their sign-offs plus the tasks for anyone, as in My tasks), optional products and kinds of task, the lowest priority (urgent only, soon and urgent, everything), daily or weekly.
+- **Digest:** only tasks that were not in the previous digest, each with a link to where it is done; a task that went away and comes back counts as new again; nothing is sent when nothing is new. A product filter keeps that product's tasks; tasks about no product (requests, suppliers, risk events) stay only when their kind is chosen.
+- The API's timer sends the digests that are due; "Send now" sends one at once. Digests go to the outbox; a company mail server, if set up, also sends them (step 40). My tasks and the digests share one task calculation.
+
+**Done when:** tests show the role, priority, product and kind filters, only new tasks in a digest, daily and weekly timing, the e-mail text, and through the API a preview, a sent digest in the outbox and nothing new the second time; a browser test saves a watchlist, previews, sends and sees nothing new.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

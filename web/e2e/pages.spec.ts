@@ -31,6 +31,7 @@ const PAGES: [string, string][] = [
   ["/stress-test", "Stress test"],
   ["/import-inbox", "Import inbox"],
   ["/risk-events", "Risk events"],
+  ["/alerts", "Alerts"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -490,4 +491,18 @@ test("supplier documents: S13's missing quality agreement, sent by the supplier,
   await page.getByRole("tab", { name: "Documents" }).click();
   await expect(required.getByRole("row", { name: /S13/ })).toContainText("valid quality agreement · QA-S13-2026");
   await expect(required.getByRole("row", { name: /S13/ }).getByRole("link", { name: "file" })).toBeVisible();
+});
+
+test("alerts: a watchlist previews its digest, sends it, then has nothing new", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/alerts");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E lead");
+  await page.getByLabel("Watchlist e-mail").fill("lead@alpenrose.example");
+  await page.getByLabel("Watchlist role").selectOption("Supply Chain");
+  await page.getByRole("button", { name: "Save watchlist" }).click();
+  await expect(page.getByText("Watchlist for E2E lead saved.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Next digest" })).toContainText("Stock below one month: Amoxicillin");
+  await page.getByRole("button", { name: "Send now" }).click();
+  await expect(page.getByText("Digest sent: it is in the Outbox.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Next digest" })).toContainText("Nothing new since the last digest.");
 });

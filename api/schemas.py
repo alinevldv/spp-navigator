@@ -1331,3 +1331,41 @@ class SupplierDocumentsOut(BaseModel):
 class DocumentUpload(NewDocument):
     site_id: str
     user: str
+
+
+# ---- alerts and watchlists (step 50) -----------------------------------------------------------
+
+
+class WatcherIn(BaseModel):
+    name: str
+    email: str
+    user: str
+    role: str = ""  # their sign-offs plus tasks for anyone; empty = every role
+    products: list[str] = []
+    kinds: list[str] = []
+    min_priority: Literal["urgent", "soon", "to do"] = "soon"
+    frequency: Literal["daily", "weekly"] = "daily"
+
+
+class WatcherOut(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: str
+    products: list[str]
+    kinds: list[str]
+    min_priority: str
+    frequency: str
+    last_sent_at: datetime | None
+    created_by: str
+
+
+class DigestPreview(BaseModel):
+    new: list[Task]
+    matching: int
+    due: bool
+
+
+class AlertRun(BaseModel):
+    user: str = ""
+    watcher_id: int | None = None  # send this person's digest now; without it, all that are due

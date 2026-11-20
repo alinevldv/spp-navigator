@@ -335,6 +335,20 @@ class DocumentFileRecord(Base):
     uploaded_at: Mapped[datetime] = mapped_column(DateTime)
 
 
+class WatcherRecord(Base):
+    """A person's watchlist for alert digests (step 50)."""
+
+    __tablename__ = "watchers"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str] = mapped_column(String(300))
+    settings: Mapped[dict] = mapped_column(JSON)  # role, products, kinds, min_priority, frequency
+    seen: Mapped[list] = mapped_column(JSON, default=list)  # task keys already reported
+    last_sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_by: Mapped[str] = mapped_column(String(200))
+
+
 @dataclass
 class EditResult:
     old_value: str
@@ -424,6 +438,7 @@ _PER_DATASET = (
     ImportProfileRecord,
     ImportBatchRecord,
     DocumentFileRecord,
+    WatcherRecord,
 )
 
 
@@ -2091,3 +2106,58 @@ def document_files_held(engine: Engine, dataset_id: int) -> set[str]:
         return set(
             s.scalars(select(DocumentFileRecord.row_key).where(DocumentFileRecord.dataset_id == dataset_id))
         )
+
+
+# ---- watchlists (PLAN.md step 50) -------------------------------------------------------------
+
+
+def save_watcher(engine: Engine, dataset_id: int, name: str, email: str, settings: dict, user: str) -> int:
+    if not name.strip() or "@" not in email:
+        raise ValueError("Give a name and an e-mail address")
+    with Session(engine) as s, s.begin():
+        w = WatcherRecord(
+            dataset_id=dataset_id,
+            name=name.strip(),
+            email=email.strip(),
+            settings=settings,
+            seen=[],
+            created_by=user,
+        )
+        s.add(w)
+        s.flush()
+        return w.id
+
+
+def list_watchers(engine: Engine, dataset_id: int) -> list[dict]:
+    with Session(engine) as s:
+        rows = s.scalars(
+            select(WatcherRecord).where(WatcherRecord.dataset_id == dataset_id).order_by(WatcherRecord.id)
+        )
+        return [
+            {
+                "id": w.id,
+                "name": w.name,
+                "email": w.email,
+                **w.settings,
+                "seen": list(w.seen or []),
+                "last_sent_at": w.last_sent_at,
+                "created_by": w.created_by,
+            }
+            for w in rows
+        ]
+
+
+def delete_watcher(engine: Engine, dataset_id: int, watcher_id: int) -> None:
+    with Session(engine) as s, s.begin():
+        s.execute(
+            delete(WatcherRecord).where(
+                WatcherRecord.id == watcher_id, WatcherRecord.dataset_id == dataset_id
+            )
+        )
+
+
+def mark_watcher_sent(engine: Engine, watcher_id: int, seen: list[str], when: datetime) -> None:
+    """Remember what the last digest covered (only the tasks still open, so a returning task is new)."""
+    with Session(engine) as s, s.begin():
+        w = s.get(WatcherRecord, watcher_id)
+        w.seen, w.last_sent_at = seen, when
