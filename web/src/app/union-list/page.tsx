@@ -34,7 +34,7 @@ export default function UnionListPage() {
   return (
     <>
       <h1>Union list versions<Info k="union_list_update" /></h1>
-      <p className="muted">Scoring uses: {anyActive ? "an uploaded version (marked active below)" : "the built-in file EMA/229885/2026, version 2.1 (revision 2)"}.</p>
+      <p className="muted">Scoring uses: {anyActive ? "an uploaded version (marked active below)" : "the built-in EMA list, version 2.1 (revision 2)"}.</p>
       <div className="panel">
         <label>Upload a new Union list (EMA&apos;s XLSX file)<br />
           <input type="file" accept=".xlsx" disabled={!user} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
@@ -96,7 +96,7 @@ function Impact({ uid }: { uid: number }) {
         />
       )}
       {imp.data.triggers.length > 0 && (
-        <p className="small">Plans to review (R-G-7): {[...new Set(imp.data.triggers.map((t) => t.group_id))].map((g, i) => <span key={g}>{i > 0 && ", "}<Link href={`/groups/${g}`}>{g}</Link></span>)}</p>
+        <p className="small">Plans to review: {[...new Set(imp.data.triggers.map((t) => t.group_id))].map((g, i) => <span key={g}>{i > 0 && ", "}<Link href={`/groups/${g}`}>{g}</Link></span>)}</p>
       )}
     </div>
   );

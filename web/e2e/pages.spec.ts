@@ -26,6 +26,7 @@ const PAGES: [string, string][] = [
   ["/checklist?group=G04", "Checklist"],
   ["/compare", "Compare datasets"],
   ["/suppliers", "Supplier confirmations"],
+  ["/compendium", "Compendium"],
 ];
 
 function watchErrors(page: Page): string[] {
@@ -53,7 +54,13 @@ test("portfolio row opens the product, and an i explains a class", async ({ page
   await page.getByRole("row", { name: /G04/ }).click();
   await expect(page).toHaveURL(/\/groups\/G04/);
   await page.getByRole("button", { name: "About Final risk classification" }).first().click();
-  await expect(page.getByRole("tooltip")).toContainText("R-FC-1");
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toContainText("Patient impact combined with supply chain risk"); // the short text
+  await expect(tip).not.toContainText("R-FC-1"); // no rule codes in the hover
+  await tip.getByRole("link", { name: "Learn more →" }).click();
+  await expect(page).toHaveURL(/\/compendium#final_class$/);
+  const entry = page.getByRole("article", { name: "Final risk classification" });
+  await expect(entry).toContainText("Based on: Final risk classification (rule R-FC-1), EMA's guidance on Shortage Prevention Plans");
 });
 
 test("export of G04 is blocked with the reason, G01 is ready", async ({ page }) => {
@@ -93,7 +100,7 @@ test("constructor: remove S11 from G02, see SC-C1, spread the volume and apply",
   await expect(page.getByRole("combobox", { name: "Product group" })).toHaveValue("G02");
   await page.getByRole("button", { name: "Remove S11 from ActSub" }).click();
   const result = page.getByRole("region", { name: "Draft: Result" });
-  await expect(result.getByRole("row", { name: /SC-C1 few sites/ })).toContainText("met");
+  await expect(result.getByRole("row", { name: /^Few sites/ })).toContainText("met"); // SC-C1
   await expect(result).toContainText("shares add up to 60%");
   await page.getByRole("button", { name: "Spread proportionally" }).first().click();
   await expect(result).not.toContainText("shares add up to 60%");
@@ -370,4 +377,14 @@ test("dashboard: scope and class filters, country share, near flag, matrix, task
   const suppliers = page.getByRole("list", { name: "Suppliers" });
   await page.getByLabel("Sort suppliers").selectOption("review");
   await expect(suppliers.getByRole("listitem").first()).toBeVisible();
+});
+
+test("no rule codes or EMA document numbers on the main pages", async ({ page }) => {
+  for (const path of ["/", "/groups/G01", "/groups/G11", "/export?group=G04", "/checklist?group=G04", "/chain-constructor", "/requests"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const text = await page.locator("main").innerText();
+    expect(text.match(/R-(G|PI|SC|FC|MM|REF)-\d+|SC-C\d|EMA\/\d+\/\d+|§/g), path).toBeNull();
+  }
 });

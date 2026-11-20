@@ -28,7 +28,7 @@ export default function DataQualityPage() {
             ) : <div className="alert ok">Every in-scope group is complete.</div>}
           </div>
           <div className="box">
-            <h2>Data gaps with justification (R-G-8)<Info k="data_gaps" /></h2>
+            <h2>Data gaps with justification<Info k="data_gaps" /></h2>
             <DataTable fill rows={q.data.data_gaps} />
           </div>
           <div className="box">

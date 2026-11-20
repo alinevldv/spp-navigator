@@ -100,7 +100,7 @@ function FieldRow({ f, gid, onSaved }: { f: Field; gid: string; onSaved: () => v
       <div className="row" style={{ alignItems: "center", cursor: "pointer" }} onClick={() => setOpen((o) => !o)}>
         <span className={`badge ${STATUS_CLASS[f.status]}`}>{f.status}</span>
         <Info k="field_status" />
-        <b>{f.field_id}</b> {f.label}
+        <b>{f.label}</b>
         {f.note && <span className="small muted">· {f.note}</span>}
       </div>
       {open && (

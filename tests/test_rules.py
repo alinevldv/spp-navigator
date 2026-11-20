@@ -352,8 +352,8 @@ def test_R_PI_2_no_market_data_gives_zero_share(cfg):
 def test_R_SC_1_reasons_name_the_criterion(cfg):
     links = DIVERSIFIED[:3] + [_link("FinProdMan", "F1", 100, "FP")]
     reasons = structural_flags(links, COUNTRY, [], cfg).reasons
-    assert any(r.startswith("SC-C1") and "finished product" in r for r in reasons)
-    assert any(r.startswith("SC-C3") and "F1" in r for r in reasons)
+    assert any(r.startswith("Few sites") and "finished product" in r for r in reasons)  # SC-C1
+    assert any(r.startswith("High volume at one site") and "F1" in r for r in reasons)  # SC-C3
 
 
 def test_R_SC_1_inactive_approved_site_still_counts_for_c1(cfg):

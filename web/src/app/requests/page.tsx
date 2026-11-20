@@ -81,7 +81,7 @@ function RequestCard({ r, onChanged }: { r: Req; onChanged: () => void }) {
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <div>
           <b>Request {r.id}</b> from {r.authority} ({r.country}) for {r.group_ids.map((g, i) => <span key={g}>{i > 0 && ", "}<Link href={`/groups/${g}`}>{g}</Link></span>)}
-          <div className="small muted">Received {r.received_at.replace("T", " ").slice(0, 16)} · due {r.deadline.replace("T", " ").slice(0, 16)} (R-G-3)</div>
+          <div className="small muted">Received {r.received_at.replace("T", " ").slice(0, 16)} · due {r.deadline.replace("T", " ").slice(0, 16)} (two days)</div>
         </div>
         <div style={{ textAlign: "right" }}>
           <span className={`badge ${STATUS_BADGE[r.status]}`}>{r.status}</span>

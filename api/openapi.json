@@ -6184,13 +6184,23 @@
           "source": {
             "type": "string",
             "title": "Source"
+          },
+          "short": {
+            "type": "string",
+            "title": "Short"
+          },
+          "based_on": {
+            "type": "string",
+            "title": "Based On"
           }
         },
         "type": "object",
         "required": [
           "title",
           "text",
-          "source"
+          "source",
+          "short",
+          "based_on"
         ],
         "title": "Explanation"
       },
@@ -9632,6 +9642,11 @@
           "rule": {
             "type": "string",
             "title": "Rule"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": ""
           },
           "source": {
             "type": "string",

@@ -122,9 +122,14 @@ def test_why_R_PI_2_G09_lists_restricted_months(results):
 
 
 def test_why_R_SC_3_G11_explains_needs_review(results):
-    assert results["G11"]["needs_review"] and "Q2" in results["G11"]["why"]["sc_level"]["summary"]
+    assert (
+        results["G11"]["needs_review"]
+        and "fits none of EMA's classes" in results["G11"]["why"]["sc_level"]["summary"]
+    )  # Q2
 
 
 def test_why_R_SC_1_G13_submitted_site_counts(results):
     assert not results["G13"]["sc_c1"]
-    assert not any(r.startswith("SC-C1") for r in results["G13"]["why"]["structural"]["inputs"]["reasons"])
+    assert not any(
+        r.startswith("Few sites") for r in results["G13"]["why"]["structural"]["inputs"]["reasons"]
+    )  # SC-C1

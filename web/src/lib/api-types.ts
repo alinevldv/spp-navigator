@@ -2078,6 +2078,10 @@ export interface components {
             text: string;
             /** Source */
             source: string;
+            /** Short */
+            short: string;
+            /** Based On */
+            based_on: string;
         };
         /** ExportCheck */
         ExportCheck: {
@@ -3318,6 +3322,11 @@ export interface components {
         WhyEntry: {
             /** Rule */
             rule: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
             /** Source */
             source: string;
             /** Summary */

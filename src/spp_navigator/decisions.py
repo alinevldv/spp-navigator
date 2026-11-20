@@ -93,7 +93,8 @@ def _why_review(r: dict) -> dict:
         summary = "no review needed"
     elif status == OPEN:
         summary = (
-            f"open: default {_value(r['sc_level_computed'])} applied (Q2), waiting for a reviewer decision"
+            f"open: default {_value(r['sc_level_computed'])} applied (a case EMA's rules leave open), "
+            "waiting for a reviewer decision"
         )
     elif status == REOPENED:
         summary = (
@@ -107,6 +108,7 @@ def _why_review(r: dict) -> dict:
         )
     return {
         "rule": "Q2",
+        "name": "Reviewer decision",
         "source": "SPP_REQUIREMENTS.md §11, open question Q2",
         "summary": summary,
         "inputs": {

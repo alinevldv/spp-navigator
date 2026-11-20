@@ -90,12 +90,14 @@ def test_R_SC_1_two_more_G01_api_sources_in_other_countries(ds, union, cfg):
     e = _eval(ds, union, cfg, {**chain, "links": chain["links"] + extra})
 
     def api_site_criteria(reasons):  # SC-C1 (count) and SC-C2 (one country) for the API
-        return [r for r in reasons if r.startswith(("SC-C1", "SC-C2")) and "API" in r]
+        return [r for r in reasons if r.startswith(("Few sites", "All sites in one country")) and "API" in r]
 
     assert (
         len(api_site_criteria(e["before"]["reasons"])) == 2 and api_site_criteria(e["after"]["reasons"]) == []
     )
-    assert any(r.startswith("SC-C4") for r in e["after"]["reasons"])  # V01 stays open until mitigated
+    assert any(
+        r.startswith("Open vulnerability") for r in e["after"]["reasons"]
+    )  # SC-C4  # V01 stays open until mitigated
     assert e["after"]["sc_c1"]  # the finished product is still made at one site
 
 

@@ -283,3 +283,13 @@ tr.selected td { background: var(--brand-soft); }
 .heat-cell.selected { outline: 3px solid var(--brand); outline-offset: 1px; }
 .final-cell span { white-space: nowrap; }
 .panel-head select { font-size: 12px; padding: 2px 4px; max-width: 150px; }
+
+/* compendium and "Learn more" (plain words, 20 Nov 2026) */
+.tip-more { display: inline-block; margin-top: 6px; color: #b9cbff; font-weight: 600; }
+.compendium .term { padding: 10px 4px 12px; border-bottom: 1px solid var(--line); scroll-margin-top: 8px; }
+.compendium .term h2 { margin: 0 0 4px; font-size: 16px; }
+.compendium .term p { margin: 4px 0; }
+.compendium .term .term-short { font-weight: 600; }
+.compendium .term.on { background: var(--brand-soft); border-radius: 8px; padding-left: 10px; padding-right: 10px; }
+a.listbtn { text-decoration: none; }
+.info-tip span { display: block; }

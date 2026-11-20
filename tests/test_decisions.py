@@ -107,7 +107,7 @@ def test_Q2_export_prints_the_decision(db, union, cfg):
     _, before = _assess(db, union, cfg)
     open_doc = export_spp(["G11"], *_assess(db, union, cfg), cfg, AS_OF).document
     text = str(open_doc.sections[1].blocks)
-    assert "open: default MEDIUM applied (Q2)" in text
+    assert "open: default MEDIUM applied (a case EMA's rules leave open)" in text  # Q2
     _decide(db, before, "HIGH")
     ds, after = _assess(db, union, cfg)
     doc = export_spp(["G11"], ds, after, cfg, AS_OF).document

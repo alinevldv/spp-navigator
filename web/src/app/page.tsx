@@ -154,7 +154,7 @@ function InScopeTable({ rows, country, onOpen }: { rows: Row[]; country: string;
                   </span>
                 </div>
               </td>
-              <td className="num" title={country && share === undefined ? "Not counted: outside the EU (R-PI-2)" : undefined}>
+              <td className="num" title={country && share === undefined ? "Not counted: market share uses EU countries only" : undefined}>
                 {share === undefined || share === null ? "—" : share.toFixed(1)}
               </td>
               <td className="num">{r.notifications ?? ""}</td>

@@ -606,7 +606,7 @@ Asked by the owner (2026-11-20): suppliers confirm their supply metrics; an auto
 
 **Goal:** opening the site shows a sign-in window; testers get in with one click and no credentials.
 
-- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 43, proposal).
+- The window offers "I'm here to test" (no account or password; the name in the sidebar becomes "Test user" if empty) and a disabled "Sign in with your company account", which comes with roles (step 44, proposal).
 - The choice is remembered in the browser; "Sign out" in the sidebar shows the window again. The training tour starts after signing in.
 - Supplier links open without the window and without the company menu.
 
@@ -631,11 +631,27 @@ Asked by the owner (2026-11-20).
 
 ---
 
+## ☑ Step 43: Plain words, short explanations and a compendium
+
+**Goal:** people see plain words while working; rule codes and EMA references are there for whoever wants to check.
+
+Asked by the owner (2026-11-20).
+
+- **No codes on screen:** rule IDs (R-PI-1 and so on), criteria codes (SC-C1 to SC-C4), open-question numbers and EMA document numbers are replaced by plain names in every page and in the API's messages (export blockers, checklist steps, reasons, review texts). Each score's "why" shows the rule's plain name. The IDs stay in the code, the tests and the requirements, and in the evidence pack (with a new "rule name" column), for traceability.
+- **Short "i" texts:** every explanation has a short version (at most 160 characters) for the hover, with the decisive facts and numbers from the settings. The full text is kept for the compendium.
+- **"Learn more":** each hover links to its term on the new **Compendium** page (Data and governance), which shows the full explanation and what it is based on, in words: the rule's plain name with its ID, and the EMA document's title, number and section. Terms are searchable.
+- The exported plan for authorities keeps EMA's own references where the template needs them; internal codes are gone from it too.
+- Found while doing this: the request checklist routed a missing supply chain map by its field code; it now goes to Supply Chain by its words.
+
+**Done when:** tests show no codes in any title, short or full text, short texts at most 160 characters, readable sources naming rule and document, the supply chain map blocker going to Supply Chain; a browser test finds no rule code or EMA number on the main pages and follows "Learn more" from the final class to its compendium entry.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 43 to 45.
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), to be built as steps 44 to 46.
 
 - **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
 - **Crisis-mode deadlines:** response times when a product joins a crisis list (Regulation (EU) 2022/123).

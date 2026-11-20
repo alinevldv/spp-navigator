@@ -37,7 +37,7 @@ export default function GroupPage() {
         <>
           <div><b>{r.inn} · {r.pharmaceutical_form}</b> <span className="small muted">ATC {r.atc} · {r.routes.join(", ")} · products: {r.product_ids.join(", ")}</span></div>
           {!r.in_scope ? (
-            <div className="alert warn"><Badge level="OUT OF SCOPE" /><Info k="out_of_scope" /> No SPP needed: {r.scope_reason} (R-G-1).</div>
+            <div className="alert warn"><Badge level="OUT OF SCOPE" /><Info k="out_of_scope" /> No SPP needed: {r.scope_reason}.</div>
           ) : (
             <InScope r={r} tab={tab} setTab={setTab} onChanged={result.reload} />
           )}
@@ -64,7 +64,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
           <ul>{issues.map((i) => <li key={i}>{i}</li>)}</ul>
         </div>
       )}
-      <div className="small muted">In scope: {r.scope_reason} (R-G-1)<Info k="in_scope" /> · <Link href={`/plan?group=${r.product_group_id}`}>Fill in the plan</Link> · <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
+      <div className="small muted">In scope: {r.scope_reason}<Info k="in_scope" /> · <Link href={`/plan?group=${r.product_group_id}`}>Fill in the plan</Link> · <Link href={`/export?group=${r.product_group_id}`}>Export this SPP</Link></div>
       <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
       <div className="fill" tabIndex={0} role="region" aria-label={tab}>
       {tab === "Patient impact" && <PatientImpact r={r} />}
@@ -72,7 +72,7 @@ function InScope({ r, tab, setTab, onChanged }: { r: GroupResult; tab: Tab; setT
       {tab === "Final class" && (
         <>
           <WhyRow entry={why.final} result={<Badge level={r.final_class} />} />
-          <p className="small muted">Template note (EMA/122659/2026 §3): effort and documentation are proportionate to the risk level (R-G-9).</p>
+          <p className="small muted">The higher the risk level, the more detail and documentation the plan needs.<Info k="levels" /></p>
         </>
       )}
       {tab === "Sensitivity" && <Sensitivity gid={r.product_group_id} />}
@@ -148,7 +148,7 @@ function ReviewPanel({ r, onDecided }: { r: GroupResult; onDecided: () => void }
 function WhyRow({ entry, result, children }: { entry: WhyEntry; result: ReactNode; children?: ReactNode }) {
   return (
     <div className="why">
-      <div><div className="rule">{entry.rule}{RULE_INFO[entry.rule] && <Info k={RULE_INFO[entry.rule]} />}</div><div className="small muted">{entry.source}</div></div>
+      <div><div className="rule">{entry.name || entry.rule}{RULE_INFO[entry.rule] && <Info k={RULE_INFO[entry.rule]} />}</div></div>
       <div>{entry.summary}{children}</div>
       <div>{result}</div>
     </div>
@@ -169,7 +169,7 @@ function PatientImpact({ r }: { r: GroupResult }) {
           Product routes: {(pi1.routes as string[]).join(", ")} · Union list routes for {r.atc}: {(union.entry_routes as string[]).join(", ") || "not listed"}
         </div>
         {(union.matched_routes as string[]).length > 0 && (
-          <div className="small muted">{show(union.title)} ({show(union.reference)}); entry included on {show(union.included_on)}<Info k="union_list" /></div>
+          <div className="small muted">{show(union.title)}; entry included on {show(union.included_on)}<Info k="union_list" /></div>
         )}
         {(pi1.national_lists as Inputs[]).map((n, i) => (
           <div key={i} className="small muted">National list: {show(n.list_name)}, {show(n.country)}, version {show(n.version)}<Info k="national_list" /></div>
@@ -208,10 +208,10 @@ function SupplyRisk({ r }: { r: GroupResult }) {
         <div className="small">
           {(
             [
-              ["SC-C1 few sites", r.sc_c1, "sc_c1"],
-              ["SC-C2 one country", r.sc_c2, "sc_c2"],
-              ["SC-C3 high volume at one site", r.sc_c3, "sc_c3"],
-              ["SC-C4 open vulnerability", r.sc_c4, "sc_c4"],
+              ["Few sites", r.sc_c1, "sc_c1"],
+              ["All sites in one country", r.sc_c2, "sc_c2"],
+              ["High volume at one site", r.sc_c3, "sc_c3"],
+              ["Open vulnerability", r.sc_c4, "sc_c4"],
               ["Limited (mitigated only)", r.limited_vulnerabilities, "limited"],
             ] as const
           ).map(([label, met, key]) => (
@@ -403,11 +403,11 @@ function Measures({ r }: { r: GroupResult }) {
         }))}
       />
       <p className="small muted">
-        Final class {r.final_class}: {r.final_class === "LOW" ? "yes/no is enough (R-MM-1)." : "each measure needs a description or, for M-02 to M-04, a company procedure (R-MM-1)."}
+        Final class {r.final_class}: {r.final_class === "LOW" ? "yes/no is enough." : "each measure needs a description or, for M-02 to M-04, a company procedure."}
       </p>
       {crisis && (<><h3>Crisis-list block<Info k="crisis_list" /></h3><DataTable rows={Object.entries(crisis).map(([Field, Value]) => ({ Field, Value }))} /></>)}
       {(r.data_gaps ?? []).length > 0 && (
-        <><h3>Data gaps with justification (R-G-8)<Info k="data_gaps" /></h3><DataTable rows={r.data_gaps ?? []} /></>
+        <><h3>Data gaps with justification<Info k="data_gaps" /></h3><DataTable rows={r.data_gaps ?? []} /></>
       )}
     </>
   );

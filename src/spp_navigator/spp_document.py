@@ -159,7 +159,7 @@ def grouping_problems(group_ids: list[str], ds: Dataset) -> list[str]:
     fp_sites = {gid: _fp_sites(ds, gid) for gid in group_ids}
     first = group_ids[0]
     return [
-        f"R-G-4: {gid} does not share the supply chain of {first} "
+        f"{gid} does not share the supply chain of {first}, so it cannot share its plan "
         f"(finished-product sites {', '.join(sorted(fp_sites[gid])) or 'none'} vs "
         f"{', '.join(sorted(fp_sites[first])) or 'none'})"
         for gid in group_ids[1:]
@@ -195,15 +195,15 @@ def export_blockers(group_ids: list[str], ds: Dataset, results: dict[str, dict])
             problems.append(f"{gid}: unknown product group")
             continue
         if not r["in_scope"]:
-            problems.append(f"{gid}: out of scope, no SPP needed ({r['scope_reason']}, R-G-1)")
+            problems.append(f"{gid}: out of scope, no SPP needed ({r['scope_reason']})")
             continue
         problems += [f"{gid}: {issue}" for issue in r["completeness_issues"]]
         justified = _justified_fields(r)
         # Same check as the completeness meter (step 13), so the two always agree.
-        for field_id, label in section_1_missing(ds, gid, justified):
-            problems.append(f"{gid}: {field_id} {label} is empty and not justified (R-G-8)")
+        for _field_id, label in section_1_missing(ds, gid, justified):
+            problems.append(f"{gid}: {label} is empty and not justified")
         if not supply_map(ds, gid)["steps"] and "SC-MAP" not in justified:
-            problems.append(f"{gid}: SC-MAP supply chain map has no sites (R-G-8)")
+            problems.append(f"{gid}: the supply chain map has no sites")
     return problems + grouping_problems(group_ids, ds)
 
 
@@ -236,7 +236,7 @@ def build_spp(
     if gaps:  # R-G-8: unavailable data must be justified, with a qualitative risk assessment
         sections.append(
             Section(
-                "Annex: information not available (R-G-8)",
+                "Annex: information not available",
                 [
                     DataTable(
                         ["Product group", "Field", "Justification", "Qualitative risk assessment"],

@@ -125,7 +125,7 @@ def _structural_changes(r: dict, cfg: dict) -> list[Change]:
     if not met:
         with_one = StructuralFlags(**{**_flag_dict(flags), "c1": True, "limited": False})
         new_sc, _ = classify_supply_chain(with_one, n, cfg)
-        label = "a structural weakness appears (for example a site lost, SC-C1)"
+        label = "a structural weakness appears (for example a site lost)"
         out.append(
             _change("structural", label, "SC", sc, new_sc, r, combine(Level(_v(r["pi3"])), new_sc), False)
         )

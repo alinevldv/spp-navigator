@@ -71,15 +71,16 @@ def evidence_files(
         files[f"{export.file_stem}.pdf"] = export.pdf
     else:
         files["export_blocked.txt"] = _text(
-            "The plan cannot be exported yet (R-G-8, R-MM-1). What must be fixed first:\n\n"
+            "The plan cannot be exported yet. What must be fixed first:\n\n"
             + "\n".join(f"- {b}" for b in export.blockers)
         )
     files["scores_and_reasons.csv"] = _csv(
-        ["item", "rule", "result", "source", "inputs"],
+        ["item", "rule", "rule name", "result", "source", "inputs"],
         [
             [
                 item,
                 w.get("rule", ""),
+                w.get("name", ""),
                 w.get("summary", ""),
                 w.get("source", ""),
                 json.dumps(w.get("inputs", {}), default=str),

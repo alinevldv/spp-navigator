@@ -16,3 +16,8 @@ export function ExplanationsProvider({ children }: { children: ReactNode }) {
 export function useExplanation(key: string) {
   return useContext(ExplanationsContext)[key];
 }
+
+/** All explanations (for the compendium page). */
+export function useExplanations() {
+  return useContext(ExplanationsContext);
+}

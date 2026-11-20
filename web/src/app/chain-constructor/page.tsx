@@ -346,10 +346,10 @@ function Scores({ ev }: { ev: Evaluation }) {
         <tbody>
           <Compare label="Supply chain risk" info="supply_risk" before={<Badge level={b.sc_level} />} after={<Badge level={a.sc_level} />} />
           <Compare label="Final class" info="final_class" before={<Badge level={b.final_class} />} after={<Badge level={a.final_class} />} />
-          <Compare label="SC-C1 few sites" info="sc_c1" before={tick(b.sc_c1)} after={tick(a.sc_c1)} />
-          <Compare label="SC-C2 one country" info="sc_c2" before={tick(b.sc_c2)} after={tick(a.sc_c2)} />
-          <Compare label="SC-C3 high volume at one site" info="sc_c3" before={tick(b.sc_c3)} after={tick(a.sc_c3)} />
-          <Compare label="SC-C4 open vulnerability" info="sc_c4" before={tick(b.sc_c4)} after={tick(a.sc_c4)} />
+          <Compare label="Few sites" info="sc_c1" before={tick(b.sc_c1)} after={tick(a.sc_c1)} />
+          <Compare label="All sites in one country" info="sc_c2" before={tick(b.sc_c2)} after={tick(a.sc_c2)} />
+          <Compare label="High volume at one site" info="sc_c3" before={tick(b.sc_c3)} after={tick(a.sc_c3)} />
+          <Compare label="Open vulnerability" info="sc_c4" before={tick(b.sc_c4)} after={tick(a.sc_c4)} />
           <Compare label="Limited (mitigated only)" info="limited" before={tick(b.limited)} after={tick(a.limited)} />
           <Compare label="Needs review" info="needs_review" before={b.needs_review ? "yes" : "no"} after={a.needs_review ? "yes" : "no"} />
         </tbody>

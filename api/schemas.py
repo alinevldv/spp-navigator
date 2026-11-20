@@ -58,6 +58,7 @@ class Portfolio(BaseModel):
 
 class WhyEntry(BaseModel):
     rule: str
+    name: str = ""  # the rule's plain name, for people
     source: str
     summary: str
     inputs: dict[str, Any]
@@ -364,8 +365,10 @@ class UndoRequest(BaseModel):
 
 class Explanation(BaseModel):
     title: str
-    text: str
-    source: str
+    text: str  # full explanation (compendium page)
+    source: str  # rule ID and EMA reference
+    short: str  # one or two sentences for the "i" hover
+    based_on: str  # the source in words (compendium page)
 
 
 class ReviewDecisionRequest(BaseModel):

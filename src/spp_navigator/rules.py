@@ -175,13 +175,13 @@ def structural_flags(
         if len(sites) < s["min_sites"]:
             c1 = True
             reasons.append(
-                f"SC-C1: {label} has {len(sites)} approved or submitted site(s) "
+                f"Few sites: {label} has {len(sites)} approved or submitted site(s) "
                 f"({', '.join(sites)}); fewer than {s['min_sites']}"
             )
         countries = {site_country.get(site) for site in sites} - {None}
         if len(countries) == 1:  # s["concentration_level"] == "country" is the only level defined
             c2 = True
-            reasons.append(f"SC-C2: all {label} sites are in {countries.pop()}")
+            reasons.append(f"All sites in one country: all {label} sites are in {countries.pop()}")
 
     # SC-C3: volume_share_pct is already "share of this step's volume" for the site.
     c3 = False
@@ -189,8 +189,8 @@ def structural_flags(
         if (lk["volume_share_pct"] or 0) >= s["high_share_pct"]:
             c3 = True
             reasons.append(
-                f"SC-C3: {lk['site_id']} has {lk['volume_share_pct']:g}% of {lk['step_code']} "
-                f"({lk['material']}); threshold {s['high_share_pct']}%"
+                f"High volume at one site: {lk['site_id']} has {lk['volume_share_pct']:g}% "
+                f"of {lk['step_code']} ({lk['material']}); threshold {s['high_share_pct']}%"
             )
 
     # SC-C4 counts only open vulnerabilities with no mitigation recorded (S1 footnote 8, Q9).
@@ -199,7 +199,7 @@ def structural_flags(
     for v in unmitigated:
         label = " ".join(x for x in (v.get("vulnerability_id"), v.get("type")) if x)
         detail = f": {v['description']}" if v.get("description") else ""
-        reasons.append(f"SC-C4: open vulnerability without mitigation ({label}){detail}")
+        reasons.append(f"Open vulnerability: no mitigation recorded ({label}){detail}")
 
     structural = c1 or c2 or c3 or c4
     # Q9: a vulnerability WITH a mitigation is a "limited identified vulnerability" (Medium
@@ -341,7 +341,7 @@ def supply_chain_decision(
     return (
         Level(undefined["level"]),
         bool(undefined["needs_review"]),
-        f"Q2: diversified chain with {n} notifications fits no class in S1; default applied, needs review",
+        f"diversified chain with {n} notifications fits none of EMA's classes; default applied, needs review",
     )
 
 

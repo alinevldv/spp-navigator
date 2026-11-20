@@ -8,6 +8,7 @@ from pathlib import Path
 from .levels import Level, combine
 from .loaders import Dataset, load_dataset
 from .reference import UnionList, load_union_list_details, split_routes
+from .rule_names import rule_name
 from .rules import (
     MarketShare,
     classify_market_share,
@@ -122,7 +123,7 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     # ---- R-PI-3 overall patient impact
     pi3 = combine(pi1, pi2)
     why["pi3"] = _why(
-        "R-PI-3", f"matrix M: {pi1.value} (indication) x {pi2.value} (market share) = {pi3.value}"
+        "R-PI-3", f"combination matrix: {pi1.value} (indication) x {pi2.value} (market share) = {pi3.value}"
     )
 
     # ---- R-SC-1 structural criteria
@@ -161,7 +162,8 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
     # ---- R-FC-1 final class
     final = combine(pi3, sc_level)
     why["final"] = _why(
-        "R-FC-1", f"matrix M: {pi3.value} (patient impact) x {sc_level.value} (supply) = {final.value}"
+        "R-FC-1",
+        f"combination matrix: {pi3.value} (patient impact) x {sc_level.value} (supply) = {final.value}",
     )
 
     # ---- R-MM-1 and the crisis-list block (R-G-8): completeness
@@ -215,7 +217,13 @@ def assess_group(group: dict, ds: Dataset, union_list: UnionList, cfg: dict, as_
 
 def _why(rule: str, summary: str, **inputs: object) -> dict:
     """One 'why' entry: the rule, where it comes from, a one-line result and the inputs used."""
-    return {"rule": rule, "source": SOURCES.get(rule, ""), "summary": summary, "inputs": inputs}
+    return {
+        "rule": rule,
+        "name": rule_name(rule),
+        "source": SOURCES.get(rule, ""),
+        "summary": summary,
+        "inputs": inputs,
+    }
 
 
 def _legal_status(products: list[dict]) -> dict[str, str]:
@@ -244,9 +252,15 @@ def _scope_reason(in_scope: bool, rx_countries: list[str], rx_status: dict[str, 
 
 
 def _structural_summary(c1: bool, c2: bool, c3: bool, c4: bool, limited: bool) -> str:
-    met = [name for name, flag in (("SC-C1", c1), ("SC-C2", c2), ("SC-C3", c3), ("SC-C4", c4)) if flag]
+    names = (
+        ("few sites", c1),
+        ("all sites in one country", c2),
+        ("high volume at one site", c3),
+        ("open vulnerability", c4),
+    )
+    met = [name for name, flag in names if flag]  # SC-C1 to SC-C4
     if met:
-        return f"{', '.join(met)} met: structural supply chain risk"
+        return f"structural supply chain risk: {', '.join(met)}"
     if limited:
         return "no structural criterion met; mitigated vulnerabilities only (limited)"
     return "no structural criterion met"

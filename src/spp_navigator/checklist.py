@@ -40,16 +40,14 @@ def plan_checklist(
     if not result["in_scope"]:  # R-G-1: no SPP needed, nothing else applies
         items.append(
             Item(
-                "Check the scope (R-G-1)",
+                "Check the scope",
                 NOT_NEEDED,
                 f"no SPP needed: {result['scope_reason']}",
                 "/company-data?table=products",
             )
         )
         return items
-    items.append(
-        Item("Check the scope (R-G-1)", DONE, f"in scope: {result['scope_reason']}", f"/groups/{gid}")
-    )
+    items.append(Item("Check the scope", DONE, f"in scope: {result['scope_reason']}", f"/groups/{gid}"))
 
     entities = {e["entity_id"] for e in t.get("legal_entities", [])}
     no_mah = [p["product_id"] for p in products if p.get("mah_entity_id") not in entities]
@@ -77,7 +75,7 @@ def plan_checklist(
     months = ds.rows_for_group("market_volumes", gid)
     items.append(
         Item(
-            "Enter market volumes (R-PI-2)",
+            "Enter market volumes",
             DONE if months else TODO,
             f"{len(months)} country-month row(s)"
             if months

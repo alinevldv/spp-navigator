@@ -79,7 +79,9 @@ def test_R_G_8_empty_section_1_field_blocks_unless_justified(ds, results):
     for p in broken.products:
         if p["product_group_id"] == "G20":
             p["therapeutic_indication"] = ""
-    assert any("P-07" in b for b in export_blockers(["G20"], broken, results))
+    assert any(
+        "Therapeutic indication(s) is empty" in b for b in export_blockers(["G20"], broken, results)
+    )  # P-07
 
     justified = copy.deepcopy(results)
     justified["G20"]["data_gaps"] = [
@@ -107,7 +109,7 @@ def test_R_G_4_groups_sharing_fp_sites_can_be_combined(ds, results, cfg):
 
 def test_R_G_4_groups_with_different_sites_are_refused(ds):
     problems = grouping_problems(["G01", "G02"], ds)
-    assert len(problems) == 1 and problems[0].startswith("R-G-4")
+    assert len(problems) == 1 and "does not share the supply chain of G01" in problems[0]  # R-G-4
 
 
 # ---------------------------------------------------------------- template structure

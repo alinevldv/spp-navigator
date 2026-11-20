@@ -57,7 +57,7 @@ def checklist(ds: Dataset, results: dict[str, dict], group_ids: list[str], cfg: 
                 ChecklistItem(
                     gid,
                     "review",
-                    "supply chain risk needs a reviewer decision (Q2)",
+                    "supply chain risk needs a reviewer decision (a case EMA's rules leave open)",
                     owners.get("Supply chain map", ""),
                     blocking=False,
                 )
@@ -82,6 +82,6 @@ def _owner_for(text: str, owners: dict[str, str]) -> str:
     field_id = found.group(1) if found else ""
     if field_id.startswith(("M-", "CL-")):
         return owners.get("Management measures", "")
-    if field_id.startswith("SC"):
+    if field_id.startswith("SC") or "supply chain map" in text:
         return owners.get("Supply chain map", "")
     return owners.get("Product details", "")

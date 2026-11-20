@@ -30,7 +30,7 @@ export function Sidebar() {
   return (
     <aside className="side">
       <div className="brand">SPP Navigator</div>
-      <div className="small muted">EU Shortage Prevention Plans, scored with EMA&apos;s rules (EMA/160238/2026).</div>
+      <div className="small muted">EU Shortage Prevention Plans, scored with EMA&apos;s rules.</div>
       <button className="secondary search-button" onClick={search.open} data-tour="search">
         <span>Search</span><kbd className="small">{mac ? "⌘ K" : "Ctrl K"}</kbd>
       </button>

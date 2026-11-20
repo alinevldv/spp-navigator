@@ -127,7 +127,7 @@ function Export() {
     <>
       <h1>Export SPP<Info k="export" /></h1>
       <p className="muted">
-        Builds the Shortage Prevention Plan in the structure of EMA&apos;s template (EMA/122659/2026). After a request the MAH has two days to submit (R-G-3).
+        Builds the Shortage Prevention Plan in EMA&apos;s template. After a request the company has two days to send it.
       </p>
       <div className="row">
         <GroupPicker value={gid} onChange={(g) => (setGid(g), setExtra([]), setDone(null))} inScopeOnly />
@@ -145,7 +145,7 @@ function Export() {
         <>
           {check.data.shareable_groups.length > 0 && (
             <div style={{ margin: "12px 0" }}>
-              <div className="small muted">Add groups that share this supply chain (R-G-4, same finished-product sites)<Info k="grouping" />:</div>
+              <div className="small muted">Add groups that share this supply chain (same finished-product sites)<Info k="grouping" />:</div>
               <div className="row" style={{ marginTop: 6 }}>
                 {check.data.shareable_groups.map((g) => (
                   <button key={g} className={`chip ${extra.includes(g) ? "on" : ""}`} aria-pressed={extra.includes(g)}
@@ -158,7 +158,7 @@ function Export() {
           )}
           {check.data.blockers.length > 0 ? (
             <div className="alert error">
-              <b>Export blocked.</b><Info k="export_blocked" /> Fill in or justify these first (R-G-8):
+              <b>Export blocked.</b><Info k="export_blocked" /> Fill in or justify these first:
               <ul>{check.data.blockers.map((b) => <li key={b}>{b}</li>)}</ul>
             </div>
           ) : (

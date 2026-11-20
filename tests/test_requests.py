@@ -53,4 +53,14 @@ def test_P_field_blocker_goes_to_regulatory_affairs(union, cfg):
     blocker = next(
         i for i in checklist(ds, assess_dataset(ds, union, cfg, AS_OF), ["G20"], cfg) if i.blocking
     )
-    assert "P-09" in blocker.text and blocker.owner_role == "Regulatory Affairs"
+    assert "Strength(s)" in blocker.text and blocker.owner_role == "Regulatory Affairs"  # P-09
+
+
+def test_missing_supply_chain_map_goes_to_supply_chain(cfg, union_list):
+    """The blocker names no field code any more; its owner is found from its words (R-G-8)."""
+    from spp_navigator.requests_workflow import _owner_for
+
+    owners = {s["section"]: s["owner_role"] for s in cfg["signoffs"]}
+    assert _owner_for("Q01: the supply chain map has no sites", owners) == "Supply Chain"
+    assert _owner_for("Q01: Strength(s) is empty and not justified", owners) == "Regulatory Affairs"
+    assert _owner_for("Q01: M-02: in place but no description", owners) == "Quality Assurance"

@@ -47,7 +47,7 @@ def test_a_new_group_starts_with_most_steps_to_do(union_list, cfg):
     assert items["Add the products of the group"].status == DONE
     assert items["Link each product to its MAH"].detail == "no known MAH for X1"
     assert items["Add the finished-product sites"].status == TODO
-    assert items["Enter market volumes (R-PI-2)"].link == "/company-data?table=market_volumes"
+    assert items["Enter market volumes"].link == "/company-data?table=market_volumes"
     assert items["Get every section signed off"].status == TODO
 
 
@@ -56,8 +56,8 @@ def test_out_of_scope_group_needs_no_plan(union_list, cfg):
     results = assess_dataset(ds, union_list, cfg, AS_OF)
     gid = next(g for g, r in results.items() if not r["in_scope"])
     items, order = checklist(ds, union_list, cfg, gid)
-    assert order == ["Add the products of the group", "Check the scope (R-G-1)"]
-    assert items["Check the scope (R-G-1)"].status == NOT_NEEDED
+    assert order == ["Add the products of the group", "Check the scope"]
+    assert items["Check the scope"].status == NOT_NEEDED
 
 
 def test_api_checklist():

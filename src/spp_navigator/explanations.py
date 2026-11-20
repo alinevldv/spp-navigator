@@ -6,7 +6,9 @@ rule ID and EMA reference. Numbers come from config/rules.yaml, so the explanati
 the rule that was applied.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+from .rule_names import readable_source
 
 S1 = "EMA/160238/2026"  # SPP guidance
 S2 = "EMA/122659/2026"  # SPP template
@@ -15,12 +17,23 @@ S2 = "EMA/122659/2026"  # SPP template
 @dataclass(frozen=True)
 class Explanation:
     title: str
-    text: str
+    text: str  # the full explanation, shown on the compendium page ("Learn more")
     source: str  # rule ID and EMA reference, or "Company policy" / "SPP Navigator"
+    short: str = ""  # one or two sentences for the "i" hover: what someone needs while working
+    based_on: str = ""  # the source in words, for the compendium page
 
 
 def explanations(cfg: dict) -> dict[str, Explanation]:
-    """Every explanation, keyed by a short name the interfaces use (for example 'final_class')."""
+    """Every explanation, keyed by a short name the interfaces use (for example 'final_class').
+
+    Each has a short text for the "i" hover and the full text for the compendium page.
+    """
+    shorts = _shorts(cfg)
+    return {k: replace(e, short=shorts[k], based_on=readable_source(e.source)) for k, e in _full(cfg).items()}
+
+
+def _full(cfg: dict) -> dict[str, Explanation]:
+    """The full texts and their sources."""
     ms, sc, nt = cfg["market_share"], cfg["supply_chain"], cfg["notifications"]
     high_n = nt["high_above"]
     min_sites = sc["min_sites"]
@@ -66,7 +79,7 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
             "EU share",
             "Own units divided by total market units, summed over EU-27 countries in the window. Countries "
             "where the company sells nothing still count in the total. Norway, Iceland and Liechtenstein are "
-            "shown but not counted (default for open question Q11).",
+            "shown but not counted (our reading of a point EMA's text leaves open).",
             f"R-PI-2, {S1} footnote 6",
         ),
         "max_country_share": e(
@@ -172,29 +185,29 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         # ---- structural criteria
         "structural": e(
             "Structural supply chain risk",
-            "At least one of the four structural criteria (SC-C1 to SC-C4) is met. EMA does not give numbers "
+            "At least one of the four structural weaknesses is met: few sites, all sites in one country, one site with most of the volume, or an open vulnerability. EMA does not give numbers "
             "for them; the thresholds used are company policy in the settings file.",
             f"R-SC-1, {S1} §2.2.2; open question Q1",
         ),
         "sc_c1": e(
-            "SC-C1 Few manufacturing sites",
+            "Few manufacturing sites",
             f"Fewer than {min_sites} sites for any active substance, or for the finished product. Sites count if "
             "they are approved or submitted for approval, even when not active. A combination product is "
             "checked per active substance.",
             f"R-SC-1, {S1} §2.2.2 ('more than 2 sites' = diversified)",
         ),
         "sc_c2": e(
-            "SC-C2 One location",
+            "All sites in one country",
             "All sites of an active substance, or all finished-product sites, are in the same country.",
             f"R-SC-1, {S1} §2.2.2",
         ),
         "sc_c3": e(
-            "SC-C3 High volume at one site",
+            "High volume at one site",
             f"One site makes {sc['high_share_pct']}% or more of a step's production volume.",
             f"R-SC-1, {S1} §2.2.2",
         ),
         "sc_c4": e(
-            "SC-C4 Open vulnerability",
+            "Open vulnerability",
             "A vulnerability or dependency is recorded as open and has no mitigation (for example a "
             "single-source supplier with no second source).",
             f"R-SC-1, {S1} §2.2.2, footnote 8",
@@ -254,7 +267,7 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         "single_point": e(
             "Single point of failure",
             "If this site stops, the product loses that step completely: there is no other approved or submitted "
-            "site for the same step and material (an inactive backup counts as an alternative, as in SC-C1), or "
+            "site for the same step and material (an inactive backup counts as an alternative, as in the site count), or "
             "the site is the only qualified supplier of a key input.",
             "R-SC-1 site counting; company analysis",
         ),
@@ -267,12 +280,12 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         ),
         "map_vulnerable": e(
             "Red border",
-            "The site has an open vulnerability without mitigation (SC-C4).",
+            "The site has an open vulnerability without mitigation.",
             "R-SC-1",
         ),
         "map_inactive": e(
             "Dashed border",
-            "The site is not active or only submitted for approval. It still counts as a site for SC-C1.",
+            "The site is not active or only submitted for approval. It still counts in the number of sites.",
             "R-SC-1",
         ),
         "volume_share": e(
@@ -329,7 +342,7 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         "scenario_country": e(
             "A whole country stops",
             "Every site in the chosen country supplies nothing for the period, for example an export ban or a "
-            "regional disaster. This tests the 'all sites in one country' weakness (SC-C2) across the portfolio.",
+            "regional disaster. This tests the 'all sites in one country' weakness across the portfolio.",
             "SPP Navigator scenario model; R-SC-1 SC-C2",
         ),
         "scenario_demand": e(
@@ -388,9 +401,9 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         ),
         "local_share": e(
             "Local market share",
-            f"The company's share of this country's market over the R-PI-2 window. Above "
+            f"The company's share of this country's market over the market share window. Above "
             f"{cfg['market_share']['single_country_above_pct']}% in any EU country, the market share score is at "
-            "least MEDIUM. Not computed outside the EU-27 (open question Q11).",
+            "least MEDIUM. Not computed outside the EU-27 (our reading of a point EMA's text leaves open).",
             f"R-PI-2, {S1} §2.2.1(b)",
         ),
         "procedure_library": e(
@@ -473,9 +486,9 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         "plan_checklist": e(
             "Checklist",
             "For one product group, the steps from a new product to a plan that can be exported, in the order to do "
-            "them: products and scope (R-G-1), the MAH, finished-product and active substance sites, market volumes "
-            "(for the EU share, R-PI-2), the plan's sections (the same check as the completeness meter), an open "
-            "review case if the rules leave one, sign-offs, and whatever still blocks the export (R-G-8, R-MM-1). The "
+            "them: products and scope, the MAH, finished-product and active substance sites, market volumes "
+            "(for the EU share), the plan's sections (the same check as the completeness meter), an open "
+            "review case if the rules leave one, sign-offs, and whatever still blocks the export. The "
             "first step still to do is marked 'next'; each step links to where it is done.",
             "Company tool (PLAN.md step 36)",
         ),
@@ -502,8 +515,8 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         "tasks": e(
             "My tasks",
             "Everything that needs someone's action, most urgent first. Urgent: an authority request waiting to be "
-            "answered (two days, R-G-3) and stock below one month. Soon: stock below its target, an open review "
-            "decision, and plans to review because they are overdue or the data changed (R-G-6, R-G-7). To do: plans "
+            "answered (two days) and stock below one month. Soon: stock below its target, an open review "
+            "decision, and plans to review because they are overdue or the data changed. To do: plans "
             "whose export is blocked and missing sign-offs. Choose your role to see your sign-offs; the other tasks "
             "are for anyone. Each task links to the page where it is done.",
             "Company tool (PLAN.md step 31)",
@@ -539,7 +552,7 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
         ),
         "active_vs_registered": e(
             "Switched off is not removed",
-            "A registered site that is switched off still counts for SC-C1 (EMA counts sites approved or "
+            "A registered site that is switched off still counts in the number of sites (EMA counts sites approved or "
             "submitted, not sites in use). Removing a site from the step is what reduces the site count.",
             f"R-SC-1, {S1} §2.2.2",
         ),
@@ -555,3 +568,97 @@ def explanations(cfg: dict) -> dict[str, Explanation]:
 def explain(cfg: dict, key: str) -> Explanation:
     """One explanation; raises KeyError for an unknown key so a typo in the interface is caught by tests."""
     return explanations(cfg)[key]
+
+
+def _shorts(cfg: dict) -> dict[str, str]:
+    """The "i" hover texts: one or two sentences with everything needed while working.
+
+    Same numbers as the full texts (from config), so both always agree.
+    """
+    ms, sc, nt = cfg["market_share"], cfg["supply_chain"], cfg["notifications"]
+    high_n, single = nt["high_above"], ms["single_country_above_pct"]
+    shift = cfg.get("review_triggers", {}).get("volume_shift_pct", 10)
+    red = cfg.get("early_warning", {}).get("red_below_months", 1)
+    review_months = cfg.get("review_calendar", {}).get("interval_months", 12)
+    supplier_days = cfg.get("supplier_confirmations", {}).get("interval_days", 90)
+    days = cfg.get("requests", {}).get("deadline_days", 2)
+    return {
+        "levels": "Three levels. LOW plans need a yes/no per measure; MEDIUM and HIGH plans need a description of each.",
+        "patient_impact": "How much patients would suffer if supply stopped: the critical-list score and the market share score, combined.",
+        "pi1": "HIGH if on the EU Union list of critical medicines (same ATC code and route); MEDIUM if on a national critical list; otherwise LOW.",
+        "pi2": f"Your share of this medicine's market over {ms['window_months']} months. HIGH above {ms['high_above_pct']}% EU-wide; "
+        f"MEDIUM from {ms['medium_from_pct']}%, or above {single}% in any one EU country; otherwise LOW.",
+        "eu_share": f"Your units divided by all units sold in the 27 EU countries over {ms['window_months']} months.",
+        "max_country_share": f"Your share in the EU country where it is highest. Above {single}% it makes the market share at least MEDIUM.",
+        "supply_risk": f"How likely supply breaks. HIGH: a structural weakness and over {high_n} shortage notifications. LOW: neither. Anything else: MEDIUM.",
+        "final_class": "Patient impact combined with supply chain risk. It decides how detailed the plan must be.",
+        "matrix": "HIGH with HIGH or MEDIUM gives HIGH; LOW with LOW gives LOW; any other pair gives MEDIUM.",
+        "risk_matrix": "Products by patient impact (rows) and supply risk (columns): the number is how many, the colour the final class. Click to filter.",
+        "near_threshold": f"A small change (share ±{cfg.get('sensitivity', {}).get('market_share_points', 3)} points, one notification more or less) would move a score.",
+        "out_of_scope": "Not prescription-only in any EU/EEA country, so no Shortage Prevention Plan is needed.",
+        "in_scope": f"Prescription-only in at least one EU/EEA country: a plan must be ready within {days} days of a request.",
+        "needs_review": "EMA's rules don't cover this case. The tool used the documented default; a reviewer must confirm or change it.",
+        "review_decision": "A named reviewer sets the supply risk for a case the rules leave open, with a reason. It reopens if the data changes.",
+        "export_blocked": "The plan can't be exported while a required field is empty and not justified. The list says what is missing.",
+        "completeness_issues": "Required plan content that is missing, such as a management measure without its description or procedure.",
+        "completeness_meter": "Share of required fields filled in or justified. What is required depends on the final class.",
+        "field_status": "Filled · Justified (can't be provided, with a reason) · Missing (blocks the export) · Not required.",
+        "data_gaps": "Information you can't get, with a reason and a risk estimate. A justified gap doesn't block the export.",
+        "structural": "Any of four weaknesses: few sites, all sites in one country, one site with most of the volume, or an open vulnerability.",
+        "sc_c1": f"Fewer than {sc['min_sites']} approved or submitted sites for an active substance or the finished product. Inactive sites count.",
+        "sc_c2": "All sites of an active substance, or of the finished product, are in one country.",
+        "sc_c3": f"One site makes {sc['high_share_pct']}% or more of a step's volume.",
+        "sc_c4": "A recorded vulnerability is open and has no mitigation, for example a single supplier with no backup.",
+        "limited": "Vulnerabilities exist but all are mitigated, and there is no structural weakness: supply risk is MEDIUM.",
+        "notifications": f"Shortages over {nt['min_duration_days']} days in the last {nt['lookback_months']} months, notified in the EU/EEA. "
+        "Each authority notified counts once.",
+        "shortage_history": f"Shortages over {nt['min_duration_days']} days in the last {nt['history_calendar_years']} calendar years, with causes and fixes.",
+        "in_history_window": "Whether this shortage appears in the plan's shortage history.",
+        "union_list": "EMA's list of medicines whose shortage would hurt most in the EU. A match needs the same ATC code and route.",
+        "national_list": "A critical medicines list of one EU/EEA country. Being on one gives a MEDIUM indication score.",
+        "crisis_list": "Only for medicines on an emergency critical list: capacities, alternative sites and minimum stock.",
+        "supply_map": "Every site per manufacturing step, its country, its share of the volume and its weak points. Required in every plan.",
+        "single_point": "If this site stops, a step or a key input has no other approved or submitted source.",
+        "dependency_rank": "Sites ranked by how many HIGH products, then all products, would lose a step if they stopped.",
+        "map_vulnerable": "Red border: the site has an open vulnerability with no mitigation.",
+        "map_inactive": "Dashed border: inactive or only submitted for approval. It still counts as a site.",
+        "volume_share": "The share of this step's production made at this site.",
+        "single_source": "Only one qualified supplier for this excipient or packaging component.",
+        "measures": "M-01 risk strategy, M-02 detecting and notifying disruptions, M-03 reviewing the plan, M-04 demand forecast. "
+        "MEDIUM and HIGH need a description of each.",
+        "signoff": "A named owner certifies a section. Changing its data clears the sign-off.",
+        "export": f"Builds the plan in EMA's template, as Word or PDF. After a request you have {days} days to send it.",
+        "grouping": "Medicines made at the same finished-product sites can share one plan; each keeps its own class.",
+        "review_triggers": f"Changes that mean the plan needs updating: a site added or removed, a volume shift of {shift} points or more, "
+        "a new shortage, a list change.",
+        "what_if": "What happens if one site makes nothing for a while: which products lose supply and how long stock lasts.",
+        "scenario_country": "Every site in one country stops (an export ban, a disaster): which products are hit.",
+        "scenario_demand": "Demand rises by the chosen percentage: how much sooner stock runs out.",
+        "gap_months": "Months of the stop that stock can't cover. Above 0, a shortage is expected.",
+        "tenders_at_risk": "Hospital tenders for products expected to run short; those with penalty clauses first.",
+        "stock_warning": f"Red: under {red} month of stock. Amber: below the product's safety-stock target.",
+        "seasonal_outlook": "How long stock lasts if demand follows the usual pattern of the coming months.",
+        "stock_obligation": "Months of stock a tender contract requires; 'short' means you hold less.",
+        "recovery_options": "Ways to restore supply, fastest first: backup sites and their start-up time, named alternatives, what ended past shortages.",
+        "country_view": "One country at a glance: products and classes, local share, national lists, tenders, shortages and stock.",
+        "local_share": f"Your share of this country's market. Above {single}% the market share is at least MEDIUM. EU countries only.",
+        "procedure_library": "Company procedures that measures M-02 to M-04 can cite. A new version flags every plan that cites it.",
+        "plan_versions": "Every saved plan with its files and the data behind it, so you can see what changed.",
+        "review_calendar": f"Each plan is reviewed at least every {review_months} months, or at once when its data changes.",
+        "requests": f"An authority asks for a plan; you have {days} days. The checklist shows what blocks it and who must act.",
+        "checklist": "Red blockers stop the export. Amber to-dos (reviews, sign-offs) don't, but are recorded with the plan.",
+        "union_list_update": "Upload a new Union list version and see which products would change class before using it.",
+        "batch_export": "One zip with a plan for each selected product. Blocked ones are listed with what is missing.",
+        "suppliers": f"Suppliers confirm their data through a personal e-mail link, about every {supplier_days} days. Their changes wait for your review.",
+        "compare": "Two datasets side by side: classes per product and every difference in what the plans rest on.",
+        "evidence_pack": "One zip for an audit: the plan, the reasons for each score, sign-offs, decisions and related changes.",
+        "plan_checklist": "The steps from a new product to a plan you can export, in order. The first open one is marked 'next'.",
+        "undo": "Reverses one change with an opposite change, also logged. Refused if the value has changed again since.",
+        "datasets": "Each company's data. Create, import, copy, rename, download or delete one here.",
+        "tasks": "Everything that needs action, most urgent first. Choose your role to see your sign-offs.",
+        "company_data": "Enter a company's data table by table, one row or many at once. Every change is checked and logged.",
+        "constructor": "Model a supply chain in a draft and see the new scores at once. Nothing changes until you click Apply.",
+        "chain_warnings": "Errors (for example no finished-product site) stop Apply; warnings (shares not adding up to 100%) don't.",
+        "active_vs_registered": "A switched-off site still counts as a site; only removing it lowers the count.",
+        "load_issues": "Data that couldn't be read or doesn't link up. Loading continues; fix it at the source.",
+    }

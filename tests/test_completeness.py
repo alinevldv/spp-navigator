@@ -83,7 +83,7 @@ def test_R_G_8_every_product_of_a_group_needs_the_field(db, union, cfg):
     update_value(engine, dataset_id, "products", "P13b", "strength", "", "RA", cfg)
     ds, results, sections = _state(db, union, cfg, "G13")
     assert _status(sections, "Product details", "P-09") == MISSING
-    assert any("P-09" in b for b in export_blockers(["G13"], ds, results))
+    assert any("Strength(s) is empty" in b for b in export_blockers(["G13"], ds, results))  # P-09
 
 
 def test_sections_and_owners(db, union, cfg):

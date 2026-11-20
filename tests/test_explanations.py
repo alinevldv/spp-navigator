@@ -37,3 +37,35 @@ def test_rule_ids_are_cited(cfg):
 def test_unknown_key_fails_loudly(cfg):
     with pytest.raises(KeyError):
         explain(cfg, "no_such_term")
+
+
+# ---- plain words in the interface (owner's request, 20 Nov 2026) --------------------------------
+
+CODE = __import__("re").compile(r"R-[A-Z]+-\d|SC-C\d|\bQ\d+\b|§|EMA/\d")
+
+
+def test_hover_texts_are_short_and_every_term_has_one(cfg):
+    for key, e in explanations(cfg).items():
+        assert e.short and len(e.short) <= 160, (key, len(e.short))
+
+
+def test_people_see_no_rule_codes_or_document_references(cfg):
+    for key, e in explanations(cfg).items():
+        for field in ("title", "short", "text"):
+            assert not CODE.search(getattr(e, field)), (key, field)
+
+
+def test_the_compendium_names_the_rule_and_the_ema_document(cfg):
+    e = explain(cfg, "pi1")
+    assert e.source.startswith("R-PI-1")  # traceability stays
+    assert e.based_on.startswith(
+        "Therapeutic indication (rule R-PI-1), EMA's guidance on Shortage Prevention Plans"
+    )
+    assert "section 2.2.1(a)" in e.based_on
+
+
+def test_compendium_sources_are_in_words(cfg):
+    import re
+
+    for key, e in explanations(cfg).items():
+        assert not re.search(r"\bS\d\b|PLAN\.md|SPP_REQUIREMENTS", e.based_on), (key, e.based_on)

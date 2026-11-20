@@ -49,6 +49,7 @@ export const SECTIONS: Section[] = [
       { href: "/review-triggers", label: "Review triggers" },
       { href: "/procedures", label: "Procedures" },
       { href: "/union-list", label: "Union list" },
+      { href: "/compendium", label: "Compendium" },
     ],
   },
 ];
