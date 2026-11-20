@@ -199,6 +199,9 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
     ),
 }
 
+# A pasted line that cannot be read carries its problem under this name instead of values (step 30).
+LINE_PROBLEM = "__problem__"
+
 # Column types. Every CSV uses the same column names for the same kind of value, so one map
 # covers all files. Columns not listed stay text (IDs, codes, names, 'YYYY-MM' months,
 # semicolon-separated lists). Codes such as ERP material numbers stay text on purpose so

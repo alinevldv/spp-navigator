@@ -146,3 +146,22 @@ test("company data: create an empty dataset, add a group and a product, see it s
   await page.goto("/");
   await expect(page.getByRole("row", { name: /Q01 Testolol Tablet/ })).toBeVisible();
 });
+
+test("company data: paste rows from Excel, check them, add the good ones", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/company-data");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  await page.getByLabel("New dataset name").fill("E2E Bulkco");
+  await page.getByRole("button", { name: "Create empty dataset" }).click();
+  await expect(page.getByText(/Created "E2E Bulkco"/)).toBeVisible();
+  await page.getByRole("navigation", { name: "Tables" }).getByRole("button", { name: /^Sites/ }).click();
+  await page.getByRole("tab", { name: "Add many rows" }).click();
+  await page.getByLabel(/Paste rows copied from Excel/).fill("site_id\tname\tcountry\nS1\tPlant one\tNL\nS2\tPlant two\tDE\n\tNo ID\tFR\n");
+  await page.getByRole("button", { name: "Check" }).click();
+  const result = page.getByRole("region", { name: "Check result" });
+  await expect(result.getByRole("row", { name: /^2 S1 OK/ })).toBeVisible();
+  await expect(result.getByRole("row", { name: /^4 .*Fill in site_id/ })).toBeVisible();
+  await page.getByRole("button", { name: "Add 2 rows" }).click();
+  await expect(page.getByText(/Added 2 row\(s\); 1 with problems were left out/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sites rows" }).getByRole("row")).toHaveCount(3); // header + 2
+});

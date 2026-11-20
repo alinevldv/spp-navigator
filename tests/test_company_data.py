@@ -6,7 +6,7 @@ import pytest
 from conftest import ALPENROSE, AS_OF, UNION_LIST
 
 from spp_navigator import database as db
-from spp_navigator.company_data import table_specs
+from spp_navigator.company_data import parse_pasted_table, table_specs
 from spp_navigator.loaders import TABLE_COLUMNS, load_dataset
 from spp_navigator.pipeline import assess_dataset
 from spp_navigator.reference import load_union_list_details
@@ -248,3 +248,87 @@ def test_api_create_dataset_add_rows_and_score():
     assert ok.status_code == 200
     assert client.delete(url, params={"row_key": "Q01", "user": USER}).status_code == 200
     assert client.get(f"/datasets/{did}/portfolio").json()["rows"] == []
+
+
+# ---- step 30: many rows at once ----------------------------------------------------------------
+
+PASTED = (
+    "product_group_id\tcountry\tmonth\town_units\ttotal_market_units\n"
+    "Q01\tDE\t2026-07\t90\t1000\n"
+    "Q01\tDE\t2026-08\tninety\t1000\n"  # not a whole number
+    "\n"
+    "Q01\tFR\t2026-08\t50\t500\n"
+    "Q01\tDE\t2026-07\t1\t2\n"  # repeats line 2
+    "Q01\tFR\t2026-09\t1\t2\textra\n"  # one value too many
+)
+
+
+def test_pasted_excel_text_is_read_by_its_header():
+    rows, problem = parse_pasted_table(PASTED, "market_volumes")
+    assert problem == ""
+    assert [line for line, _ in rows] == [2, 3, 5, 6, 7]  # the blank line 4 is skipped
+    assert rows[0][1] == {
+        "product_group_id": "Q01",
+        "country": "DE",
+        "month": "2026-07",
+        "own_units": "90",
+        "total_market_units": "1000",
+    }
+
+
+def test_csv_with_commas_or_semicolons_and_list_values_is_read():
+    rows, _ = parse_pasted_table('product_id,product_group_id,markets\nX1,Q01,"DE; FR"\n', "products")
+    assert rows[0][1]["markets"] == "DE; FR"
+    rows, _ = parse_pasted_table("product_id;markets\nX1;DE, FR\n", "products")
+    assert rows[0][1] == {"product_id": "X1", "markets": "DE, FR"}
+
+
+def test_pasted_header_must_name_known_columns():
+    assert "Unknown column(s)" in parse_pasted_table("product_id\tcolour\nX1\tred\n", "products")[1]
+    assert "Nothing to read" in parse_pasted_table("  \n", "products")[1]
+    assert "twice" in parse_pasted_table("site_id,site_id\nS1,S1\n", "sites")[1]
+
+
+def test_bulk_preview_reports_each_line_and_adds_nothing(engine, blank, cfg):
+    build_small_company(engine, blank, cfg)
+    before = len(db.rows_for_editing(engine, blank, "market_volumes"))
+    rows, _ = parse_pasted_table(PASTED, "market_volumes")
+    result = db.add_rows(engine, blank, "market_volumes", rows, USER, cfg, apply=False)
+    problems = {r["line"]: r["problem"] for r in result.rows}
+    assert problems[2] == "" and problems[5] == ""
+    assert "not a valid whole number" in problems[3]
+    assert "already has a row Q01 | DE | 2026-07" in problems[6]
+    assert "6 values for 5 columns" in problems[7]
+    assert result.added == 0
+    assert len(db.rows_for_editing(engine, blank, "market_volumes")) == before
+
+
+def test_bulk_apply_adds_good_rows_as_one_logged_change_and_clears_signoff(engine, blank, cfg):
+    build_small_company(engine, blank, cfg)
+    db.sign_off(engine, blank, "Q01", "Market share", USER, cfg)
+    rows, _ = parse_pasted_table(PASTED, "market_volumes")
+    result = db.add_rows(engine, blank, "market_volumes", rows, USER, cfg, apply=True)
+    assert result.added == 2
+    assert [c["section"] for c in result.cleared_signoffs] == ["Market share"]
+    keys = {r["row_key"] for r in db.rows_for_editing(engine, blank, "market_volumes")}
+    assert {"Q01 | DE | 2026-07", "Q01 | FR | 2026-08"} <= keys
+    change = next(c for c in db.change_history(engine, blank) if c["action"] == "add_rows")
+    assert change["detail"] == "2 rows added to market_volumes"
+
+
+def test_api_bulk_preview_then_apply():
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from api.main import create_app
+
+    client = TestClient(create_app("sqlite://"))
+    did = client.post("/datasets", json={"name": "Bulkco", "user": USER}).json()["id"]
+    url = f"/datasets/{did}/tables/sites/bulk"
+    text = "site_id,name,country\nS1,Plant one,NL\nS2,Plant two,DE\n,No ID,FR\n"
+    preview = client.post(url, json={"text": text}).json()
+    assert preview["added"] == 0 and [r["problem"] == "" for r in preview["rows"]] == [True, True, False]
+    applied = client.post(url, json={"text": text, "user": USER, "apply": True}).json()
+    assert applied["added"] == 2
+    assert client.post(url, json={"text": "colour\nred\n"}).status_code == 422
+    assert client.post(url, json={"text": text, "apply": True}).status_code == 422  # who is adding?

@@ -7,8 +7,11 @@ pick from. Nothing here reads or writes data; adding and deleting rows is databa
 database.delete_row.
 """
 
+import csv
+import io
+
 from .constructor import APPROVAL, INPUT_TYPES, VULNERABILITY_TYPES
-from .loaders import BOOL_COLUMNS, DATE_COLUMNS, FLOAT_COLUMNS, INT_COLUMNS, TABLE_COLUMNS
+from .loaders import BOOL_COLUMNS, DATE_COLUMNS, FLOAT_COLUMNS, INT_COLUMNS, LINE_PROBLEM, TABLE_COLUMNS
 from .views import STEP_NAMES
 
 # The order to fill tables in, in five stages. A later table refers to rows of earlier ones.
@@ -301,3 +304,37 @@ def _kind(column: str) -> str:
     if column in BOOL_COLUMNS:
         return "Y/N"
     return "text"
+
+
+def parse_pasted_table(text: str, table: str) -> tuple[list[tuple[int, dict[str, str]]], str]:
+    """Rows from text pasted from Excel (tab-separated) or a CSV file (comma or semicolon). Step 30.
+
+    The first line must name the columns, as in the table's CSV file; columns may come in any
+    order and may be left out. Returns ([(line number, {column: value})], problem); problem is
+    "" when the header is usable, else no rows are returned.
+    """
+    lines = text.lstrip("﻿").splitlines()
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if not lines:
+        return [], "Nothing to read: paste a header line and at least one row"
+    header_line = lines[0]
+    # The header decides the separator: values (country lists) may contain "; " but headers do not.
+    delimiter = max(("\t", ";", ","), key=header_line.count)
+    reader = csv.reader(io.StringIO("\n".join(lines), newline=""), delimiter=delimiter)
+    header = [h.strip() for h in next(reader)]
+    known = TABLE_COLUMNS.get(table, ())
+    unknown = [h for h in header if h not in known]
+    if unknown:
+        return [], f"Unknown column(s) for {table}: {', '.join(unknown)}. Expected: {', '.join(known)}"
+    if len(set(header)) < len(header):
+        return [], "A column name appears twice in the header"
+    rows = []
+    for line, values in enumerate(reader, start=2):
+        if not any(v.strip() for v in values):
+            continue  # blank line
+        if len(values) > len(header):
+            rows.append((line, {LINE_PROBLEM: f"{len(values)} values for {len(header)} columns"}))
+            continue
+        rows.append((line, dict(zip(header, values, strict=False))))
+    return rows, ""

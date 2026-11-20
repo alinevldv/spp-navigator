@@ -16,7 +16,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from spp_navigator.company_data import table_specs
+from spp_navigator.company_data import parse_pasted_table, table_specs
 from spp_navigator.completeness import completeness_percent, data_gap_problems, plan_sections
 from spp_navigator.config import load_config
 from spp_navigator.constructor import (
@@ -35,6 +35,7 @@ from spp_navigator.database import (
     activate_union_list,
     active_union_list_id,
     add_row,
+    add_rows,
     apply_chain,
     change_history,
     connect,
@@ -218,6 +219,20 @@ def create_app(db_url: str | None = None) -> FastAPI:
         except KeyError as err:
             raise HTTPException(404, str(err.args[0])) from err
         return {"row_key": key, "cleared_signoffs": cleared}
+
+    @app.post("/datasets/{dataset_id}/tables/{table}/bulk", response_model=schemas.BulkResponse)
+    def bulk_rows(dataset_id: int, table: str, body: schemas.BulkRequest, e: Engine = Depends(engine)):
+        """Check pasted or uploaded rows (preview), or add the ones without problems (step 30)."""
+        rows, problem = parse_pasted_table(body.text, table)
+        if problem:
+            raise HTTPException(422, problem)
+        try:
+            result = add_rows(e.db, dataset_id, table, rows, body.user, e.cfg, apply=body.apply)
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from err
+        except KeyError as err:
+            raise HTTPException(404, str(err.args[0])) from err
+        return asdict(result)
 
     @app.delete("/datasets/{dataset_id}/tables/{table}/rows", response_model=schemas.DeleteRowResponse)
     def delete_table_row(dataset_id: int, table: str, row_key: str, user: str, e: Engine = Depends(engine)):

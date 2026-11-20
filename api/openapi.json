@@ -301,6 +301,65 @@
         }
       }
     },
+    "/datasets/{dataset_id}/tables/{table}/bulk": {
+      "post": {
+        "summary": "Bulk Rows",
+        "description": "Check pasted or uploaded rows (preview), or add the ones without problems (step 30).",
+        "operationId": "bulk_rows_datasets__dataset_id__tables__table__bulk_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Table"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/portfolio": {
       "get": {
         "summary": "Portfolio",
@@ -3441,6 +3500,82 @@
           "missing"
         ],
         "title": "Blocker"
+      },
+      "BulkRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "user": {
+            "type": "string",
+            "title": "User",
+            "default": ""
+          },
+          "apply": {
+            "type": "boolean",
+            "title": "Apply",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "BulkRequest"
+      },
+      "BulkResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BulkRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          },
+          "cleared_signoffs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cleared Signoffs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "added",
+          "cleared_signoffs"
+        ],
+        "title": "BulkResponse"
+      },
+      "BulkRow": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "row_key": {
+            "type": "string",
+            "title": "Row Key"
+          },
+          "problem": {
+            "type": "string",
+            "title": "Problem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "row_key",
+          "problem"
+        ],
+        "title": "BulkRow"
       },
       "CalendarEntry": {
         "properties": {

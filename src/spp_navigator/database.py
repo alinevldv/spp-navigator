@@ -8,6 +8,7 @@ data checks stay in one place and a new CSV column needs no database change. Sig
 change history have their own tables.
 """
 
+import json
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -32,6 +33,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
 from .loaders import (
+    LINE_PROBLEM,
     NOT_DATA,
     TABLE_COLUMNS,
     Dataset,
@@ -473,22 +475,7 @@ def add_row(
     """
     if not user.strip():
         raise ValueError("Say who is making the change")
-    if table not in TABLE_COLUMNS or table == SIGNOFF_TABLE:
-        raise KeyError(f"Unknown table '{table}'")
-    columns = TABLE_COLUMNS[table]
-    unknown = sorted(set(values) - set(columns))
-    if unknown:
-        raise KeyError(f"{table} has no column {', '.join(unknown)}")
-    row = {c: str(values.get(c, "") or "").strip() for c in columns}
-    for c, value in row.items():
-        try:
-            convert_value(c, value)
-        except ValueError as e:
-            raise ValueError(f"'{value}' is not a valid {type_name(c)} for {c}") from e
-    missing = [c for c in KEY_COLUMNS.get(table, ()) if not row[c]]
-    if missing:
-        raise ValueError(f"Fill in {', '.join(missing)}: it identifies the row")
-
+    row = checked_row(table, values)
     now = now or datetime.now()
     with Session(engine) as s, s.begin():
         if s.get(DatasetRecord, dataset_id) is None:
@@ -509,12 +496,118 @@ def add_row(
                 action="add_row",
                 table_name=table,
                 row_key=key,
+                new_value=json.dumps(row),  # the whole row, so the change can be undone
                 detail=_describe(row),
             )
         )
         s.flush()
         cleared = _clear_signoffs(s, dataset_id, table, row, cfg, user, now)
     return key, cleared
+
+
+def checked_row(table: str, values: dict[str, str]) -> dict[str, str]:
+    """A complete row of text values for table, or an error saying what is wrong with it.
+
+    Raises KeyError for an unknown table or column, ValueError for a value of the wrong type or an
+    empty identifying column.
+    """
+    if table not in TABLE_COLUMNS or table == SIGNOFF_TABLE:
+        raise KeyError(f"Unknown table '{table}'")
+    columns = TABLE_COLUMNS[table]
+    unknown = sorted(set(values) - set(columns))
+    if unknown:
+        raise KeyError(f"{table} has no column {', '.join(unknown)}")
+    row = {c: str(values.get(c, "") or "").strip() for c in columns}
+    for c, value in row.items():
+        try:
+            convert_value(c, value)
+        except ValueError as e:
+            raise ValueError(f"'{value}' is not a valid {type_name(c)} for {c}") from e
+    missing = [c for c in KEY_COLUMNS.get(table, ()) if not row[c]]
+    if missing:
+        raise ValueError(f"Fill in {', '.join(missing)}: it identifies the row")
+    return row
+
+
+@dataclass
+class BulkResult:
+    rows: list[dict]  # one per input row: {line, row_key, problem}; problem is "" when the row is fine
+    added: int  # rows written (0 for a preview)
+    cleared_signoffs: list[dict]
+
+
+def add_rows(
+    engine: Engine,
+    dataset_id: int,
+    table: str,
+    rows: list[tuple[int, dict[str, str]]],
+    user: str,
+    cfg: dict,
+    apply: bool,
+    now: datetime | None = None,
+) -> BulkResult:
+    """Check many rows for one table (PLAN.md step 30) and, if apply, add the ones without problems.
+
+    rows: (line number in the pasted text or file, values). Each row gets the same checks as
+    add_row, and may not repeat a row already stored or an earlier row of the same paste.
+    All added rows are logged as one change, which can be undone as a whole.
+    """
+    if apply and not user.strip():
+        raise ValueError("Say who is making the change")
+    if table not in TABLE_COLUMNS or table == SIGNOFF_TABLE:
+        raise KeyError(f"Unknown table '{table}'")
+    now = now or datetime.now()
+    with Session(engine) as s, s.begin():
+        if s.get(DatasetRecord, dataset_id) is None:
+            raise KeyError(f"Dataset {dataset_id} not found")
+        existing = s.scalars(
+            select(Record).where(Record.dataset_id == dataset_id, Record.table_name == table)
+        ).all()
+        taken = {r.row_key for r in existing}
+        position = max((r.position for r in existing), default=-1) + 1
+        report, good = [], []
+        for line, values in rows:
+            if LINE_PROBLEM in values:  # the line could not be read (company_data.parse_pasted_table)
+                report.append({"line": line, "row_key": "", "problem": values[LINE_PROBLEM]})
+                continue
+            try:
+                row = checked_row(table, values)
+                key = _row_key(table, row, position + len(good))
+                if key in taken:
+                    raise ValueError(f"{table} already has a row {key}")
+            except (KeyError, ValueError) as e:
+                report.append({"line": line, "row_key": "", "problem": str(e.args[0])})
+                continue
+            taken.add(key)
+            good.append((key, row))
+            report.append({"line": line, "row_key": key, "problem": ""})
+        if not apply or not good:
+            return BulkResult(report, 0, [])
+        for i, (key, row) in enumerate(good):
+            s.add(
+                Record(dataset_id=dataset_id, table_name=table, row_key=key, position=position + i, data=row)
+            )
+        s.add(
+            ChangeRecord(
+                dataset_id=dataset_id,
+                changed_at=now,
+                user=user,
+                action="add_rows",
+                table_name=table,
+                new_value=json.dumps([key for key, _ in good]),  # so the whole paste can be undone
+                detail=f"{len(good)} rows added to {table}",
+            )
+        )
+        s.flush()
+        cleared: list[dict] = []
+        seen_groups: set[tuple] = set()
+        for _, row in good:
+            marker = tuple(row.get(c, "") for c in ("product_group_id", "product_id", "site_id", "entity_id"))
+            if marker in seen_groups:
+                continue
+            seen_groups.add(marker)
+            cleared += _clear_signoffs(s, dataset_id, table, row, cfg, user, now)
+    return BulkResult(report, len(good), cleared)
 
 
 def delete_row(
@@ -554,6 +647,7 @@ def delete_row(
                 action="delete_row",
                 table_name=table,
                 row_key=row_key,
+                old_value=json.dumps(record.data),  # the whole row, so the change can be undone
                 detail=_describe(record.data),
             )
         )

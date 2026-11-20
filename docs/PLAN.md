@@ -440,6 +440,20 @@ Asked by the owner (2026-11-20): a training tour when the app is opened for the 
 
 ---
 
+## ☑ Step 30: Paste or upload many rows
+
+**Goal:** enter large tables (thousands of market volume rows) without typing them one by one.
+
+Asked by the owner (2026-11-20), with steps 31 to 39: the list of usability and tool improvements.
+
+- In Company data, "Add many rows": paste rows copied from Excel (tab-separated) or choose a CSV file (comma or semicolon). The first line names the columns, in any order; missing columns are left empty.
+- "Check" shows every line's result first: OK, or the problem (wrong type, missing identifier, a row that already exists, a repeat within the paste, too many values). Nothing is written until "Add".
+- "Add" writes only the lines without problems, logged as one change (so it can be undone as a whole, step 35), and clears the sign-offs of the sections that use the table.
+
+**Done when:** tests show tab, comma and semicolon text read by header, each problem reported on its line, a preview writing nothing, and the good rows added as one logged change with the sign-off cleared; a browser test pastes three rows and adds the two good ones.
+
+---
+
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:

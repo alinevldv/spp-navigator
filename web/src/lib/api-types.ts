@@ -126,6 +126,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/tables/{table}/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Rows
+         * @description Check pasted or uploaded rows (preview), or add the ones without problems (step 30).
+         */
+        post: operations["bulk_rows_datasets__dataset_id__tables__table__bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/portfolio": {
         parameters: {
             query?: never;
@@ -1079,6 +1099,41 @@ export interface components {
             final_class: string;
             /** Missing */
             missing: string;
+        };
+        /** BulkRequest */
+        BulkRequest: {
+            /** Text */
+            text: string;
+            /**
+             * User
+             * @default
+             */
+            user: string;
+            /**
+             * Apply
+             * @default false
+             */
+            apply: boolean;
+        };
+        /** BulkResponse */
+        BulkResponse: {
+            /** Rows */
+            rows: components["schemas"]["BulkRow"][];
+            /** Added */
+            added: number;
+            /** Cleared Signoffs */
+            cleared_signoffs: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** BulkRow */
+        BulkRow: {
+            /** Line */
+            line: number;
+            /** Row Key */
+            row_key: string;
+            /** Problem */
+            problem: string;
         };
         /** CalendarEntry */
         CalendarEntry: {
@@ -2618,6 +2673,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeleteRowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_rows_datasets__dataset_id__tables__table__bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResponse"];
                 };
             };
             /** @description Validation Error */

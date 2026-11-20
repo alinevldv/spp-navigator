@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Info } from "@/components/Info";
-import { Loading } from "@/components/ui";
+import { Loading, Tabs } from "@/components/ui";
 import { api, unwrap, type Schemas } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
@@ -12,6 +12,8 @@ import { useApi } from "@/lib/useApi";
 type TableSpec = Schemas["TableSpec"];
 type ColumnSpec = Schemas["ColumnSpec"];
 type Row = Record<string, unknown>;
+type AddMode = "Add a row" | "Add many rows";
+type BulkRow = Schemas["BulkRow"];
 
 /** The API's error text, whatever shape it came in. */
 function problem(error: unknown): string {
@@ -109,6 +111,7 @@ function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: Table
     return out;
   }, [datasetId, referred.join()]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [mode, setMode] = useState<AddMode>("Add a row");
 
   async function remove(rowKey: string) {
     const r = await api.DELETE("/datasets/{dataset_id}/tables/{table}/rows", {
@@ -156,13 +159,92 @@ function TableEditor({ spec, specs, onChanged }: { spec: TableSpec; specs: Table
           </table>
         </div>
       )}
-      <AddRow
-        spec={spec}
-        specs={specs}
-        options={options.data ?? {}}
-        onAdded={(text) => (setMsg({ ok: true, text }), rows.reload(), onChanged())}
-        onError={(text) => setMsg({ ok: false, text })}
-      />
+      <Tabs tabs={["Add a row", "Add many rows"] as AddMode[]} value={mode} onChange={setMode} />
+      {mode === "Add a row" ? (
+        <AddRow
+          spec={spec}
+          specs={specs}
+          options={options.data ?? {}}
+          onAdded={(text) => (setMsg({ ok: true, text }), rows.reload(), onChanged())}
+          onError={(text) => setMsg({ ok: false, text })}
+        />
+      ) : (
+        <BulkAdd
+          spec={spec}
+          onAdded={(text) => (setMsg({ ok: true, text }), rows.reload(), onChanged())}
+          onError={(text) => setMsg({ ok: false, text })}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Step 30: paste rows copied from Excel or upload a CSV file, check them, then add the good ones. */
+function BulkAdd({ spec, onAdded, onError }: { spec: TableSpec; onAdded: (text: string) => void; onError: (text: string) => void }) {
+  const { datasetId, user } = useSettings();
+  const [text, setText] = useState("");
+  const [preview, setPreview] = useState<BulkRow[] | null>(null);
+  const header = spec.columns.map((c) => c.name).join("\t");
+  const good = preview?.filter((r) => !r.problem).length ?? 0;
+
+  async function send(apply: boolean) {
+    const r = await api.POST("/datasets/{dataset_id}/tables/{table}/bulk", {
+      params: { path: { dataset_id: datasetId, table: spec.table } },
+      body: { text, user, apply },
+    });
+    if (r.error || !r.data) {
+      setPreview(null);
+      return onError(problem(r.error));
+    }
+    if (!apply) return setPreview(r.data.rows);
+    setPreview(null);
+    setText("");
+    const skipped = r.data.rows.length - r.data.added;
+    onAdded(`Added ${r.data.added} row(s)${skipped ? `; ${skipped} with problems were left out` : ""}. Scores are recalculated.${cleared(r.data.cleared_signoffs)}`);
+  }
+
+  async function readFile(file: File | undefined) {
+    if (!file) return;
+    setText(await file.text());
+    setPreview(null);
+  }
+
+  return (
+    <div className="addrow" style={{ gridTemplateColumns: "minmax(0, 3fr) minmax(0, 2fr)" }}>
+      <div className="stack" style={{ gap: 6 }}>
+        <label htmlFor="bulk-text" className="small">
+          Paste rows copied from Excel, with the column names in the first line, or choose a CSV file.
+        </label>
+        <textarea id="bulk-text" rows={6} value={text} onChange={(e) => (setText(e.target.value), setPreview(null))}
+          placeholder={header} style={{ width: "100%", fontFamily: "monospace", fontSize: 12 }} />
+        <div className="row" style={{ alignItems: "center" }}>
+          <input type="file" accept=".csv,.txt,.tsv" aria-label="CSV file" onChange={(e) => readFile(e.target.files?.[0])} />
+          <button type="button" className="secondary" onClick={() => navigator.clipboard?.writeText(header)}>Copy column names</button>
+          <button type="button" className="secondary" onClick={() => send(false)} disabled={!text.trim()}>Check</button>
+          <button type="button" onClick={() => send(true)} disabled={!user || !preview || good === 0}>
+            Add {good} row{good === 1 ? "" : "s"}
+          </button>
+        </div>
+        {!user && <span className="small muted">Enter your name in the sidebar to add rows.</span>}
+      </div>
+      <div className="table-wrap" style={{ maxHeight: "30vh", overflow: "auto" }} tabIndex={0} role="region" aria-label="Check result">
+        {preview ? (
+          <table className="compact">
+            <thead><tr><th>Line</th><th>Row</th><th>Result</th></tr></thead>
+            <tbody>
+              {preview.map((r) => (
+                <tr key={r.line}>
+                  <td>{r.line}</td>
+                  <td>{r.row_key}</td>
+                  <td className={r.problem ? "bad" : "good"}>{r.problem || "OK"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="small muted" style={{ margin: 0 }}>Click Check to see each line&apos;s result before anything is added. Lines with a problem are left out.</p>
+        )}
+      </div>
     </div>
   );
 }

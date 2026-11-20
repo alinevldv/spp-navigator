@@ -282,6 +282,24 @@ class AddRowResponse(BaseModel):
     cleared_signoffs: list[dict[str, Any]]
 
 
+class BulkRequest(BaseModel):
+    text: str  # pasted from Excel (tab-separated) or a CSV file's content, header line first
+    user: str = ""
+    apply: bool = False  # False: only check and report; True: add the rows without problems
+
+
+class BulkRow(BaseModel):
+    line: int
+    row_key: str
+    problem: str  # empty when the row is fine
+
+
+class BulkResponse(BaseModel):
+    rows: list[BulkRow]
+    added: int
+    cleared_signoffs: list[dict[str, Any]]
+
+
 class DeleteRowResponse(BaseModel):
     cleared_signoffs: list[dict[str, Any]]
 
