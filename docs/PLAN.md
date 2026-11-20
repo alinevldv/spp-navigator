@@ -775,15 +775,27 @@ Asked by the owner (2026-11-20), with steps 48 to 54: the remaining gaps. Decide
 
 **Done when:** tests show matching by list and ATC code and route, the 2-week PMS clock in Brussels time, a missing deadline flagged not defaulted, in-scope products needing CL-01 to CL-05 (and not once the action is closed), the 6 forecast months, immediate-report tasks, on-time, late and repeating submissions, UTC and Brussels time in summer and winter, the API board, badge and tasks, the SPP coordinator alone recording actions, and a rehearsal on a copy passing end to end; a browser test records G15's update and sees the next one a week later.
 
+## ☑ Step 54: Notification assistant
+
+**Goal:** know when each authority must be told, and have the notification drafted from data the tool already holds; a person sends it (R-NT-1 to R-NT-8 in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md`, approved with the recommended choices).
+
+- **Data:** `market_actions` (D7: planned cessations, suspensions and withdrawals per product and country) and `national_notification_rules` (D6: authority, portal, any national notice period, its legal source, who verified it and when), in Company data → 7. Notifications; `shortage_notifications` gains the authority's reference. Alpenrose has three fictional market actions (one overdue, one due 30 Nov, one later). The national table names each authority only: no national period ships without a source and a person's verification, so the EU rule applies. The answer key is unchanged.
+- **Clocks** (`notifications.py`, `config/rules.yaml` → `notification_assistant`): 2 months before a cessation, suspension or withdrawal today; 12 or 6 months under the new Regulation, switched off until its application date is set (D5). A verified national period is used when it is longer. Under the new Regulation, a cessation of a product on the Union list first needs a statement offering a transfer of the marketing authorisation or a letter of access.
+- **What it finds:** open shortages not yet notified to every impacted authority (EMA too for centrally authorised products), whatever alternatives exist; updates while a notified shortage is open; a resumption notice when one ended in the last 30 days; red stock as a question "is this a shortage to notify?". All become tasks in My tasks.
+- **Drafts:** one per authority, filled from products, pack sizes, the event, market share, stock, measure M-01, other notifications and the MAH's single point of contact; alternatives are typed by a person. Minimum fields must be filled or marked "not yet known" before it is ready. Download as Word or as a field list (CSV) for a portal or ESMP. "Record as sent" adds the notification with its date and reference, which then counts for the supply-risk notification rule as usual.
+- **To check:** EMA/674304/2018 Annex 1 marks the minimum fields, but it is not in `docs/sources/`; the list in config follows the proposal and should be checked against the Annex. A PDF draft and the "only active site removed" trigger are not built.
+
+**Done when:** tests show the 2-month clock with its source, the 12- and 6-month clocks only once switched on, national periods only when verified, every impacted country and EMA listed and never removed for alternatives, minimum fields checked and "not yet known", updates and resumption follow-ups, the transfer statement under the new Regulation, the Word and CSV files, recording a notification adding one to the count and refused for a role that may not; a browser test drafts SH19 for BfArM and records it.
+
 ---
 
 ## Parked: needs requirements first
 
 These need rules that `SPP_REQUIREMENTS.md` does not define. They can be planned once the owner adds the requirements:
 
-A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices). Steps 52 and 53 are done.
+A proposal for all three, with sources and decisions to take, is in `docs/PROPOSAL_ROLES_CRISIS_NOTIFICATIONS.md` (20 November 2026), built as steps 52 to 54 (approved 20 Nov 2026 with the recommended choices). All three are done.
 
-- **Notification assistant:** drafting shortage notifications to authorities (legal timelines and content per country).
+- ~~**Notification assistant**~~: done as step 54.
 - ~~**Crisis-mode deadlines**~~: done as step 53.
 - ~~**Sign-in and roles in the web app**~~: done as step 52 with a demo sign-in; company single sign-on still needs a choice of identity provider.
 

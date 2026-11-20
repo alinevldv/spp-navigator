@@ -144,6 +144,21 @@ STAGES: list[tuple[str, list[tuple[str, str, str]]]] = [
             ),
         ],
     ),
+    (
+        "7. Notifications",
+        [
+            (
+                "market_actions",
+                "Market actions",
+                "Planned cessations, suspensions and withdrawals per product and country (step 54).",
+            ),
+            (
+                "national_notification_rules",
+                "National notification rules",
+                "Each country's authority and any national notice period, with its source and who verified it.",
+            ),
+        ],
+    ),
 ]
 
 # What each column holds. Columns with the same name mean the same thing in every table.
@@ -158,6 +173,16 @@ COLUMN_HELP = {
     "procedure_id": "The SOP that describes this measure (needed for M-02 to M-04 unless described)",
     "event_id": "Shortage event ID, e.g. SH01",
     "action_id": "Crisis action ID, e.g. CA01",
+    "market_action_id": "Market action ID, e.g. MA01",
+    "reason": "Why the product stops or pauses in that country",
+    "effective_on": "Final delivery or start of the suspension (YYYY-MM-DD)",
+    "authority_reference": "The authority's reference for the notification, once sent",
+    "portal": "Where notifications are filed (portal or e-mail)",
+    "reporting_format": "The form or format the authority asks for",
+    "notice_months": "National notice period in months; empty if the EU rule applies",
+    "legal_source": "The national law or guidance that sets the period",
+    "verified_by": "Who in Regulatory Affairs checked this entry",
+    "verified_on": "When it was checked (YYYY-MM-DD)",
     "action_type": "public health emergency, major event, MSSG-led preparedness or critical shortage of Union concern",
     "legal_basis": "The legal basis the request names, e.g. Regulation (EU) 2022/123, Article 9",
     "launched_on": "When the action was launched (YYYY-MM-DD)",
@@ -308,6 +333,8 @@ CHOICES: dict[tuple[str, str], list[str]] = {
         "audit report",
         "other",
     ],
+    ("market_actions", "kind"): ["permanent cessation", "temporary suspension", "withdrawal"],
+    ("market_actions", "status"): ["planned", "notified", "cancelled"],
     ("crisis_actions", "action_type"): [
         "public health emergency",
         "major event",

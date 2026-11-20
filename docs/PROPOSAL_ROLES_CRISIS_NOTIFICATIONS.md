@@ -144,7 +144,7 @@ It **prepares**: it works out when each authority must be told, drafts the notif
 | Crisis-list product (L3) | Immediately, to EMA | Immediately |
 | Updates and resumption of supply | Report as they happen (G1, G4) | Same |
 
-The switch from "today" to "new Regulation" is a dated setting (`notifications.new_regulation_applies_from`), left empty until the date is published in the Official Journal.
+The switch from "today" to "new Regulation" is a dated setting (`notification_assistant.new_regulation_applies_from`), left empty until the date is published in the Official Journal.
 
 **National rules** differ and change. Germany, France, Italy and Spain each have their own scope and timing; for example, one source reports Italy shortened its notice from 4 to 2 months for listed packs. The tool will keep a **country table**: authority, portal, reporting format, any national notice period, and its legal source. Each entry carries a "verified by / on" field, and a country without a verified entry falls back to the EU rule with a warning. **No national period ships without a cited source and a person's verification.**
 

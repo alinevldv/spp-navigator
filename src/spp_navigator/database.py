@@ -56,6 +56,8 @@ KEY_COLUMNS = {
     "supply_plan": ("product_group_id", "month", "kind"),
     "risk_events": ("event_id",),
     "crisis_actions": ("action_id",),
+    "market_actions": ("market_action_id",),
+    "national_notification_rules": ("country",),
     "crisis_deadlines": ("action_id", "deadline_id"),
     "crisis_submissions": ("action_id", "deadline_id", "submitted_utc"),
     "deliveries": ("product_group_id", "country", "month"),
@@ -86,7 +88,7 @@ REFERENCES = {
         for t, cols in TABLE_COLUMNS.items()
         if "product_group_id" in cols and t not in ("product_groups", SIGNOFF_TABLE)
     ],
-    "products": [("pack_sizes", "product_id")],
+    "products": [("pack_sizes", "product_id"), ("market_actions", "product_id")],
     "sites": [
         ("supply_links", "site_id"),
         ("key_inputs", "supplier_site_id"),

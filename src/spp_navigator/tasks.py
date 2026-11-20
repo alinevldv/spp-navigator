@@ -39,6 +39,7 @@ def task_list(
     documents: list | None = None,
     oversight_due: bool = False,
     crisis: list | None = None,
+    notices: list | None = None,
     urgent_months: int = 3,
     as_of=None,
 ) -> list[Task]:
@@ -138,6 +139,8 @@ def task_list(
                     "/crisis",
                 )
             )
+    for priority, gid, title, detail in notices or []:  # step 54: the notification assistant
+        tasks.append(Task(priority, "notification", gid, title, detail, "SPP coordinator", "/notifications"))
     for ev in events or []:  # step 48: a recorded risk event expected to cause a shortage
         groups = sorted({i.group_id for i in ev.impacts if i.gap_months > 0 or i.short_units > 0})
         tasks.append(

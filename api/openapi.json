@@ -1802,6 +1802,322 @@
         }
       }
     },
+    "/datasets/{dataset_id}/notifications": {
+      "get": {
+        "summary": "Overview",
+        "description": "Market actions with their latest dates, shortages missing a notification, follow-ups and\nstock warnings to check, plus the national rules table and which notice periods apply.",
+        "operationId": "overview_datasets__dataset_id__notifications_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/notifications/draft": {
+      "post": {
+        "summary": "Make Draft",
+        "description": "A draft for one authority, with the minimum fields still missing (R-NT-4).",
+        "operationId": "make_draft_datasets__dataset_id__notifications_draft_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/notifications/draft-file": {
+      "post": {
+        "summary": "Draft File",
+        "description": "The draft as a Word file, or as a field list (CSV) to copy into a portal or ESMP.",
+        "operationId": "draft_file_datasets__dataset_id__notifications_draft_file_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "docx",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/notifications/record": {
+      "post": {
+        "summary": "Record",
+        "description": "R-NT-5: a person sent it; this records the date and the authority's reference as a notification.",
+        "operationId": "record_datasets__dataset_id__notifications_record_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Assessment date (YYYY-MM-DD)",
+              "default": "2026-11-19",
+              "title": "As Of"
+            },
+            "description": "Assessment date (YYYY-MM-DD)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordNotificationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Record Datasets  Dataset Id  Notifications Record Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/market-actions/{market_action_id}/notified": {
+      "post": {
+        "summary": "Action Notified",
+        "description": "R-NT-5 for a market action: a person notified the authority; record when and its reference.",
+        "operationId": "action_notified_datasets__dataset_id__market_actions__market_action_id__notified_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "market_action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Market Action Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketActionNotifiedIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Action Notified Datasets  Dataset Id  Market Actions  Market Action Id  Notified Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -7191,6 +7507,34 @@
         ],
         "title": "ClassMonthOut"
       },
+      "ClockOut": {
+        "properties": {
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime"
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "months",
+          "source",
+          "regime",
+          "warning"
+        ],
+        "title": "ClockOut"
+      },
       "ColumnSpec": {
         "properties": {
           "name": {
@@ -8350,6 +8694,114 @@
         ],
         "title": "DocumentUpload"
       },
+      "DraftFieldOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "minimum": {
+            "type": "boolean",
+            "title": "Minimum"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "minimum",
+          "source"
+        ],
+        "title": "DraftFieldOut"
+      },
+      "DraftIn": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "not_yet_known": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Yet Known",
+            "default": []
+          },
+          "alternatives": {
+            "type": "string",
+            "title": "Alternatives",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "country"
+        ],
+        "title": "DraftIn"
+      },
+      "DraftOut": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/DraftFieldOut"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "missing_minimum": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Minimum"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "group_id",
+          "country",
+          "authority",
+          "fields",
+          "missing_minimum",
+          "ready"
+        ],
+        "title": "DraftOut"
+      },
       "EarlyWarning": {
         "properties": {
           "stock": {
@@ -8496,6 +8948,86 @@
           "chain"
         ],
         "title": "EvaluateRequest"
+      },
+      "EventChoice": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "group_id",
+          "status"
+        ],
+        "title": "EventChoice"
+      },
+      "EventGapOut": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingAuthority"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "notified": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notified"
+          },
+          "crisis": {
+            "type": "boolean",
+            "title": "Crisis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "group_id",
+          "status",
+          "start_date",
+          "missing",
+          "notified",
+          "crisis"
+        ],
+        "title": "EventGapOut"
       },
       "EventImpactOut": {
         "properties": {
@@ -8819,6 +9351,34 @@
           "new"
         ],
         "title": "FieldChange"
+      },
+      "FollowUpOut": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "group_id",
+          "kind",
+          "text"
+        ],
+        "title": "FollowUpOut"
       },
       "FormContact": {
         "properties": {
@@ -10088,6 +10648,128 @@
         ],
         "title": "MapStep"
       },
+      "MarketActionNotifiedIn": {
+        "properties": {
+          "notified_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Notified On"
+          },
+          "authority_reference": {
+            "type": "string",
+            "title": "Authority Reference",
+            "default": ""
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "notified_on",
+          "user"
+        ],
+        "title": "MarketActionNotifiedIn"
+      },
+      "MarketActionOut": {
+        "properties": {
+          "market_action_id": {
+            "type": "string",
+            "title": "Market Action Id"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "trade_name": {
+            "type": "string",
+            "title": "Trade Name"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "effective_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "notify_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notify By"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/ClockOut"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "before_notifying": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Before Notifying"
+          }
+        },
+        "type": "object",
+        "required": [
+          "market_action_id",
+          "product_id",
+          "group_id",
+          "trade_name",
+          "country",
+          "authority",
+          "kind",
+          "effective_on",
+          "notify_by",
+          "clock",
+          "status",
+          "days_left",
+          "before_notifying"
+        ],
+        "title": "MarketActionOut"
+      },
       "MaterialAnswer": {
         "properties": {
           "active": {
@@ -10131,6 +10813,24 @@
           "signed_in"
         ],
         "title": "MeOut"
+      },
+      "MissingAuthority": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          }
+        },
+        "type": "object",
+        "required": [
+          "country",
+          "authority"
+        ],
+        "title": "MissingAuthority"
       },
       "MonthKpiOut": {
         "properties": {
@@ -10188,6 +10888,74 @@
           "otif_pct"
         ],
         "title": "MonthKpiOut"
+      },
+      "NationalRuleOut": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "portal": {
+            "type": "string",
+            "title": "Portal"
+          },
+          "notice_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Months"
+          },
+          "legal_source": {
+            "type": "string",
+            "title": "Legal Source"
+          },
+          "verified_by": {
+            "type": "string",
+            "title": "Verified By"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          },
+          "national_period_used": {
+            "type": "boolean",
+            "title": "National Period Used"
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "country",
+          "authority",
+          "portal",
+          "notice_months",
+          "legal_source",
+          "verified_by",
+          "verified_on",
+          "national_period_used",
+          "warning"
+        ],
+        "title": "NationalRuleOut"
       },
       "NewDatasetRequest": {
         "properties": {
@@ -10411,6 +11179,77 @@
           "cleared_signoffs"
         ],
         "title": "NewVersionResponse"
+      },
+      "NotificationsOut": {
+        "properties": {
+          "regime": {
+            "type": "string",
+            "title": "Regime"
+          },
+          "regime_source": {
+            "type": "string",
+            "title": "Regime Source"
+          },
+          "new_regulation_applies_from": {
+            "type": "string",
+            "title": "New Regulation Applies From"
+          },
+          "market_actions": {
+            "items": {
+              "$ref": "#/components/schemas/MarketActionOut"
+            },
+            "type": "array",
+            "title": "Market Actions"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/EventGapOut"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "follow_ups": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpOut"
+            },
+            "type": "array",
+            "title": "Follow Ups"
+          },
+          "stock_checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stock Checks"
+          },
+          "national_rules": {
+            "items": {
+              "$ref": "#/components/schemas/NationalRuleOut"
+            },
+            "type": "array",
+            "title": "National Rules"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventChoice"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regime",
+          "regime_source",
+          "new_regulation_applies_from",
+          "market_actions",
+          "gaps",
+          "follow_ups",
+          "stock_checks",
+          "national_rules",
+          "events"
+        ],
+        "title": "NotificationsOut"
       },
       "OpenRequestOut": {
         "properties": {
@@ -11372,6 +12211,45 @@
           "material"
         ],
         "title": "RebalanceRequest"
+      },
+      "RecordNotificationIn": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "notified_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Notified On"
+          },
+          "authority_reference": {
+            "type": "string",
+            "title": "Authority Reference",
+            "default": ""
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "country",
+          "authority",
+          "notified_on",
+          "user"
+        ],
+        "title": "RecordNotificationIn"
       },
       "Recovery": {
         "properties": {

@@ -8,7 +8,7 @@ import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
-const KINDS = ["authority request", "stock", "risk event", "review decision", "plan review", "export", "sign-off", "supplier answer", "supplier", "supplier document", "crisis"];
+const KINDS = ["authority request", "stock", "risk event", "review decision", "plan review", "export", "sign-off", "supplier answer", "supplier", "supplier document", "crisis", "notification"];
 
 function problem(error: unknown): string {
   const detail = (error as { detail?: unknown } | undefined)?.detail;

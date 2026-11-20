@@ -35,6 +35,7 @@ const PAGES: [string, string][] = [
   ["/trends", "Trends"],
   ["/people", "People and roles"],
   ["/crisis", "Crisis board"],
+  ["/notifications", "Notification assistant"],
   ["/oversight", "Oversight summary"],
 ];
 
@@ -535,4 +536,22 @@ test("crisis board: G15's update is due within a day, recording it moves the nex
   await expect(page.getByRole("region", { name: "Products in scope" })).toContainText("minimum stock level");
   await page.goto("/");
   await expect(page.getByRole("row", { name: /G15/ }).getByText("crisis", { exact: true })).toBeVisible();
+});
+
+test("notifications: draft SH19 for BfArM, mark the end date not yet known, record it as sent", async ({ page }) => {
+  await page.goto("/notifications");
+  await page.getByLabel("Your name (for edits and sign-offs)").fill("E2E tester");
+  const actions = page.getByRole("table", { name: "Market actions table" });
+  await expect(actions.getByRole("row", { name: /MA02/ })).toContainText("overdue");
+  await expect(actions.getByRole("row", { name: /MA01/ })).toContainText("2026-11-30");
+  await page.getByRole("button", { name: "Draft for BfArM (DE)" }).click();
+  const draft = page.getByRole("region", { name: "Draft" });
+  await expect(draft).toContainText("Still missing: Expected end date");
+  await expect(draft.getByRole("button", { name: "Record as sent" })).toBeDisabled();
+  await draft.getByRole("row", { name: /Expected end date/ }).getByRole("checkbox").check();
+  await expect(draft).toContainText("Ready");
+  await draft.getByLabel("Authority's reference").fill("BfArM-TEST-1");
+  await draft.getByRole("button", { name: "Record as sent" }).click();
+  await expect(page.getByRole("status")).toContainText("BfArM notified of SH19");
+  await expect(page.getByRole("button", { name: "Draft for BfArM (DE)" })).toHaveCount(0); // no longer missing
 });

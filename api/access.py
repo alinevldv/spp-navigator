@@ -94,6 +94,12 @@ def _action(method: str, path: str, body: dict, request: Request) -> str | None:
         return f"edit:{table}"
     if re.fullmatch(r"/datasets/\d+/crisis-rehearsal", path):
         return "requests"  # the SPP coordinator runs rehearsals
+    if re.fullmatch(r"/datasets/\d+/notifications/record", path):
+        return "edit:shortage_notifications"  # R-NT-5: a person records what they sent
+    if re.fullmatch(r"/datasets/\d+/notifications/draft(-file)?", path):
+        return "compute"  # a draft changes nothing
+    if re.fullmatch(r"/datasets/\d+/market-actions/[^/]+/notified", path):
+        return "edit:market_actions"
     if re.fullmatch(r"/datasets/\d+/signoffs", path):
         return f"signoff:{body.get('section', '')}"
     if re.fullmatch(r"/datasets/\d+/groups/\w+/review-decision", path):

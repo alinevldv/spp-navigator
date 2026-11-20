@@ -1542,3 +1542,120 @@ class CrisisBoard(BaseModel):
     now_local: str
     actions: list[CrisisActionOut]
     products: list[CrisisProduct]
+
+
+# ---- notification assistant (step 54) -----------------------------------------------------------
+
+
+class ClockOut(BaseModel):
+    months: int
+    source: str
+    regime: str
+    warning: str
+
+
+class MarketActionOut(BaseModel):
+    market_action_id: str
+    product_id: str
+    group_id: str
+    trade_name: str
+    country: str
+    authority: str
+    kind: str
+    effective_on: date | None
+    notify_by: date | None
+    clock: ClockOut
+    status: str
+    days_left: int | None
+    before_notifying: list[str]
+
+
+class MissingAuthority(BaseModel):
+    country: str
+    authority: str
+
+
+class EventGapOut(BaseModel):
+    event_id: str
+    group_id: str
+    status: str
+    start_date: date | None
+    missing: list[MissingAuthority]
+    notified: list[str]
+    crisis: bool
+
+
+class FollowUpOut(BaseModel):
+    event_id: str
+    group_id: str
+    kind: str
+    text: str
+
+
+class NationalRuleOut(BaseModel):
+    country: str
+    authority: str
+    portal: str
+    notice_months: float | None
+    legal_source: str
+    verified_by: str
+    verified_on: date | None
+    national_period_used: bool
+    warning: str
+
+
+class EventChoice(BaseModel):
+    event_id: str
+    group_id: str
+    status: str
+
+
+class NotificationsOut(BaseModel):
+    regime: str
+    regime_source: str
+    new_regulation_applies_from: str
+    market_actions: list[MarketActionOut]
+    gaps: list[EventGapOut]
+    follow_ups: list[FollowUpOut]
+    stock_checks: list[str]
+    national_rules: list[NationalRuleOut]
+    events: list[EventChoice]
+
+
+class DraftIn(BaseModel):
+    event_id: str
+    country: str
+    not_yet_known: list[str] = []
+    alternatives: str = ""
+
+
+class DraftFieldOut(BaseModel):
+    label: str
+    value: str
+    minimum: bool
+    source: str
+
+
+class DraftOut(BaseModel):
+    event_id: str
+    group_id: str
+    country: str
+    authority: str
+    fields: list[DraftFieldOut]
+    missing_minimum: list[str]
+    ready: bool
+
+
+class RecordNotificationIn(BaseModel):
+    event_id: str
+    country: str
+    authority: str
+    notified_on: date
+    authority_reference: str = ""
+    user: str
+
+
+class MarketActionNotifiedIn(BaseModel):
+    notified_on: date
+    authority_reference: str = ""
+    user: str

@@ -653,6 +653,24 @@ def write_samples():
 # congestion in the Netherlands (matched by country); RE04 is closed.
 # Step 53: one fictional crisis action covering G15 (already on a crisis list), with deadlines as the
 # fictional request sets them (UTC) and one submission made. Nothing here changes the answer key.
+# Step 54: planned market actions (fictional) and the national rules table. The table names each
+# country's authority only: national notice periods ship empty and unverified until Regulatory
+# Affairs enters them with their source (R-NT-3), so the EU rule applies with a warning.
+MARKET_ACTIONS = [
+    dict(market_action_id="MA01", product_id="P02", country="PT", kind="permanent cessation", effective_on="2027-01-31",
+         reason="Pack range harmonisation (fictional)", status="planned", notified_on="", authority_reference="", notes=""),
+    dict(market_action_id="MA02", product_id="P01", country="CZ", kind="temporary suspension", effective_on="2026-12-31",
+         reason="Artwork change at the packaging site (fictional)", status="planned", notified_on="", authority_reference="",
+         notes=""),
+    dict(market_action_id="MA03", product_id="P15", country="SE", kind="withdrawal", effective_on="2027-06-30",
+         reason="Portfolio review (fictional)", status="planned", notified_on="", authority_reference="", notes=""),
+]
+NATIONAL_RULES = [
+    dict(country=c, authority=a, portal="", reporting_format="", notice_months="", legal_source="", verified_by="",
+         verified_on="", notes="Authority only: notice period, portal and source to be entered and verified by Regulatory Affairs.")
+    for c, a in sorted(NCA.items()) if c not in ("CH", "EU")
+]
+
 CRISIS_ACTIONS = [
     dict(action_id="CA01", name="Respiratory season 2026 (fictional)", action_type="public health emergency",
          legal_basis="Regulation (EU) 2022/123, Articles 9 and 10", reference="EMA/MSSG/2026/014 (fictional)",
@@ -767,7 +785,8 @@ def main():
     for e in EVENTS:
         for k, a_ in enumerate(e[8]):
             d = dt.date.fromisoformat(e[2]) - dt.timedelta(days=14 - k)
-            notes.append(dict(notification_id=f"{e[0]}-{k+1}", event_id=e[0], authority=NCA[a_], country=a_, notified_on=d.isoformat()))
+            notes.append(dict(notification_id=f"{e[0]}-{k+1}", event_id=e[0], authority=NCA[a_], country=a_, notified_on=d.isoformat(),
+                              authority_reference=""))
     tables.append(write("shortage_notifications.csv", notes))
     tables.append(write("market_volumes.csv", market))
     tables.append(write("deliveries.csv", deliveries(market)))
@@ -804,6 +823,8 @@ def main():
     tables.append(write("supply_plan.csv", supply_plan(stock)))
     tables.append(write("risk_events.csv", [dict(event_id=e[0], title=e[1], kind=e[2], country=e[3], city=e[4], site_ids=e[5],
         starts_on=e[6], expected_end=e[7], severity=e[8], source=e[9], status=e[10], notes=e[11]) for e in RISK_EVENTS]))
+    tables.append(write("market_actions.csv", MARKET_ACTIONS))
+    tables.append(write("national_notification_rules.csv", NATIONAL_RULES))
     tables.append(write("crisis_actions.csv", CRISIS_ACTIONS))
     tables.append(write("crisis_deadlines.csv", CRISIS_DEADLINES))
     tables.append(write("crisis_submissions.csv", CRISIS_SUBMISSIONS))

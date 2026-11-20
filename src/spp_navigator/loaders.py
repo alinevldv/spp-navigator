@@ -145,6 +145,30 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
         "authority",
         "country",
         "notified_on",
+        "authority_reference",  # step 54: the authority's reference, recorded when sent
+    ),
+    "market_actions": (  # step 54 (D7): planned cessations, suspensions and withdrawals
+        "market_action_id",
+        "product_id",
+        "country",
+        "kind",
+        "effective_on",
+        "reason",
+        "status",
+        "notified_on",
+        "authority_reference",
+        "notes",
+    ),
+    "national_notification_rules": (  # step 54 (D6, R-NT-3): filled and verified by Regulatory Affairs
+        "country",
+        "authority",
+        "portal",
+        "reporting_format",
+        "notice_months",
+        "legal_source",
+        "verified_by",
+        "verified_on",
+        "notes",
     ),
     "signoffs": (
         "product_group_id",
@@ -302,6 +326,7 @@ FLOAT_COLUMNS = {
     "months_of_cover",
     "safety_stock_target_months",
     "stock_obligation_months",
+    "notice_months",
 }
 DATE_COLUMNS = {
     "start_date",
@@ -318,6 +343,8 @@ DATE_COLUMNS = {
     "valid_until",
     "launched_on",
     "closed_on",
+    "effective_on",
+    "verified_on",
 }
 # Moments in time (step 53, R-CR-8): stored in UTC, written YYYY-MM-DDTHH:MMZ.
 DATETIME_COLUMNS = {"due_utc", "submitted_utc"}

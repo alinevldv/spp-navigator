@@ -24,6 +24,7 @@ export const SECTIONS: Section[] = [
     tabs: [
       { href: "/requests", label: "Authority requests" },
       { href: "/crisis", label: "Crisis board" },
+      { href: "/notifications", label: "Notifications" },
       { href: "/checklist", label: "Checklist" },
       { href: "/plan", label: "Fill in the plan" },
       { href: "/export", label: "Export" },

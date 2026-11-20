@@ -485,6 +485,18 @@ def _full(cfg: dict) -> dict[str, Explanation]:
             "Regulation (EU) 2022/123, Articles 9 and 10; ESMP implementation guide for marketing authorisation "
             "holders, sections 3.1 and 3.4.5; approved company policy for what the guidance leaves open",
         ),
+        "notification_assistant": e(
+            "Notification assistant",
+            "It prepares shortage and market notifications; a person sends them through the authority's channel and "
+            "records the date and reference. A planned cessation, suspension or withdrawal must be notified at least "
+            "2 months ahead today; under the new Regulation, once its date is set, 12 months for a cessation or "
+            "withdrawal and 6 for a suspension. A national period counts only when its source and who verified it are "
+            "recorded; otherwise the EU rule applies. Every impacted country's authority is notified, and EMA too for "
+            "centrally authorised products, whatever alternatives exist. A draft is ready when its minimum fields are "
+            "filled or marked 'not yet known'. Open shortages need updates, and a resumption notice once supply is back.",
+            "Directive 2001/83/EC, Article 23a; Regulation (EC) No 726/2004, Article 13(4); EMA/HMA guidance on "
+            "detection and notification of shortages (EMA/674304/2018); approved company policy",
+        ),
         "people_roles": e(
             "People and roles",
             "Each person holds one or more roles, and the roles decide what they may change: an area role "
@@ -777,6 +789,7 @@ def _shorts(cfg: dict) -> dict[str, str]:
         "trends": "Fill rate, on time in full and backorders by month, and how risk classes moved over 12 months.",
         "alerts": "Each person chooses what to hear about and how often; a digest lists only what is new.",
         "crisis_board": "Countdowns for each crisis action. Deadlines come from the request; PMS data within 2 weeks, forecasts for 6 months.",
+        "notification_assistant": "Works out when each authority must be told and drafts the notification. A person sends it and records the reference.",
         "people_roles": "Roles decide what each person may change. Nobody signs off a section only they changed (four eyes).",
         "oversight": "A yearly summary for senior management: where the plans stand. Their review is logged.",
         "supplier_documents": "Certificates and agreements each supplier must hold: valid, expiring within 60 days, expired or missing.",

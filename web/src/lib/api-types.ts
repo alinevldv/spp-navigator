@@ -605,6 +605,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets/{dataset_id}/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Market actions with their latest dates, shortages missing a notification, follow-ups and
+         *     stock warnings to check, plus the national rules table and which notice periods apply.
+         */
+        get: operations["overview_datasets__dataset_id__notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/notifications/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Draft
+         * @description A draft for one authority, with the minimum fields still missing (R-NT-4).
+         */
+        post: operations["make_draft_datasets__dataset_id__notifications_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/notifications/draft-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft File
+         * @description The draft as a Word file, or as a field list (CSV) to copy into a portal or ESMP.
+         */
+        post: operations["draft_file_datasets__dataset_id__notifications_draft_file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/notifications/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record
+         * @description R-NT-5: a person sent it; this records the date and the authority's reference as a notification.
+         */
+        post: operations["record_datasets__dataset_id__notifications_record_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/market-actions/{market_action_id}/notified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Action Notified
+         * @description R-NT-5 for a market action: a person notified the authority; record when and its reference.
+         */
+        post: operations["action_notified_datasets__dataset_id__market_actions__market_action_id__notified_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2419,6 +2520,17 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** ClockOut */
+        ClockOut: {
+            /** Months */
+            months: number;
+            /** Source */
+            source: string;
+            /** Regime */
+            regime: string;
+            /** Warning */
+            warning: string;
+        };
         /** ColumnSpec */
         ColumnSpec: {
             /** Name */
@@ -2854,6 +2966,51 @@ export interface components {
             /** User */
             user: string;
         };
+        /** DraftFieldOut */
+        DraftFieldOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+            /** Minimum */
+            minimum: boolean;
+            /** Source */
+            source: string;
+        };
+        /** DraftIn */
+        DraftIn: {
+            /** Event Id */
+            event_id: string;
+            /** Country */
+            country: string;
+            /**
+             * Not Yet Known
+             * @default []
+             */
+            not_yet_known: string[];
+            /**
+             * Alternatives
+             * @default
+             */
+            alternatives: string;
+        };
+        /** DraftOut */
+        DraftOut: {
+            /** Event Id */
+            event_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Country */
+            country: string;
+            /** Authority */
+            authority: string;
+            /** Fields */
+            fields: components["schemas"]["DraftFieldOut"][];
+            /** Missing Minimum */
+            missing_minimum: string[];
+            /** Ready */
+            ready: boolean;
+        };
         /** EarlyWarning */
         EarlyWarning: {
             /** Stock */
@@ -2908,6 +3065,32 @@ export interface components {
         /** EvaluateRequest */
         EvaluateRequest: {
             chain: components["schemas"]["Chain"];
+        };
+        /** EventChoice */
+        EventChoice: {
+            /** Event Id */
+            event_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Status */
+            status: string;
+        };
+        /** EventGapOut */
+        EventGapOut: {
+            /** Event Id */
+            event_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Status */
+            status: string;
+            /** Start Date */
+            start_date: string | null;
+            /** Missing */
+            missing: components["schemas"]["MissingAuthority"][];
+            /** Notified */
+            notified: string[];
+            /** Crisis */
+            crisis: boolean;
         };
         /** EventImpactOut */
         EventImpactOut: {
@@ -3019,6 +3202,17 @@ export interface components {
             old: string;
             /** New */
             new: string;
+        };
+        /** FollowUpOut */
+        FollowUpOut: {
+            /** Event Id */
+            event_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string;
         };
         /** FormContact */
         FormContact: {
@@ -3481,6 +3675,49 @@ export interface components {
             /** Sites */
             sites: components["schemas"]["MapSite"][];
         };
+        /** MarketActionNotifiedIn */
+        MarketActionNotifiedIn: {
+            /**
+             * Notified On
+             * Format: date
+             */
+            notified_on: string;
+            /**
+             * Authority Reference
+             * @default
+             */
+            authority_reference: string;
+            /** User */
+            user: string;
+        };
+        /** MarketActionOut */
+        MarketActionOut: {
+            /** Market Action Id */
+            market_action_id: string;
+            /** Product Id */
+            product_id: string;
+            /** Group Id */
+            group_id: string;
+            /** Trade Name */
+            trade_name: string;
+            /** Country */
+            country: string;
+            /** Authority */
+            authority: string;
+            /** Kind */
+            kind: string;
+            /** Effective On */
+            effective_on: string | null;
+            /** Notify By */
+            notify_by: string | null;
+            clock: components["schemas"]["ClockOut"];
+            /** Status */
+            status: string;
+            /** Days Left */
+            days_left: number | null;
+            /** Before Notifying */
+            before_notifying: string[];
+        };
         /** MaterialAnswer */
         MaterialAnswer: {
             /** Active */
@@ -3500,6 +3737,13 @@ export interface components {
             /** Signed In */
             signed_in: boolean;
         };
+        /** MissingAuthority */
+        MissingAuthority: {
+            /** Country */
+            country: string;
+            /** Authority */
+            authority: string;
+        };
         /** MonthKpiOut */
         MonthKpiOut: {
             /** Month */
@@ -3516,6 +3760,27 @@ export interface components {
             fill_rate_pct: number | null;
             /** Otif Pct */
             otif_pct: number | null;
+        };
+        /** NationalRuleOut */
+        NationalRuleOut: {
+            /** Country */
+            country: string;
+            /** Authority */
+            authority: string;
+            /** Portal */
+            portal: string;
+            /** Notice Months */
+            notice_months: number | null;
+            /** Legal Source */
+            legal_source: string;
+            /** Verified By */
+            verified_by: string;
+            /** Verified On */
+            verified_on: string | null;
+            /** National Period Used */
+            national_period_used: boolean;
+            /** Warning */
+            warning: string;
         };
         /** NewDatasetRequest */
         NewDatasetRequest: {
@@ -3650,6 +3915,27 @@ export interface components {
             cleared_signoffs: {
                 [key: string]: unknown;
             }[];
+        };
+        /** NotificationsOut */
+        NotificationsOut: {
+            /** Regime */
+            regime: string;
+            /** Regime Source */
+            regime_source: string;
+            /** New Regulation Applies From */
+            new_regulation_applies_from: string;
+            /** Market Actions */
+            market_actions: components["schemas"]["MarketActionOut"][];
+            /** Gaps */
+            gaps: components["schemas"]["EventGapOut"][];
+            /** Follow Ups */
+            follow_ups: components["schemas"]["FollowUpOut"][];
+            /** Stock Checks */
+            stock_checks: string[];
+            /** National Rules */
+            national_rules: components["schemas"]["NationalRuleOut"][];
+            /** Events */
+            events: components["schemas"]["EventChoice"][];
         };
         /** OpenRequestOut */
         OpenRequestOut: {
@@ -4015,6 +4301,27 @@ export interface components {
              * @enum {string}
              */
             mode: "proportional" | "even";
+        };
+        /** RecordNotificationIn */
+        RecordNotificationIn: {
+            /** Event Id */
+            event_id: string;
+            /** Country */
+            country: string;
+            /** Authority */
+            authority: string;
+            /**
+             * Notified On
+             * Format: date
+             */
+            notified_on: string;
+            /**
+             * Authority Reference
+             * @default
+             */
+            authority_reference: string;
+            /** User */
+            user: string;
         };
         /** Recovery */
         Recovery: {
@@ -6110,6 +6417,196 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: number | string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_datasets__dataset_id__notifications_get: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_draft_datasets__dataset_id__notifications_draft_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_file_datasets__dataset_id__notifications_draft_file_post: {
+        parameters: {
+            query?: {
+                format?: string;
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_datasets__dataset_id__notifications_record_post: {
+        parameters: {
+            query?: {
+                /** @description Assessment date (YYYY-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordNotificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    action_notified_datasets__dataset_id__market_actions__market_action_id__notified_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                market_action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketActionNotifiedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
                     };
                 };
             };

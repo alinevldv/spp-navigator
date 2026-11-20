@@ -1,0 +1,4 @@
+market_action_id,product_id,country,kind,effective_on,reason,status,notified_on,authority_reference,notes
+MA01,P02,PT,permanent cessation,2027-01-31,Pack range harmonisation (fictional),planned,,,
+MA02,P01,CZ,temporary suspension,2026-12-31,Artwork change at the packaging site (fictional),planned,,,
+MA03,P15,SE,withdrawal,2027-06-30,Portfolio review (fictional),planned,,,

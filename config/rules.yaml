@@ -113,11 +113,11 @@ roles:                              # who may change what (company policy, step 
   four_eyes: true                   # a section cannot be signed off by the only person who changed its data
   oversight_every_months: 12        # senior management acknowledges the oversight summary this often
   areas:                            # the tables each area role may change (sections' sign-off tables plus related ones)
-    Regulatory Affairs: [product_groups, products, pack_sizes, legal_entities, erp_material_map, national_critical_lists]
+    Regulatory Affairs: [product_groups, products, pack_sizes, legal_entities, erp_material_map, national_critical_lists, market_actions, national_notification_rules]
     Commercial Excellence: [market_volumes, customers, sales_channels, deliveries]
     Supply Chain: [supply_links, sites, site_aliases, key_inputs, vulnerabilities, sub_tier_sources, stock_positions, supply_plan, risk_events, supplier_contacts]
     Quality Assurance: [management_measures, procedures, crisis_list_info, data_gaps, supplier_documents]
-    SPP coordinator: [shortage_events, shortage_notifications, data_gaps, crisis_actions, crisis_deadlines, crisis_submissions]
+    SPP coordinator: [shortage_events, shortage_notifications, data_gaps, crisis_actions, crisis_deadlines, crisis_submissions, market_actions]
 
 
 crisis:                             # crisis and preparedness actions (step 53, R-CR-1 to R-CR-8)
@@ -127,3 +127,24 @@ crisis:                             # crisis and preparedness actions (step 53, 
   time_zone: Europe/Brussels        # times are stored in UTC and shown in this zone (R-CR-8)
   # Every other deadline and update interval comes only from the authority's request (R-CR-3):
   # an action without one is flagged "deadline not recorded", never given a default.
+
+notification_assistant:             # notification assistant (step 54, R-NT-1 to R-NT-8); it prepares, a person sends
+  new_regulation_applies_from: ""   # D5: empty until the new Regulation's application date is in the Official Journal
+  due_soon_days: 30                 # a notification turns "due soon" this long before its latest date (company policy)
+  resumption_within_days: 30        # a shortage that ended this recently, with no notice since, needs a resumption notice
+  today:                            # until then
+    source: "Directive 2001/83/EC, Article 23a; Regulation (EC) No 726/2004, Article 13(4)"
+    months:
+      permanent cessation: 2
+      temporary suspension: 2
+      withdrawal: 2
+  new_regulation:                   # Council-adopted text; check against the Official Journal text
+    source: "New pharmaceutical Regulation, Article 120 (Council-adopted text; check against the Official Journal)"
+    months:
+      permanent cessation: 12
+      temporary suspension: 6
+      withdrawal: 12
+  ema_procedures: [centralised]     # these products are also notified to EMA (ESMP)
+  # The minimum fields of a notification (R-NT-4). EMA/674304/2018 Annex 1 marks them; that document is not in
+  # docs/sources, so this list follows the approved proposal and must be checked against the Annex.
+  minimum_fields: [Product name, Marketing authorisation number, Active substance, Pharmaceutical form, Strength, Country, Start date, Expected end date, Reason, Contact]
