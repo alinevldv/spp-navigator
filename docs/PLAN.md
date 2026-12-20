@@ -145,7 +145,7 @@ Progress: README, screenshots, sample export, banner and deployment files (`requ
 
 **Done when:** feature parity with the Streamlit app, deployed with the API.
 
-Progress: `web/` has every Streamlit page plus an interactive map, typed from the OpenAPI schema; it builds and runs against the API locally. Container files (`Dockerfile.api`, `web/Dockerfile`, `docker-compose.yml`) are written but not yet run. Remaining: deployment (needs the owner's hosting accounts).
+Progress: `web/` has every Streamlit page plus an interactive map, typed from the OpenAPI schema; it builds and runs against the API locally. Container files (`Dockerfile.api`, `web/Dockerfile`, `docker-compose.yml`) are written. Hosting (20 Dec 2026, owner chose a free container host): the root `Dockerfile` runs the web app and the API in one container (the web server passes `/api/...` on to the API), `render.yaml` deploys it on Render's free plan, and CI builds and smoke-tests the container. See `docs/HOSTING.md`. Remaining: the owner creates the Render account and applies the Blueprint; then add the link to the README.
 
 ---
 

@@ -43,6 +43,26 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
 
+  container:
+    # Builds the one-container website (Dockerfile, used by the free host) and checks that it starts:
+    # the pages load, the API answers behind /api, and a change without sign-in is refused.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t spp-navigator .
+      - run: docker run -d --name spp -p 3000:3000 spp-navigator
+      - name: Wait for the site
+        run: |
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/health && exit 0; sleep 2; done
+          docker logs spp; exit 1
+      - name: Smoke test
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/datasets/1/portfolio)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' http://localhost:3000/api/datasets/1/oversight)" = 401
+      - if: failure()
+        run: docker logs spp
+
   e2e:
     # Clicks through every page of the web app against a real API, with an accessibility check.
     runs-on: ubuntu-latest

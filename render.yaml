@@ -1,0 +1,14 @@
+# Render "Blueprint": tells Render how to run SPP Navigator from this GitHub repository.
+# In Render: New > Blueprint > pick this repository. Every push to main then redeploys the site.
+# See docs/HOSTING.md. Fictional data only; the database starts fresh on every restart.
+services:
+  - type: web
+    name: spp-navigator
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    branch: main

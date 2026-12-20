@@ -1,6 +1,19 @@
+# For the root Dockerfile (the whole site). Dockerfile.api has its own: Dockerfile.api.dockerignore
+.git
+.github
 .venv
-web
 **/__pycache__
 *.sqlite
-.git
 exports
+app
+tests
+scripts
+docs
+!docs/sources/union-list-critical-medicines-en.xlsx
+web/node_modules
+web/.next
+web/.next-dev
+web/.next-e2e
+web/.next-deploy
+web/test-results
+web/playwright-report
