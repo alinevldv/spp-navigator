@@ -1,6 +1,6 @@
 # SPP Navigator
 
-[![CI](https://github.com/viperaaspis/spp-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/viperaaspis/spp-navigator/actions/workflows/ci.yml)
+[![CI](https://github.com/alinevldv/spp-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/alinevldv/spp-navigator/actions/workflows/ci.yml)
 
 **Prototype.** Helps pharmaceutical companies prepare the Shortage Prevention Plans that the new EU pharmaceutical legislation will require for every prescription medicine (Article 117, expected to apply from mid-2027).
 
@@ -8,7 +8,7 @@ When a regulator asks for a plan, the company has two days to send it. The data 
 
 > All company data in this repository is fictional (Alpenrose Pharma). Not for regulatory use.
 
-**Live demo:** _link added once the site is live on GitHub Pages (see "Deploying" below)._
+**Live demo:** <https://alinevldv.github.io/spp-navigator/> (runs in your own browser; the first visit downloads about 20 MB).
 **Sample output:** [SPP for G01 Amoxicillin, PDF](docs/examples/SPP_G01_2026-11-19.pdf) · [Word](docs/examples/SPP_G01_2026-11-19.docx)
 
 | Portfolio | Why a product scored as it did |

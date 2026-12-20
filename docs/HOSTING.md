@@ -18,7 +18,7 @@ SPP Navigator has two parts: the website (Next.js, in `web/`) and the API that d
 1. Make the repository public: **Settings** → **General** → **Danger Zone** → **Change visibility**. Everyone can then see the code, the documents and all past commits.
 2. Turn on Pages: **Settings** → **Pages** → **Build and deployment** → **Source**: **GitHub Actions**.
 3. Start the first publication: **Actions** → **GitHub Pages** → **Run workflow**. Every later push to `main` publishes by itself.
-4. After about 10 minutes the site is at `https://viperaaspis.github.io/spp-navigator/`.
+4. After about 10 minutes the site is at `https://alinevldv.github.io/spp-navigator/`.
 
 ### How it works
 
