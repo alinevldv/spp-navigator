@@ -1,5 +1,6 @@
 // Browser tests for the web app (PLAN.md step 24). Run: npm run e2e
-// Starts its own API (in-memory database, port 8100) and web dev server (port 3100), so it never
+// Starts its own API (a temporary database file, port 8100; an in-memory one has a single shared
+// connection, on which two tests working at the same moment can collide) and web dev server (port 3100), so it never
 // touches your data or the servers you have open.
 import { defineConfig, devices } from "@playwright/test";
 
@@ -26,7 +27,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: `cd .. && SPP_DB_URL=sqlite:// SPP_CORS_ORIGINS=http://localhost:3100 ${python} -m uvicorn api.main:create_app --factory --port 8100`,
+      command: `cd .. && SPP_DB_URL=sqlite:///$(mktemp -d)/e2e.sqlite SPP_CORS_ORIGINS=http://localhost:3100 ${python} -m uvicorn api.main:create_app --factory --port 8100`,
       url: "http://localhost:8100/health",
       timeout: 120_000,
       reuseExistingServer: false,

@@ -2,9 +2,10 @@
 // Supplier confirmations (PLAN.md step 40): who must confirm their supply data and when, the
 // answers waiting for review, and every e-mail written. The API decides what is due; this page shows it.
 import { useState } from "react";
+import { DownloadLink } from "@/components/DownloadLink";
 import { Info } from "@/components/Info";
 import { Loading, Tabs, Tile } from "@/components/ui";
-import { API_URL, api, unwrap, type Schemas } from "@/lib/api";
+import { api, unwrap, type Schemas } from "@/lib/api";
 import { fileToBase64 } from "@/lib/files";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
@@ -258,7 +259,7 @@ function Documents() {
                         <div key={r.doc_type} className="small">
                           <span className={`badge ${DOC_CLASS[r.status]}`}>{r.status}</span> {r.doc_type}
                           {r.reference && <> · {r.reference}</>}{r.valid_until && <> · until {r.valid_until}</>}
-                          {held?.has_file && <> · <a href={`${API_URL}/datasets/${datasetId}/supplier-documents/file?row_key=${encodeURIComponent(held.row_key)}`}>file</a></>}
+                          {held?.has_file && <> · <DownloadLink path={`/datasets/${datasetId}/supplier-documents/file?row_key=${encodeURIComponent(held.row_key)}`}>file</DownloadLink></>}
                         </div>
                       );
                     })}

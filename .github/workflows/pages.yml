@@ -1,0 +1,59 @@
+# Publishes SPP Navigator on GitHub Pages: https://<owner>.github.io/<repository>/
+# The whole tool runs in the visitor's browser, so no server is needed (docs/HOSTING.md).
+# Needs, once: a public repository, and Settings > Pages > Source: GitHub Actions.
+# While the repository is private this workflow does nothing.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # the "Run workflow" button
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      NEXT_TELEMETRY_DISABLED: "1"
+      PYTHON: python
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:pages
+      - run: npx playwright install --with-deps chromium
+      - name: Use the site as a visitor would
+        run: npm run e2e:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/.next-pages
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

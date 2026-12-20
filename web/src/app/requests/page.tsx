@@ -2,9 +2,10 @@
 // Authority requests (step 22): log a request, watch the two-day deadline, work the checklist, submit.
 import Link from "next/link";
 import { useState } from "react";
+import { DownloadLink } from "@/components/DownloadLink";
 import { Info } from "@/components/Info";
 import { Loading } from "@/components/ui";
-import { API_URL, api, unwrap, type Schemas } from "@/lib/api";
+import { api, unwrap, type Schemas } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
@@ -107,8 +108,8 @@ function RequestCard({ r, onChanged }: { r: Req; onChanged: () => void }) {
       )}
       {r.plan_version_id && (
         <p className="small">
-          Answered with plan v{r.plan_version_id}: <a href={`${API_URL}/plan-versions/${r.plan_version_id}/file?format=pdf`}>PDF</a> ·{" "}
-          <a href={`${API_URL}/plan-versions/${r.plan_version_id}/file?format=docx`}>Word</a>
+          Answered with plan v{r.plan_version_id}: <DownloadLink path={`/plan-versions/${r.plan_version_id}/file?format=pdf`}>PDF</DownloadLink> ·{" "}
+          <DownloadLink path={`/plan-versions/${r.plan_version_id}/file?format=docx`}>Word</DownloadLink>
         </p>
       )}
     </div>

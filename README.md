@@ -8,7 +8,7 @@ When a regulator asks for a plan, the company has two days to send it. The data 
 
 > All company data in this repository is fictional (Alpenrose Pharma). Not for regulatory use.
 
-**Live demo:** _link added once the site is live on Render (see "Deploying" below)._
+**Live demo:** _link added once the site is live on GitHub Pages (see "Deploying" below)._
 **Sample output:** [SPP for G01 Amoxicillin, PDF](docs/examples/SPP_G01_2026-11-19.pdf) · [Word](docs/examples/SPP_G01_2026-11-19.docx)
 
 | Portfolio | Why a product scored as it did |
@@ -100,7 +100,9 @@ Or run both in containers: `docker compose up --build`.
 
 ## Deploying
 
-**The website (main interface).** `Dockerfile` builds one container with the web app and the API; `render.yaml` tells Render to run it on its free plan and to redeploy on every push to `main`. Step-by-step setup, what the free plan means and other hosts: [docs/HOSTING.md](docs/HOSTING.md). The public demo requires the demo sign-in for every change and starts from the fictional data at each restart.
+**GitHub Pages (chosen).** GitHub Pages cannot run a server, so the Python API and scoring engine run in the visitor's own browser ([Pyodide](https://pyodide.org)): the same code and rules, with changes kept in that browser only. `.github/workflows/pages.yml` builds, tests and publishes the site on every push to `main`. One-time setup and how it works: [docs/HOSTING.md](docs/HOSTING.md).
+
+**On a container host (alternative).** `Dockerfile` builds one container with the web app and the API; `render.yaml` runs it on Render's free plan. See the same guide.
 
 **The older Streamlit app** (frozen) can still go on Streamlit Community Cloud: at share.streamlit.io choose "Create app", select this repository, branch `main`, main file `app/streamlit_app.py`, and Python 3.11 under advanced settings. `requirements.txt` and `packages.txt` install what it needs.
 

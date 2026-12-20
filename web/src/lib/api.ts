@@ -2,9 +2,12 @@
 // so a change to the API that the front end does not follow fails the TypeScript build.
 import createClient from "openapi-fetch";
 import type { components, paths } from "./api-types";
+import { IN_BROWSER, engineFetch } from "./engine";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-export const api = createClient<paths>({ baseUrl: API_URL });
+// On GitHub Pages calls go to the engine in the browser, not over the network: this address is never visited.
+export const API_URL = IN_BROWSER ? "http://engine.invalid" : (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000");
+export const apiFetch: typeof fetch = IN_BROWSER ? engineFetch : (input, init) => fetch(input, init);
+export const api = createClient<paths>({ baseUrl: API_URL, fetch: (request: Request) => apiFetch(request) });
 
 /** Who is signed in, sent with every call so the API can check roles (step 52). The demo sign-in
  * keeps the person's ID (or "test") in the browser; the name is URL-encoded so any letters work. */

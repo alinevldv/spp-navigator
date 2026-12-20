@@ -56,6 +56,7 @@ src/spp_navigator/         Python package
 app/                       Streamlit interface (later: replaced by a TypeScript front end)
 api/                       FastAPI service (PLAN step 9); api/openapi.json feeds the web types
 web/                       Next.js + TypeScript front end (PLAN step 10)
+web/browser-engine/        runs the API in the visitor's browser for GitHub Pages (docs/HOSTING.md)
 tests/                     pytest suite
 ```
 

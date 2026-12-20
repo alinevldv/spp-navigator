@@ -15,5 +15,8 @@ web/.next
 web/.next-dev
 web/.next-e2e
 web/.next-deploy
+web/.next-pages
+web/public/engine
+web/test-results-pages
 web/test-results
 web/playwright-report

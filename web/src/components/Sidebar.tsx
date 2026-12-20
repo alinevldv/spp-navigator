@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, unwrap } from "@/lib/api";
+import { IN_BROWSER, startOver } from "@/lib/engine";
 import { SECTIONS, sectionFor } from "@/lib/sections";
 import { useSettings } from "@/lib/settings";
 import { useSession } from "./AppShell";
@@ -68,6 +69,17 @@ export function Sidebar() {
           </div>
         )}
       </div>
+      {IN_BROWSER && (
+        <div className="small muted" style={{ marginTop: 10 }}>
+          Your changes stay in this browser.{" "}
+          <button
+            className="linklike small"
+            onClick={() => window.confirm("Delete all your changes and go back to the original demo data?") && startOver()}
+          >
+            Start over
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

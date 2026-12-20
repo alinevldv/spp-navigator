@@ -1,9 +1,10 @@
 "use client";
 // Datasets (PLAN.md step 32): create, import, rename, copy, download and delete whole datasets.
 import { useState } from "react";
+import { DownloadLink } from "@/components/DownloadLink";
 import { Info } from "@/components/Info";
 import { Loading } from "@/components/ui";
-import { API_URL, api, unwrap } from "@/lib/api";
+import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
@@ -67,7 +68,7 @@ export default function DatasetsPage() {
                         {d.id !== datasetId && <button className="secondary" onClick={() => set({ datasetId: d.id })}>Select</button>}
                         <button className="secondary" disabled={!user} onClick={() => setEditing({ id: d.id, action: "rename", text: d.name })}>Rename</button>
                         <button className="secondary" disabled={!user} onClick={() => setEditing({ id: d.id, action: "copy", text: `${d.name} (copy)` })}>Copy</button>
-                        <a className="button secondary" href={`${API_URL}/datasets/${d.id}/csv`} download>Download CSV</a>
+                        <DownloadLink className="button secondary" path={`/datasets/${d.id}/csv`}>Download CSV</DownloadLink>
                         <button className="secondary danger" disabled={!user} onClick={() => setEditing({ id: d.id, action: "delete", text: "" })}>Delete</button>
                       </div>
                     </td>

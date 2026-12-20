@@ -1,4 +1,5 @@
 "use client";
+import { DownloadLink } from "@/components/DownloadLink";
 import { Info } from "@/components/Info";
 // Export the SPP as Word or PDF, or see what blocks it (R-G-8, R-MM-1, R-G-4).
 import { useSearchParams } from "next/navigation";
@@ -6,7 +7,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { GroupPicker } from "@/components/GroupPicker";
 import { Loading } from "@/components/ui";
-import { API_URL, api, unwrap } from "@/lib/api";
+import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
@@ -131,13 +132,12 @@ function Export() {
       </p>
       <div className="row">
         <GroupPicker value={gid} onChange={(g) => (setGid(g), setExtra([]), setDone(null))} inScopeOnly />
-        <a
+        <DownloadLink
           className="button secondary"
-          href={`${API_URL}/datasets/${datasetId}/groups/${gid}/evidence-pack?as_of=${asOf}&user=${encodeURIComponent(user || "unknown")}`}
-          download
+          path={`/datasets/${datasetId}/groups/${gid}/evidence-pack?as_of=${asOf}&user=${encodeURIComponent(user || "unknown")}`}
         >
           Download evidence pack
-        </a>
+        </DownloadLink>
         <Info k="evidence_pack" />
       </div>
       <Loading error={check.error} loading={check.loading && !check.data} />

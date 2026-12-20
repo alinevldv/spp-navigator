@@ -1,8 +1,55 @@
 # Putting SPP Navigator online
 
-SPP Navigator has two parts: the website (Next.js, in `web/`) and the API that does the scoring (Python, in `api/` and `src/`). GitHub Pages can only serve fixed files, so it cannot run the API. The code stays on GitHub; a free container host runs the site.
+SPP Navigator has two parts: the website (Next.js, in `web/`) and the API that does the scoring (Python, in `api/` and `src/`). There are two ways to host it:
 
-## How it is packaged
+| | GitHub Pages (chosen) | Container host, for example Render |
+| --- | --- | --- |
+| Where the Python runs | In each visitor's browser | On the host's server |
+| Accounts needed | GitHub only | GitHub and the host |
+| Repository | Must be public on GitHub's free plan | May stay private |
+| Visitors' changes | Stay in their own browser | Shared by all, wiped at each restart |
+| First visit | Downloads about 20 MB, then starts in a few seconds | Quick, or about a minute if the site was asleep |
+| Not available | Shared data, supplier links sent to other people, timed reminders | E-mail sending (switched off) |
+
+## GitHub Pages
+
+### First-time setup
+
+1. Make the repository public: **Settings** → **General** → **Danger Zone** → **Change visibility**. Everyone can then see the code, the documents and all past commits.
+2. Turn on Pages: **Settings** → **Pages** → **Build and deployment** → **Source**: **GitHub Actions**.
+3. Start the first publication: **Actions** → **GitHub Pages** → **Run workflow**. Every later push to `main` publishes by itself.
+4. After about 10 minutes the site is at `https://viperaaspis.github.io/spp-navigator/`.
+
+### How it works
+
+GitHub Pages only serves files, so the site brings Python with it. [Pyodide](https://pyodide.org) is Python built to run in a browser. It runs the same API and the same scoring rules as everywhere else; nothing is rewritten.
+
+- `scripts/build_browser_engine.py` packs Pyodide, the Python packages, the API, the rules and the fictional company into `web/public/engine`. The site serves all of it, so a visitor's browser contacts no other service.
+- `web/browser-engine/worker.mjs` runs the API in the background of the page. `api/browser.py` hands it the calls that would otherwise go over the network.
+- The database is a file kept in the visitor's browser. Tabs of the same browser share it. **Start over** in the sidebar deletes it. It also starts afresh when a new release changes the demo data or the tables.
+- `.github/workflows/pages.yml` builds the site, uses it in a real browser as a visitor would, and publishes it only if that works. It does nothing while the repository is private.
+
+### Good to know
+
+- Anyone can read everything on the site, data included. Never build it with real company data.
+- Roles and four eyes work as in the demo, but they cannot protect anything here: each visitor has their own copy.
+- The "ask a supplier" e-mails stay in the outbox. Their links open only in the same browser.
+
+### Try it on your Mac
+
+```bash
+cd web && npm run build:pages
+```
+
+```bash
+cd web && npm run serve:pages
+```
+
+Then open http://localhost:3300. To test it in a browser automatically: `npm run e2e:pages`.
+
+## Alternative: one container on a host
+
+### How it is packaged
 
 `Dockerfile` at the project root builds **one container that holds both parts**:
 
@@ -31,7 +78,7 @@ docker run --rm -p 3000:3000 spp-navigator
 
 Then open http://localhost:3000.
 
-## Render (free plan): first-time setup
+### Render (free plan): first-time setup
 
 You do this once, in your browser. It takes about 10 minutes, and the first build takes another 5 to 10 minutes.
 
@@ -44,13 +91,13 @@ You do this once, in your browser. It takes about 10 minutes, and the first buil
 
 From then on, every push to `main` on GitHub redeploys the site by itself.
 
-### What the free plan means
+#### What the free plan means
 
 - **It sleeps.** After 15 minutes without visitors, the site sleeps. The next visit wakes it, which takes about a minute. Before a demo, open the site a minute early.
 - **Memory is 512 MB.** Both servers use about 260 MB when idle and about 370 MB while building a PDF. That fits, with some room to spare.
 - **Changes don't last.** Visitors' changes disappear when the site sleeps or redeploys. For a demo with fictional data, that is a feature.
 
-## Other free hosts
+### Other free hosts
 
 The same `Dockerfile` runs on other hosts that run one container on one public port.
 

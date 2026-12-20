@@ -2,9 +2,10 @@
 // Plans and reviews (step 21): the review calendar, every saved plan, and what changed between them.
 import Link from "next/link";
 import { useState } from "react";
+import { DownloadLink } from "@/components/DownloadLink";
 import { Info } from "@/components/Info";
 import { Badge, DataTable, Loading } from "@/components/ui";
-import { API_URL, api, unwrap } from "@/lib/api";
+import { api, unwrap } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useApi } from "@/lib/useApi";
 
@@ -67,7 +68,7 @@ export default function PlansPage() {
             Download:{" "}
             {versions.data.map((v) => (
               <span key={v.id} style={{ marginRight: 10 }}>
-                v{v.id} <a href={`${API_URL}/plan-versions/${v.id}/file?format=pdf`}>PDF</a> · <a href={`${API_URL}/plan-versions/${v.id}/file?format=docx`}>Word</a>
+                v{v.id} <DownloadLink path={`/plan-versions/${v.id}/file?format=pdf`}>PDF</DownloadLink> · <DownloadLink path={`/plan-versions/${v.id}/file?format=docx`}>Word</DownloadLink>
               </span>
             ))}
           </p>
